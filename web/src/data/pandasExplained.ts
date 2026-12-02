@@ -1,73 +1,125 @@
-// Teoria aplicada ("Explicado com calma") e erro típico real para as etapas centrais de Pandas.
+// Cartões Relâmpago ("Explicado com calma") e erro típico real para todas as etapas de Pandas.
 // Cada errorDemo é corrido nos testes em Pyodide para confirmar a mensagem real do Python/pandas.
 import type { Lesson } from './types';
 
 type Extra = Pick<Lesson, 'explained' | 'errorDemo'>;
 
 export const pandasExplained: Record<string, Extra> = {
+  'pd-01-dataframes': {
+    explained: [
+      '**Ideia em 10s:** Um **DataFrame** é a tabela inteira carregada em memória (`pd.read_csv(...)`). Em vez de ciclos `for`, aplicas contas vetorizadas a **colunas inteiras de uma só vez**.',
+      '**Mini-exemplo:** `df["subtotal"] = df["quantidade"] * df["preco"]` multiplica as 5 078 vendas num milissegundo; `len(df)` conta linhas, `df.shape` dá `(5078, 6)` e `df["produto"].iloc[0]` lê a 1.ª célula.',
+      "**Armadilha:** Escrever `df.shape()` com parênteses — `shape` e `columns` são **atributos** (guardam dados), não métodos! Chamar com `()` lança `TypeError: 'tuple' object is not callable`.",
+      '**Na prática:** Começa sempre qualquer análise exploratória por 3 linhas: `df.shape`, `df.head()` e `df.isna().sum()` para conhecer o terreno antes de somar um único euro.',
+    ],
+    errorDemo: {
+      code: 'import pandas as pd\ndf = pd.DataFrame({"produto": ["Pão"], "preco": [0.25]})\nprint(df.shape())',
+      message: "TypeError: 'tuple' object is not callable",
+      fix: '`df.shape` é um atributo que já guarda o tuplo `(linhas, colunas)` — escreve `df.shape` sem parênteses.',
+    },
+  },
   'pd-02-filtros': {
     explained: [
-      'Em Python normal, a expressão x > 2 and y > 1 devolve um único True ou False. Em pandas, df["preco"] > 2 devolve uma coluna inteira com 5 078 valores True/False (uma máscara booleana). Por isso o Python recusa o and normal: não sabe reduzir 5 078 respostas a um só sim/não.',
-      'Exemplo pequeno com 3 linhas: preços [0.25, 3.40, 7.50] e quantidades [4, 2, 1]. A máscara (df["preco"] > 2) dá [False, True, True]; a máscara (df["qtd"] >= 2) dá [True, True, False]. Ao cruzar com & — (df["preco"] > 2) & (df["qtd"] >= 2) — só a 2.ª linha fica True.',
-      'Os parênteses à volta de cada condição são obrigatórios porque em Python o operador & tem precedência maior do que > ou ==. Sem parênteses, o pandas tenta calcular 2 & df["qtd"] primeiro e rebenta com erro.',
-      'Na decisão de negócio, filtros compostos com &, | e .isin() servem para isolar segmentos antes de calcular KPIs (ex.: vendas concluídas de fim de semana nas 3 cidades piloto), garantindo que uma decisão não mistura dados fora de âmbito.',
+      '**Ideia em 10s:** Uma condição como `df["preco"] > 2` devolve uma coluna de `True`/`False` (**máscara booleana**). Para cruzar duas condições usas `&` (e) ou `|` (ou), sempre com parênteses em cada lado.',
+      '**Mini-exemplo:** Com preços `[0.25, 3.40, 7.50]` e quantidades `[4, 2, 1]`, `(df["preco"] > 2) & (df["qtd"] >= 2)` devolve `[False, True, False]` — só a linha do meio passa pelo crivo.',
+      '**Armadilha:** Usar `and` / `or` do Python normal (dá `ValueError: The truth value of a Series is ambiguous`) ou esquecer os parênteses em redor de cada comparação antes do `&`.',
+      '**Na prática:** Dá nomes claros às máscaras (`mask_dez = df["data"] >= "2025-12-01"`) e usa `.isin(["Porto", "Gaia"])` para filtros legíveis em equipa.',
     ],
     errorDemo: {
       code: 'import pandas as pd\ndf = pd.DataFrame({"preco": [1.0, 5.0], "qtd": [2, 3]})\nfiltrado = df[df["preco"] > 2 and df["qtd"] > 1]',
       message: 'ValueError: The truth value of a Series is ambiguous',
-      fix: 'Em pandas usa & (e), | (ou) e ~ (não), sempre com parênteses em cada condição: df[(df["preco"] > 2) & (df["qtd"] > 1)].',
+      fix: 'Em pandas usa `&` (e), `|` (ou) e `~` (não), sempre com parênteses em cada condição: `df[(df["preco"] > 2) & (df["qtd"] > 1)]`.',
+    },
+  },
+  'pd-03-texto-datas': {
+    explained: [
+      '**Ideia em 10s:** Os acessores `.str` e `.dt` aplicam operações de texto e calendário a **toda a coluna** de uma vez — sem precisar de nenhum ciclo `for`.',
+      '**Mini-exemplo:** `produtos["nome"].str.contains("(kg)", regex=False).sum()` conta artigos ao quilo em 1 linha, e `pd.to_datetime(vendas["data"]).dt.month` extrai o mês (`1` a `12`) de todas as datas.',
+      "**Armadilha:** Chamar `s.strip()` diretamente na Series (`AttributeError: 'Series' object has no attribute 'strip'`) em vez de `s.str.strip()`, ou esquecer `regex=False` quando procuras parênteses como `\"(kg)\"`.",
+      '**Na prática:** Converter datas logo no arranque com `pd.to_datetime()` desbloqueia `.dt.month`, `.dt.day_of_week` e comparações temporais fiáveis em qualquer relatório sazonal.',
+    ],
+    errorDemo: {
+      code: 'import pandas as pd\ns = pd.Series([" Pão ", " Leite "])\nprint(s.strip())',
+      message: "AttributeError: 'Series' object has no attribute 'strip'",
+      fix: 'Métodos de texto numa coluna pandas precisam sempre do acessor `.str`: escreve `s.str.strip()`.',
+    },
+  },
+  'pd-04-ordenacao-contagens': {
+    explained: [
+      '**Ideia em 10s:** `.value_counts()` conta frequências e já entrega tudo ordenado do maior para o menor; `.sort_values("col", ascending=False)` ordena um DataFrame inteiro por qualquer métrica.',
+      '**Mini-exemplo:** Em `contagem = clientes["cidade"].value_counts()`, `contagem.index[0]` devolve o **nome** da cidade líder e `contagem.iloc[0]` devolve a **quantidade**; `normalize=True` mostra logo a percentagem.',
+      '**Armadilha:** Passar um nome de coluna que não existe em `.sort_values("valor")` (`KeyError`), ou esquecer que `value_counts()` esconde valores vazios (`NaN`) a menos que uses `dropna=False`.',
+      '**Na prática:** Na exploração inicial (EDA), `df["col"].value_counts(dropna=False)` revela em 2 segundos tanto os valores dominantes como eventuais erros de digitação ou vazios.',
+    ],
+    errorDemo: {
+      code: 'import pandas as pd\ndf = pd.DataFrame({"cidade": ["Porto", "Lisboa"], "preco": [2.0, 5.0]})\ndf.sort_values("valor")',
+      message: "KeyError: 'valor'",
+      fix: 'A coluna `"valor"` não existe neste DataFrame (as colunas são `"cidade"` e `"preco"`). Confirma sempre `df.columns` antes de ordenar.',
     },
   },
   'pd-05-groupby-merge': {
     explained: [
-      'A dupla pd.merge() + .groupby() é o equivalente direto em Python ao JOIN + GROUP BY do SQL. Primeiro trazes os atributos descritivos (categoria do produto, cidade do cliente) para junto das transações; depois agregas pelo nível que a pergunta de negócio exige.',
-      'Exemplo pequeno: tens 2 vendas (produto_id = 1 com 10 €, produto_id = 2 com 5 €) e um catálogo com id = 1 ("Mercearia") e id = 2 ("Padaria"). Como a coluna de ligação tem nomes diferentes nas duas tabelas, passas left_on="produto_id" e right_on="id". Depois, .groupby("categoria")["sub"].sum() soma cada grupo.',
-      'Boa prática de auditoria: verifica sempre len(df_cruzado) == len(vendas) após um merge de factos com dimensões (ou passa validate="many_to_one"). Se o catálogo tiver um produto duplicado, o merge duplica vendas silenciosamente e inflaciona a receita — exatamente como um JOIN mal feito em SQL.',
-      'Na decisão de negócio, escolher how="inner" vs how="left" muda a conclusão: para medir faturação por categoria usa inner/left; para detetar produtos no catálogo que nunca venderam usa how="left" a partir de produtos e procura NaN na coluna de vendas.',
+      '**Ideia em 10s:** `pd.merge()` + `.groupby()` é o par `JOIN` + `GROUP BY` do pandas: primeiro trazes categoria ou cidade para cada venda, depois somas ou contas por grupo.',
+      '**Mini-exemplo:** Quando as chaves têm nomes diferentes (`produto_id` vs `id`), usas `pd.merge(vendas, produtos, left_on="produto_id", right_on="id")` e depois `.groupby("categoria")["subtotal"].sum()`.',
+      '**Armadilha:** Passar `on="produto_id"` quando a segunda tabela chama `id` à coluna (`KeyError: \'produto_id\'`), ou ignorar um aumento inesperado de linhas após o merge (chaves duplicadas!).',
+      '**Na prática:** Confirma sempre `len(cruzado) == len(vendas)` (ou passa `validate="many_to_one"`) depois de cruzar factos com dimensões — é a garantia contra faturação inflacionada.',
     ],
     errorDemo: {
       code: 'import pandas as pd\nvendas = pd.DataFrame({"produto_id": [1], "qtd": [2]})\nprodutos = pd.DataFrame({"id": [1], "categoria": ["Padaria"]})\npd.merge(vendas, produtos, on="produto_id")',
       message: "KeyError: 'produto_id'",
-      fix: 'O parâmetro on= só funciona quando as duas tabelas têm o mesmo nome de coluna. Aqui vendas usa produto_id e produtos usa id: usa left_on="produto_id", right_on="id".',
+      fix: '`on=` só funciona quando as duas tabelas têm exatamente o mesmo nome de coluna. Aqui usa `left_on="produto_id", right_on="id"`.',
     },
   },
   'pd-06-limpeza-sujas': {
     explained: [
-      'A ordem dos passos num pipeline de limpeza importa tanto como o código em si. Se aplicares drop_duplicates() antes de limpar espaços e maiúsculas, " Pão ", "pão" e "Pão" parecem três textos diferentes e os duplicados escapam intactos.',
-      'Exemplo pequeno com 4 linhas sujas: " Pão " (2,35 €), "pão" (2.35 €), "Leite" (-1.00 €) e "Café" (vazio). Passo 1: .str.strip().str.capitalize() unifica os dois "Pão". Passo 2: .str.replace(",", ".") + pd.to_numeric(..., errors="coerce") transforma "2,35" em 2.35 e texto inválido em NaN. Passo 3: drop_duplicates() remove o Pão repetido. Passo 4: filtras NaN e preco > 0.',
-      'Repara no poder de errors="coerce" em pd.to_numeric(): em vez de rebentar o script inteiro à linha 4 120 porque alguém escreveu "n.d." num preço, converte o valor inválido para NaN, permitindo contar exatamente quantas linhas falharam antes de as remover ou corrigir.',
-      'Na decisão de negócio, nunca apagues linhas sem as contar: dizer ao diretor "removemos 3 registos (1 duplicado, 1 preço negativo e 1 vazio) antes de calcular a faturação" dá confiança auditável ao relatório.',
+      '**Ideia em 10s:** A **ordem** do pipeline de limpeza manda em tudo: **1) padroniza texto** (`.str.strip().str.capitalize()`), **2) converte números**, **3) remove duplicados**, **4) filtra nulos e valores `<= 0`**.',
+      '**Mini-exemplo:** Em `" Pão "` (`"2,35"`) e `"pão"` (`"2.35"`), limpar texto e trocar `,` por `.` **antes** de `drop_duplicates()` revela que eram a mesma venda repetida!',
+      '**Armadilha:** Chamar `pd.to_numeric()` sem trocar a vírgula decimal (`ValueError: Unable to parse string "2,35"`), ou chamar `drop_duplicates()` antes de padronizar espaços e maiúsculas.',
+      '**Na prática:** Usa `errors="coerce"` para transformar lixo em `NaN` sem partir o script e regista sempre o "recibo da limpeza": *entraram 12, saíram 5, ficaram 7 linhas válidas*.',
     ],
     errorDemo: {
       code: 'import pandas as pd\nprecos = pd.Series(["2,35", "1.50"])\npd.to_numeric(precos)',
       message: 'ValueError: Unable to parse string "2,35"',
-      fix: 'O pandas espera ponto decimal. Troca primeiro a vírgula e usa errors="coerce": pd.to_numeric(precos.str.replace(",", ".", regex=False), errors="coerce").',
+      fix: 'O pandas exige ponto decimal. Troca a vírgula primeiro e protege com `errors="coerce"`: `pd.to_numeric(precos.str.replace(",", ".", regex=False), errors="coerce")`.',
     },
   },
   'pd-07-pivot-transform': {
     explained: [
-      'Analistas seniores usam duas operações que poupam dezenas de linhas de código: pivot_table() para leitura humana em matriz (linhas × colunas) e groupby().transform() para cálculos relativos linha a linha sem perder o detalhe original.',
-      'Exemplo pequeno com 3 vendas de 2 dias: Dia 1 teve 3 € (Azeite) e 1 € (Pão); Dia 2 teve 4 € (Queijo). Um groupby("data")["sub"].sum() reduz a tabela para 2 linhas (4 € e 4 €). Já groupby("data")["sub"].transform("sum") devolve 3 valores [4.0, 4.0, 4.0] alinhados às 3 linhas — basta dividir sub / total_do_dia * 100 para ver imediatamente que o Azeite pesou 75% do Dia 1.',
-      'No pivot_table(), a diferença face ao método mais simples .pivot() é que pivot_table agrega quando há várias vendas para o mesmo par (ex.: dezenas de vendas de Azeite em dezembro). Passar fill_value=0 garante que combinações sem vendas mostram 0 em vez de NaN.',
-      'Na decisão de negócio, .transform() responde a "que peso teve cada produto no seu dia ou categoria?" e pivot_table gera a matriz Mês × Categoria pronta a colar num relatório executivo ou exportar para Excel.',
+      '**Ideia em 10s:** `pivot_table()` monta matrizes cruzadas estilo Excel (linhas × colunas), enquanto `groupby().transform("sum")` calcula o total do grupo **sem apagar nenhuma linha** da tabela original.',
+      '**Mini-exemplo:** Num dia com Azeite (3 €) e Pão (1 €), `groupby("data")["sub"].transform("sum")` devolve `[4.0, 4.0]` nas duas linhas — basta fazer `sub / total_do_dia * 100` para obter **75%** e **25%**.',
+      '**Armadilha:** Usar `.pivot()` em vez de `.pivot_table()` quando há várias vendas no mesmo cruzamento (`ValueError: Index contains duplicate entries`), ou esquecer `fill_value=0` deixando `NaN` nos vazios.',
+      '**Na prática:** `.transform()` substitui o equivalente às Window Functions `OVER (PARTITION BY ...)` do SQL e `pivot_table()` gera mapas Mês × Categoria prontos para a direção.',
     ],
     errorDemo: {
       code: 'import pandas as pd\ndf = pd.DataFrame({"cidade": ["Porto", "Porto"], "cat": ["Padaria", "Padaria"], "sub": [2.0, 3.0]})\ndf.pivot(index="cidade", columns="cat", values="sub")',
       message: 'ValueError: Index contains duplicate entries, cannot reshape',
-      fix: 'pivot() só remodela quando cada par (linha, coluna) é único. Quando há várias vendas por par, usa df.pivot_table(index="cidade", columns="cat", values="sub", aggfunc="sum", fill_value=0).',
+      fix: '`.pivot()` exige pares únicos. Quando há várias linhas no mesmo par, usa `df.pivot_table(..., aggfunc="sum", fill_value=0)`.',
     },
   },
   'pd-08-numpy-estatistica': {
     explained: [
-      'O pandas é construído por cima do NumPy: cada coluna de um DataFrame guarda os números num bloco contíguo de memória (array). Quando escreves precos * 1.23, o NumPy aplica a conta em C à coluna inteira de uma só vez (vetorização), 10 a 100 vezes mais rápido do que um ciclo for em Python.',
-      'Exemplo pequeno das 3 peças que vais reutilizar na trilha de Estatística: 1) agrupar por ["data", "cliente_id"] passa do grão de linha de artigo para o grão de cesto de compra; 2) s.quantile(0.75) corta os valores ordenados a 75% (recebe sempre um número entre 0 e 1); 3) pd.crosstab(fim_de_semana, produto) constrói a tabela de contagens de entrada do teste de qui-quadrado.',
-      'A matriz X = np.column_stack([np.ones(n), x]) pode parecer estranha à primeira vista, mas tem um motivo simples: na regressão linear y = b0 + b1 × x, a coluna de uns multiplica a ordenada na origem (b0) e a coluna x multiplica o declive (b1), permitindo resolver tudo numa única chamada matricial.',
-      'Na decisão de negócio, mudar corretamente o grão da análise (de linha de fatura para cesto por cliente e dia) é crucial: o valor médio de uma linha (5,30 €) não é o ticket médio de um cesto quando o cliente leva 3 artigos na mesma ida à loja.',
+      '**Ideia em 10s:** O pandas vive sobre arrays **NumPy** (`serie.to_numpy()`): contas vetorizadas (`precos * 1.23`) correm 10–100× mais rápido em C, preparando cestos, quantis, `crosstab` e matrizes `X` para Estatística.',
+      '**Mini-exemplo:** `groupby(["data", "cliente_id"]).agg(...)` muda o grão de linha para **cesto**; `.quantile(0.75)` dá o 3.º quartil; `pd.crosstab(fim_de_semana, produto)` monta a tabela de contagens do qui-quadrado.',
+      '**Armadilha:** Multiplicar arrays de tamanhos diferentes (`operands could not be broadcast together`), ou esquecer que `.dt.day_of_week` começa em **0 = segunda** (fim de semana é `>= 5`!).',
+      '**Na prática:** Mudar o grão certo importa para o negócio: uma linha média vale **5,30 €**, mas um cesto completo do cliente (que junta vários artigos no mesmo dia) vale bem mais!',
     ],
     errorDemo: {
       code: 'import numpy as np\nquantidades = np.array([2, 3, 1])\nprecos = np.array([0.25, 0.89])\ntotais = quantidades * precos',
       message: 'ValueError: operands could not be broadcast together with shapes (3,) (2,)',
-      fix: 'Operações vetorizadas elemento a elemento exigem arrays com o mesmo comprimento (ou um escalar, como precos * 1.23). Confirma .shape antes de multiplicar.',
+      fix: 'Contas elemento a elemento exigem arrays com o mesmo comprimento (ou um número único como `precos * 1.23`). Confirma `.shape` antes de operar.',
+    },
+  },
+  'pd-09-revisao': {
+    explained: [
+      '**Ideia em 10s:** Uma análise completa em pandas é uma **linha de montagem** de 5 peças curtas: criar `subtotal` e `trimestre`, cruzar `categoria` com `merge`, agrupar, montar `pivot_table` e comparar `T4` vs `T1`.',
+      '**Mini-exemplo:** `(mes - 1) // 3 + 1` mapeia meses 1–12 em trimestres 1–4; na matriz resultante, `(matriz["T4"] / matriz["T1"] - 1) * 100` calcula a variação percentual de todas as categorias de uma só vez.',
+      '**Armadilha:** Agrupar pela coluna `"categoria"` antes de fazer o `pd.merge()` com `produtos.csv` (`KeyError: \'categoria\'`), ou concluir que a maior subida percentual foi a que trouxe mais euros sem ver a base!',
+      '**Na prática:** Mostra sempre **variação em % e em euros** lado a lado: a Padaria cresceu +36% (+15,50 €), enquanto a Mercearia cresceu só +9% mas trouxe mais **+305 €** para a caixa.',
+    ],
+    errorDemo: {
+      code: 'import pandas as pd\ndf = pd.DataFrame({"cat": ["Padaria"], "sub": [10.0]})\ndf.groupby("categoria")["sub"].sum()',
+      message: "KeyError: 'categoria'",
+      fix: 'Confirma se fizeste o `pd.merge()` com `produtos` e se o nome exato da coluna existe em `df.columns` antes de chamar `.groupby()`.',
     },
   },
 };

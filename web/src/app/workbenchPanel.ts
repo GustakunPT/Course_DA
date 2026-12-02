@@ -7,16 +7,25 @@ import { renderPreviaCodigo } from '../ui/mobileEditor';
 import { renderOutputRegion } from '../ui/outputView';
 import { splitterAriaAttrs } from '../ui/layout';
 import { renderPainelProjeto } from '../ui/projectPanel';
-import { activeEngine, getEditorValue, linkDoProjeto } from './lessonContext';
+import { activeEngine, activePythonChallenge, getEditorValue, linkDoProjeto } from './lessonContext';
 import { aparelhoPedeEcraDeEscrita, usaEcraDeEscrita } from './mobileWriting';
 import { state } from './store';
 import {
+  isSolutionUnlocked,
   renderEditorShell,
   renderEnunciado,
+  renderNextHintButton,
   renderPistas,
   renderSchemaDrawer,
   renderSimbolosBar,
 } from './workbenchParts';
+import {
+  getActiveCheckpoint,
+  getMicroStepDoneSet,
+  getPitchTimerState,
+  getSelectedProjectKit,
+  isProjectKitRecentlyCopied,
+} from './workbenchState';
 
 // Vista da Academia: índice lateral, lição e bancada.
 
@@ -24,6 +33,14 @@ export function renderWorkbenchPanel(lesson: Lesson): string {
   const engine = activeEngine();
   const editorVal = getEditorValue();
   const answerSheet = isAnswerSheetMode(lesson.id, state.wbTab, state.practiceIdx);
+  const pyChallenge = state.wbTab === 'challenge' ? activePythonChallenge(lesson) : undefined;
+  const solutionUnlocked = isSolutionUnlocked(lesson);
+
+  const selectedKitIdx = lesson.engine === 'projeto' ? getSelectedProjectKit(lesson.id) : null;
+  const copiedKitIdx =
+    selectedKitIdx !== null && isProjectKitRecentlyCopied(lesson.id, selectedKitIdx) ? selectedKitIdx : null;
+  const pitchSeconds = lesson.projectSpec?.pitchSeconds;
+
   return `
       <!-- Right Live Workbench -->
       <section class="seam-panel seam-panel-deep workbench-panel" aria-label="Bancada interativa de código">
@@ -40,6 +57,12 @@ export function renderWorkbenchPanel(lesson: Lesson): string {
                 state.practiceDone,
                 linkDoProjeto(lesson),
                 Boolean(state.completedLessons[lesson.id]),
+                {
+                  selectedKitIdx,
+                  copiedKitIdx,
+                  microStepDone: getMicroStepDoneSet(lesson.id),
+                  pitchTimer: pitchSeconds ? getPitchTimerState(lesson.id, pitchSeconds) : null,
+                },
               )
             : `
         <div class="workbench-toolbar">
@@ -111,16 +134,14 @@ export function renderWorkbenchPanel(lesson: Lesson): string {
           ${
             state.wbTab === 'challenge'
               ? `<div class="action-pair">
+                  ${renderNextHintButton(lesson)}
                   ${
-                    state.hintLevel < 2
-                      ? `<button type="button" class="btn" data-action="next-hint">${state.hintLevel === 0 ? 'Pedir pista (1/2)' : 'Mais uma pista (2/2)'}</button>`
-                      : ''
-                  }
-                  ${
-                    state.confirmSolutionLessonId === lesson.id
-                      ? `<button type="button" class="btn" data-action="apply-solution">Confirmar solução</button>
-                         <button type="button" class="btn" data-action="cancel-solution">Cancelar</button>`
-                      : `<button type="button" class="btn" data-action="ask-solution">${answerSheet ? 'Mostrar respostas de referência' : 'Mostrar solução de referência'}</button>`
+                    solutionUnlocked
+                      ? state.confirmSolutionLessonId === lesson.id
+                        ? `<button type="button" class="btn" data-action="apply-solution">Confirmar solução</button>
+                           <button type="button" class="btn" data-action="cancel-solution">Cancelar</button>`
+                        : `<button type="button" class="btn" data-action="ask-solution">${answerSheet ? 'Mostrar respostas de referência' : 'Mostrar solução de referência'}</button>`
+                      : '<span class="solution-gate-hint">Solução desbloqueia após 1.ª tentativa ou pista</span>'
                   }
                 </div>`
               : ''
@@ -131,7 +152,15 @@ export function renderWorkbenchPanel(lesson: Lesson): string {
 
         ${state.mobileEditor === null ? renderPistas(lesson) : ''}
 
-        ${state.mobileEditor === null ? renderOutputRegion(state.output, engine) : ''}
+        ${
+          state.mobileEditor === null
+            ? renderOutputRegion(state.output, engine, {
+                successInsight: pyChallenge?.successInsight,
+                checkpoints: pyChallenge?.checkpoints,
+                activeCheckpointIdx: getActiveCheckpoint(lesson.id, state.practiceIdx),
+              })
+            : ''
+        }
         `
         }
       </section>

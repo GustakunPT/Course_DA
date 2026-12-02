@@ -1,9 +1,10 @@
-// Editor de código, folha de respostas e barra de símbolos.
+// Editor de código, folha de respostas, barra de símbolos, micro-checkpoints e painel de projeto.
 
 import { saveDrafts } from '../../data/progress';
 import { buildAnswerSheetCode } from '../../ui/answerSheetPanel';
 import { formatCodePrettier, highlightCode, renderLineNumbers } from '../../ui/codeEditor';
 import type { AbaEscrita } from '../../ui/mobileEditor';
+import { formatKitPlanMarkdown, renderPitchTimerInner } from '../../ui/projectPanel';
 import {
   applyEditorEdit,
   ensureInitialSnapshot,
@@ -12,12 +13,23 @@ import {
   redoEditor,
   undoEditor,
 } from '../editorHistory';
-import { activeEngine, currentLesson, draftKey } from '../lessonContext';
+import { activeEngine, currentLesson, currentTrackOrNull, draftKey } from '../lessonContext';
 import { abrirEcraDeEscrita, bindInsertButtons } from '../mobileWriting';
 import { scheduleCloudSync, takePendingCloudRender } from '../progressSync';
 import { renderApp } from '../rerender';
 import { state } from '../store';
 import { executeWorkbench } from '../workbench';
+import {
+  getPitchTimerState,
+  markProjectKitCopied,
+  pausePitchTimer,
+  resetPitchTimer,
+  setActiveCheckpoint,
+  setMicroStepItemDone,
+  setSelectedProjectKit,
+  startPitchTimer,
+  stopAnyPitchTimer,
+} from '../workbenchState';
 
 function saveCurrentDraft(code: string): void {
   state.editorDrafts[draftKey(currentLesson(), state.wbTab)] = code;
@@ -137,9 +149,121 @@ function attachCodeEditorListeners(): void {
   });
 }
 
+function attachCheckpointListeners(): void {
+  document.querySelectorAll<HTMLElement>('[data-checkpoint-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!currentTrackOrNull()) return;
+      const idx = Number(btn.dataset.checkpointIdx);
+      if (!Number.isFinite(idx) || idx < 0) return;
+      setActiveCheckpoint(currentLesson().id, state.practiceIdx, idx);
+      renderApp();
+    });
+  });
+}
+
+function attachProjectKitListeners(): void {
+  document.querySelectorAll<HTMLElement>('[data-project-kit-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!currentTrackOrNull()) return;
+      const lesson = currentLesson();
+      const idx = Number(btn.dataset.projectKitIdx);
+      const kit = lesson.projectSpec?.kits?.[idx];
+      if (!kit) return;
+      setSelectedProjectKit(lesson.id, idx);
+      markProjectKitCopied(lesson.id, idx);
+      void navigator.clipboard?.writeText(formatKitPlanMarkdown(kit)).catch(() => {});
+      renderApp();
+    });
+  });
+}
+
+function updateSprintCardProgress(card: HTMLElement): void {
+  const boxes = Array.from(card.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+  const total = boxes.length;
+  const done = boxes.filter((b) => b.checked).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const allDone = total > 0 && done === total;
+  card.classList.toggle('is-done', allDone);
+  const countEl = card.querySelector<HTMLElement>('[data-sprint-count]');
+  if (countEl) countEl.textContent = `${done}/${total}${allDone ? ' ✓' : ''}`;
+  const barEl = card.querySelector<HTMLElement>('[data-sprint-progressbar]');
+  if (barEl) barEl.setAttribute('aria-valuenow', String(done));
+  const fillEl = card.querySelector<HTMLElement>('[data-sprint-fill]');
+  if (fillEl) fillEl.style.width = `${pct}%`;
+}
+
+function attachProjectSprintListeners(): void {
+  document.querySelectorAll<HTMLElement>('[data-sprint-card]').forEach((card) => {
+    card.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const microKey = inp.dataset.microItem;
+        if (microKey && currentTrackOrNull()) {
+          const [bStr, iStr] = microKey.split(':');
+          const b = Number(bStr);
+          const i = Number(iStr);
+          if (Number.isFinite(b) && Number.isFinite(i)) {
+            setMicroStepItemDone(currentLesson().id, b, i, inp.checked);
+          }
+        }
+        updateSprintCardProgress(card);
+      });
+    });
+  });
+}
+
+function attachPitchTimerListeners(): void {
+  const card = document.querySelector<HTMLElement>('.projeto-pitch-card[data-pitch-total]');
+  if (!card) {
+    stopAnyPitchTimer();
+    return;
+  }
+  const totalSeconds = Number(card.dataset.pitchTotal) || 120;
+
+  const bindButtons = (): void => {
+    card.querySelectorAll<HTMLElement>('[data-pitch-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!currentTrackOrNull()) return;
+        const lessonId = currentLesson().id;
+        const act = btn.dataset.pitchAction;
+
+        const refreshCard = (): void => {
+          const currentCard = document.querySelector<HTMLElement>('.projeto-pitch-card[data-pitch-total]');
+          if (!currentCard || !currentTrackOrNull() || currentLesson().id !== lessonId) {
+            stopAnyPitchTimer();
+            return;
+          }
+          const snap = getPitchTimerState(lessonId, totalSeconds);
+          currentCard.innerHTML = renderPitchTimerInner(totalSeconds, snap);
+          attachPitchTimerListeners();
+        };
+
+        if (act === 'start') {
+          const snap = startPitchTimer(lessonId, totalSeconds, refreshCard);
+          card.innerHTML = renderPitchTimerInner(totalSeconds, snap);
+          bindButtons();
+        } else if (act === 'pause') {
+          const snap = pausePitchTimer(lessonId, totalSeconds);
+          card.innerHTML = renderPitchTimerInner(totalSeconds, snap);
+          bindButtons();
+        } else if (act === 'reset') {
+          const snap = resetPitchTimer(lessonId, totalSeconds);
+          card.innerHTML = renderPitchTimerInner(totalSeconds, snap);
+          bindButtons();
+        }
+      });
+    });
+  };
+
+  bindButtons();
+}
+
 export function attachEditorListeners(): void {
   attachAnswerSheetListeners();
   attachCodeEditorListeners();
+  attachCheckpointListeners();
+  attachProjectKitListeners();
+  attachProjectSprintListeners();
+  attachPitchTimerListeners();
   bindInsertButtons(document);
 
   document.querySelectorAll<HTMLElement>('[data-ecra-aba]').forEach((btn) => {

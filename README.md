@@ -3,9 +3,18 @@
 Projeto de aprendizagem de dados: uma mercearia fictícia usada para aprender
 Python, SQL, pandas, Git/GitHub e Estatística/BI do zero, e acabar com um portfólio que mostra o percurso completo.
 
-> **Academia Interativa na Vercel (Produção):** [https://web-one-nu-34.vercel.app](https://web-one-nu-34.vercel.app)
-
 [![CI](https://github.com/GustakunPT/Course_DA/actions/workflows/ci.yml/badge.svg)](https://github.com/GustakunPT/Course_DA/actions/workflows/ci.yml)
+
+## Começa em 60 segundos
+
+Escolhe **um** caminho para arrancar agora (podes alternar entre os dois quando quiseres):
+
+| Caminho | Para quem é | Como começar agora |
+| --- | --- | --- |
+| **1. Estudar já no Browser** *(sem instalar nada)* | Queres começar a escrever Python, SQL, pandas e Git em 10 segundos | Abre a [**Academia Interativa na Vercel**](https://web-one-nu-34.vercel.app) — **8 Trilhas** (80 etapas) com editor, banco SQLite e Pyodide no navegador. |
+| **2. Estudar localmente no VS Code** *(prática no teu computador)* | Queres treinar terminal, ficheiros, cadernos Jupyter e Git a sério | Corre `python src/gerar_dados.py`, abre `licoes/semana03_variaveis_e_tipos.md` + `exercicios/semana03_variaveis.py` e valida com `python verificar.py 3`. |
+
+> **Academia Interativa na Vercel (Produção):** [https://web-one-nu-34.vercel.app](https://web-one-nu-34.vercel.app)
 
 ![Academia: lição de SQL com editor e bancada](docs/img/academia.png)
 
@@ -15,7 +24,10 @@ Python, SQL, pandas, Git/GitHub e Estatística/BI do zero, e acabar com um portf
 
 ## Academia Web Interativa (`web/`)
 
-A pasta `web/` contém a plataforma interativa completa estilo **W3Schools**, com tema **Hallmark Console** (modo escuro Grafite e modo claro Papel) e editor com realce de sintaxe **VS Code Dark+ / Light+** e formatador **Prettier** (`Shift + Alt + F`):
+A pasta `web/` contém a plataforma interativa completa estilo **W3Schools**, com **8 Trilhas** (80 etapas do Zero Absoluto ao projeto final próprio), tema **Hallmark Console** (modo escuro Grafite e modo claro Papel), editor **VS Code Dark+ / Light+** com **Prettier** (`Shift + Alt + F`), **Explorador Analítico CSV** (`26 902,89 €` em 5 078 vendas), **Referência Rápida W3**, painéis redimensionáveis e ecrã de escrita dedicado no telemóvel.
+
+<details>
+<summary>Ver o detalhe completo das 8 Trilhas (80 etapas) e funcionalidades da app</summary>
 
 - **8 Trilhas de Analista de Dados (80 etapas do Zero Absoluto ao projeto final próprio):**
   1. **Python do Zero Absoluto à Caixa Registadora** (inclui a etapa 01 de Pensamento Computacional + Pyodide Python 3.14 WebAssembly; as etapas 02 a 10 têm 2 exercícios de treino extra cada, uma explicação longa e um exemplo de erro típico com a mensagem do Python, a etapa 11 é uma revisão geral de todos os conceitos e a 12 é o projeto da Caixa Registadora)
@@ -39,6 +51,8 @@ npm run build    # sincroniza CSVs + WASM e gera build de produção em web/dist
 git push         # publica na Vercel (deploy automático a partir do ramo main)
 ```
 
+</details>
+
 ## O que é este projeto
 
 Os dados são inventados (gerados por `src/gerar_dados.py`), por isso podem ser
@@ -53,9 +67,9 @@ publicados sem problemas de privacidade. Cada fase do plano acrescenta uma camad
 | 4 | Estatística, gráficos e dashboard Power BI | `relatorios/` |
 | 5 | Verificações de qualidade e relatório automático | `src/`, `relatorios/` |
 
-## Como correr
+## Como correr localmente
 
-Precisa do [Python 3](https://www.python.org/downloads/) instalado.
+Precisas do [Python 3](https://www.python.org/downloads/) instalado.
 
 ```bash
 # 1. gerar os dados fictícios (cria 4 ficheiros CSV em dados/)
@@ -65,7 +79,7 @@ python src/gerar_dados.py
 python verificar.py        # todas as semanas
 python verificar.py 3      # só a semana 3
 
-# 3. (Fase 1, semanas 11 e 12) quando tiver escrito a Caixa Registadora
+# 3. (Fase 1, semanas 11 e 12) quando tiveres escrito a Caixa Registadora
 python src/caixa.py
 
 # 4. (Fase 2) base SQLite normalizada para correr sql/02_perguntas_negocio.sql
@@ -86,26 +100,6 @@ python src/graficos.py
 | **Faturação por categoria** | **Distribuição do valor por linha** |
 | ![Faturação por categoria](relatorios/graficos/faturacao_categoria.png) | ![Distribuição](relatorios/graficos/distribuicao_vendas.png) |
 
-## Testes
-
-Cada `git push` corre os testes no GitHub Actions (ver o selo CI acima). Para os correr localmente:
-
-```bash
-pip install -r requirements-dev.txt
-pytest tests                       # Python: gerador, auditoria e gráficos
-ruff check . && ruff format --check . && mypy   # Python: estilo, formatação e tipos
-cd web && npm test                 # Web: motores, API de sync e as 80 etapas e os treinos
-npm run typecheck && npm run lint && npm run format:check   # Web: tipos, ESLint e Prettier
-npm run test:coverage              # Web: testes com mínimo de cobertura
-```
-
-Como as peças encaixam (Python, SQL, app web, workers e API): ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
-
-Os testes da web confirmam que a solução oficial de cada desafio (Python, pandas, SQL e Git) passa
-na própria correção automática e que o código inicial ainda não passa. Os desafios Python correm no
-mesmo Pyodide do browser (pacote npm `pyodide`); na primeira vez descarregam o pandas, por isso
-precisam de internet.
-
 ## Cadernos de pandas (um por tema da trilha Pandas da Academia)
 
 A trilha 3 da app já corre pandas no browser. Para prática mais longa, usa os cadernos da pasta `cadernos/`:
@@ -116,8 +110,9 @@ jupyter notebook                 # abre o ficheiro da pasta cadernos/
 ```
 
 No VS Code, basta abrir o ficheiro `.ipynb`. Cada caderno tem 16 tarefas em quatro níveis (aquecimento, treino,
-desafio e chefe final) sobre as 5 078 vendas de `dados/vendas.csv`. A última célula diz quantas estão certas, sem
-mostrar as respostas. Se a pasta `dados/` estiver vazia, corre primeiro `python src/gerar_dados.py`.
+desafio e chefe final) sobre as 5 078 vendas de `dados/vendas.csv`, com dicas escondidas em gavetas e uma
+mini-verificação no fim de cada nível (além da verificação final) sem mostrar as respostas. Se a pasta `dados/`
+estiver vazia, corre primeiro `python src/gerar_dados.py`.
 
 | Caderno | Tema |
 | --- | --- |
@@ -170,7 +165,7 @@ mercearia-do-bairro/
 ├── licoes/        # lições com analogias (semanas 1-2 a 12) e guia de Excel e Power BI
 ├── exercicios/    # exercícios para completar
 ├── verificar.py   # verificador automático dos exercícios
-├── src/           # scripts Python (gerador, auditoria, gráficos)
+├── src/           # scripts Python (gerador, auditoria, gráficos, verificador de cadernos)
 ├── tests/         # testes pytest
 ├── sql/           # queries SQL
 ├── cadernos/      # cadernos Jupyter da Academia (pandas)
@@ -197,6 +192,31 @@ Ao correr `python src/auditoria_dados.py`, são gerados automaticamente na pasta
 - `relatorios/relatorio_executivo_2025.md`: relatório executivo comparando a série sazonal e a série base.
 - `relatorios/Dashboard_Mercearia_do_Bairro_2025.xlsx`: livro Excel multi-folha (`Resumo_KPIs`, `Sazonalidade_Mensal`, `Curva_ABC_Produtos`, `Analise_Cidades` e `Medidas_DAX_PowerBI`).
 - `relatorios/powerbi/MerceariaDoBairro.pbip` e `relatorios/PowerBI_Mercearia_do_Bairro_PBIP.zip`: projeto Power BI Desktop com modelo semântico Star Schema (`model.bim` e pasta `definition/*.tmdl`), relacionamentos `1:*` e 8 medidas DAX prontas.
+
+## Testes, CI e arquitetura técnica
+
+<details>
+<summary>Comandos de desenvolvimento, testes automáticos e linters (pytest, ruff, mypy, Vitest)</summary>
+
+Cada `git push` corre os testes no GitHub Actions (ver o selo CI acima). Para os correr localmente:
+
+```bash
+pip install -r requirements-dev.txt
+pytest tests                       # Python: gerador, auditoria e gráficos
+ruff check . && ruff format --check . && mypy   # Python: estilo, formatação e tipos
+cd web && npm test                 # Web: motores, API de sync e as 80 etapas e os treinos
+npm run typecheck && npm run lint && npm run format:check   # Web: tipos, ESLint e Prettier
+npm run test:coverage              # Web: testes com mínimo de cobertura
+```
+
+Como as peças encaixam (Python, SQL, app web, workers e API): ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+Os testes da web confirmam que a solução oficial de cada desafio (Python, pandas, SQL e Git) passa
+na própria correção automática e que o código inicial ainda não passa. Os desafios Python correm no
+mesmo Pyodide do browser (pacote npm `pyodide`); na primeira vez descarregam o pandas, por isso
+precisam de internet.
+
+</details>
 
 ## Licença
 

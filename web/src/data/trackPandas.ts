@@ -12,16 +12,20 @@ export const pandasTrack: Track = {
       id: 'pd-01-dataframes',
       code: '01',
       title: 'DataFrames, colunas e contagens',
-      lede: 'Enquanto em Python puro percorres linhas num ciclo for, o pandas carrega a tabela inteira num DataFrame e opera sobre colunas completas de uma só vez.',
+      estimatedMinutes: 20,
+      hookQuestion:
+        'Em Python puro precisaste de 20 linhas com `csv.DictReader` e um ciclo `for` para somar os 26 902,89 € da Mercearia — como fazes a mesma conta numa única linha em pandas?',
+      tldr: 'Carrega com **`pd.read_csv()`**, inspeciona com **`len(df)`** / **`df.columns`** e multiplica colunas inteiras de uma vez: **`(df["quantidade"] * df["preco"]).sum()`**.',
+      lede: 'Enquanto em Python puro percorres linhas num ciclo `for`, o pandas carrega a tabela inteira num **DataFrame** e opera sobre colunas completas de uma só vez.',
       analogyTitle: 'Uma folha de cálculo superpoderosa controlada por código',
       analogyBody:
-        'Um DataFrame tem linhas numeradas e colunas com nome. Podes multiplicar a coluna quantidade inteira pela coluna preco numa única instrução vetorizada.',
+        'Um DataFrame tem linhas numeradas e colunas com nome. Podes multiplicar a coluna `quantidade` inteira pela coluna `preco` numa única instrução vetorizada.',
       concepts: [
-        'pd.read_csv("dados/vendas.csv") lê as 5 078 linhas e deteta automaticamente inteiros e decimais.',
-        'df.shape devolve (linhas, colunas), df.columns lista os cabeçalhos e df["produto"].iloc[0] lê a primeira célula.',
-        'Operações vetorizadas: df["subtotal"] = df["quantidade"] * df["preco"] calcula 5 078 subtotais instantaneamente.',
+        '`pd.read_csv("dados/vendas.csv")` lê as 5 078 linhas e deteta automaticamente inteiros e decimais.',
+        '`df.shape` devolve `(linhas, colunas)`, `df.columns` lista os cabeçalhos e `df["produto"].iloc[0]` lê a primeira célula.',
+        'Operações vetorizadas: `df["subtotal"] = df["quantidade"] * df["preco"]` calcula 5 078 subtotais instantaneamente.',
       ],
-      referenceTitle: 'Inspeção de DataFrames (W3Schools Pandas)',
+      referenceTitle: 'Inspeção rápida de DataFrames',
       referenceRows: [
         {
           syntax: 'pd.read_csv(caminho)',
@@ -53,7 +57,7 @@ print("Formato:", df.shape, "| Faturação:", round(df["subtotal"].sum(), 2))
 df.head(5)`,
       pythonChallenge: {
         description:
-          'Sobre dados/vendas.csv: guarda em linhas o número de linhas, em colunas a lista de nomes de colunas, em primeiro_produto o produto da linha 0 e em faturacao_total a soma arredondada a 2 casas de quantidade * preco.',
+          'Sobre `dados/vendas.csv`: guarda em `linhas` o número de linhas, em `colunas` a lista de nomes de colunas, em `primeiro_produto` o produto da linha 0 e em `faturacao_total` a soma arredondada a 2 casas de `quantidade * preco`.',
         starterCode: `import pandas as pd
 
 df = pd.read_csv("dados/vendas.csv")
@@ -74,6 +78,13 @@ primeiro_produto = df["produto"].iloc[0]
 faturacao_total = round(float((df["quantidade"] * df["preco"]).sum()), 2)
 
 print(linhas, primeiro_produto, faturacao_total)`,
+        hints: [
+          'Usa `len(df)` para contar linhas, `list(df.columns)` para a lista de nomes e `.iloc[0]` para a 1.ª célula de uma coluna.',
+          'Para a faturação, multiplica `df["quantidade"] * df["preco"]`, soma com `.sum()` e envolve em `round(..., 2)`.',
+          'linhas = len(df)\ncolunas = list(df.columns)\nprimeiro_produto = df["produto"].iloc[0]\nfaturacao_total = round(float((df["quantidade"] * df["preco"]).sum()), 2)',
+        ],
+        successInsight:
+          'Bateu certo ao cêntimo pela 3.ª vez: **26 902,89 €** em 5 078 vendas — agora calculado em 1 única linha vetorizada!',
         checks: [
           { label: 'linhas (5078)', expr: 'int(linhas) == 5078', actualExpr: 'linhas', hint: 'Usa len(df).' },
           {
@@ -105,25 +116,29 @@ print(linhas, primeiro_produto, faturacao_total)`,
       },
       quiz: {
         question: 'Qual atributo do pandas devolve o par (número_de_linhas, número_de_colunas) sem parênteses?',
-        options: ['df.size()', 'df.shape', 'df.count()', 'len(df)'],
-        correctIndex: 1,
-        explanation: 'df.shape é um atributo (não leva parênteses) e devolve um tuplo como (5078, 6).',
+        options: ['df.shape', 'df.size()', 'df.count()', 'len(df)'],
+        correctIndex: 0,
+        explanation: '`df.shape` é um atributo (não leva parênteses) e devolve um tuplo como `(5078, 6)`.',
       },
     },
     {
       id: 'pd-02-filtros',
       code: '02',
-      title: 'Máscaras booleanas, .loc e .isin()',
-      lede: 'Filtra milhares de registos combinando condições com & (e), | (ou) e listas de pertença com .isin().',
+      title: 'Filtrar linhas: máscaras, .loc e .isin()',
+      estimatedMinutes: 20,
+      hookQuestion:
+        'A gerência quer saber quantas vendas de **Café** ocorreram no ano e quantas unidades saíram só em **dezembro** — como filtras as 5 078 linhas sem um único `for`?',
+      tldr: 'Filtra com **`df[condicao]`**, junta condições com **`&`** / **`|`** (sempre entre parênteses) e usa **`.isin([...])`** para listas.',
+      lede: 'Filtra milhares de registos combinando condições com `&` (e), `|` (ou) e listas de pertença com `.isin()`.',
       analogyTitle: 'O crivo transparente sobre a tabela',
       analogyBody:
-        'Uma condição como df["preco"] > 3.00 cria uma coluna de True e False. Quando passas essa máscara dentro de df[...], só ficam visíveis as linhas marcadas com True.',
+        'Uma condição como `df["preco"] > 3.00` cria uma coluna de `True` e `False`. Quando passas essa máscara dentro de `df[...]`, só ficam visíveis as linhas marcadas com `True`.',
       concepts: [
-        'Em pandas usa-se & em vez de and, | em vez de or e ~ em vez de not, rodeando cada condição com parênteses curvos.',
-        'df[df["produto"].isin(["Azeite", "Café"])] é o equivalente direto do WHERE produto IN (...) do SQL.',
-        '.loc seleciona por rótulo/condição e .iloc seleciona por posição inteira.',
+        'Em pandas usa-se `&` em vez de `and`, `|` em vez de `or` e `~` em vez de `not`, rodeando cada condição com parênteses curvos.',
+        '`df[df["produto"].isin(["Azeite", "Café"])]` é o equivalente direto do `WHERE produto IN (...)` do SQL.',
+        '`.loc` seleciona por rótulo/condição e `.iloc` seleciona por posição inteira.',
       ],
-      referenceTitle: 'Filtragem em pandas (W3Schools)',
+      referenceTitle: 'Filtragem de linhas em pandas',
       referenceRows: [
         { syntax: 'df[df["preco"] > 2]', meaning: 'Filtro simples por condição', example: 'Artigos acima de 2 €' },
         {
@@ -146,7 +161,7 @@ print("Vendas grandes de Azeite:", len(azeite_grande))
 azeite_grande.head(5)`,
       pythonChallenge: {
         description:
-          'Filtra dados/vendas.csv: conta em qtd_vendas_cafe quantas linhas são do produto "Café" e calcula em unidades_dezembro a soma de quantidade das vendas ocorridas em dezembro de 2025 (data >= "2025-12-01").',
+          'Filtra `dados/vendas.csv`: conta em `qtd_vendas_cafe` quantas linhas são do produto `"Café"` e calcula em `unidades_dezembro` a soma de `quantidade` das vendas ocorridas em dezembro de 2025 (`data >= "2025-12-01"`).',
         starterCode: `import pandas as pd
 
 df = pd.read_csv("dados/vendas.csv")
@@ -163,6 +178,13 @@ qtd_vendas_cafe = int(len(df[df["produto"] == "Café"]))
 unidades_dezembro = int(df[df["data"] >= "2025-12-01"]["quantidade"].sum())
 
 print(qtd_vendas_cafe, unidades_dezembro)`,
+        hints: [
+          'Cria duas máscaras booleanas: `df["produto"] == "Café"` e `df["data"] >= "2025-12-01"`.',
+          'Para a primeira conta linhas com `len(...)`; para a segunda seleciona a coluna `["quantidade"]` e chama `.sum()`.',
+          'qtd_vendas_cafe = int(len(df[df["produto"] == "Café"]))\nunidades_dezembro = int(df[df["data"] >= "2025-12-01"]["quantidade"].sum())',
+        ],
+        successInsight:
+          'Crivo certeiro! Filtraste milhares de registos em duas linhas limpas, prontas para qualquer período ou produto.',
         checks: [
           {
             label: 'qtd_vendas_cafe',
@@ -189,26 +211,30 @@ print(qtd_vendas_cafe, unidades_dezembro)`,
         question: 'Porque é que df[df["preco"] > 1 & df["quantidade"] > 2] dá erro em pandas?',
         options: [
           'Porque o pandas usa and em vez de &.',
-          'Porque o & é avaliado antes do >; faltam parênteses.',
           'Porque não se pode filtrar duas colunas ao mesmo tempo.',
+          'Porque o & é avaliado antes do >; faltam parênteses.',
           'Porque falta escrever .loc antes dos parênteses retos.',
         ],
-        correctIndex: 1,
-        explanation: 'Em pandas envolve sempre cada comparação entre parênteses curvos antes de ligar com & ou |.',
+        correctIndex: 2,
+        explanation: 'Em pandas envolve sempre cada comparação entre parênteses curvos antes de ligar com `&` ou `|`.',
       },
     },
     {
       id: 'pd-03-texto-datas',
       code: '03',
-      title: 'Acessores .str e datas com pd.to_datetime',
-      lede: 'Transforma colunas inteiras de texto com .str e extrai ano, mês e dia da semana com .dt.',
+      title: 'Limpar texto (.str) e extrair datas (.dt)',
+      estimatedMinutes: 25,
+      hookQuestion:
+        'Quantos produtos da Mercearia são vendidos ao quilo `"(kg)"` — e qual foi o **mês de pico** de faturação de 2025?',
+      tldr: 'Usa **`.str`** para limpar/pesquisar texto na coluna inteira e **`pd.to_datetime(s).dt.month`** para extrair o mês das datas.',
+      lede: 'Transforma colunas inteiras de texto com `.str` e extrai ano, mês e dia da semana com `.dt`.',
       analogyTitle: 'Carimbo automático em toda a coluna',
       analogyBody:
-        'Em vez de escrever um ciclo para limpar espaços ou extrair o mês de 5 078 datas, os acessores .str e .dt aplicam a operação à coluna inteira.',
+        'Em vez de escrever um ciclo para limpar espaços ou extrair o mês de 5 078 datas, os acessores `.str` e `.dt` aplicam a operação à coluna inteira.',
       concepts: [
-        'df["produto"].str.strip().str.capitalize() limpa espaços e uniformiza maiúsculas.',
-        'pd.to_datetime(df["data"]) converte texto ISO em datas reais do pandas.',
-        'Com uma coluna datetime, .dt.month devolve o mês (1 a 12) e .dt.day_name() devolve o dia da semana.',
+        '`df["produto"].str.strip().str.capitalize()` limpa espaços e uniformiza maiúsculas.',
+        '`pd.to_datetime(df["data"])` converte texto ISO em datas reais do pandas.',
+        'Com uma coluna datetime, `.dt.month` devolve o mês (`1` a `12`) e `.dt.day_name()` devolve o dia da semana.',
       ],
       referenceTitle: 'Operações vetorizadas de texto e tempo',
       referenceRows: [
@@ -239,7 +265,7 @@ df["subtotal"] = df["quantidade"] * df["preco"]
 df.groupby("mes", as_index=False)["subtotal"].sum().round(2).head(6)`,
       pythonChallenge: {
         description:
-          'Em dados/produtos.csv, conta em produtos_ao_quilo quantos produtos têm "(kg)" no nome (usa .str.contains("(kg)", regex=False)) e guarda em mes_pico o número do mês (1 a 12) com maior faturação em vendas.csv.',
+          'Em `dados/produtos.csv`, conta em `produtos_ao_quilo` quantos produtos têm `"(kg)"` no nome (usa `.str.contains("(kg)", regex=False)`) e guarda em `mes_pico` o número do mês (`1` a `12`) com maior faturação em `vendas.csv`.',
         starterCode: `import pandas as pd
 
 produtos = pd.read_csv("dados/produtos.csv")
@@ -260,6 +286,13 @@ vendas["sub"] = vendas["quantidade"] * vendas["preco"]
 mes_pico = int(vendas.groupby("mes")["sub"].sum().idxmax())
 
 print(produtos_ao_quilo, mes_pico)`,
+        hints: [
+          'Usa `.str.contains("(kg)", regex=False).sum()` para contar linhas que contêm texto literal com parênteses.',
+          'Converte `vendas["data"]` com `pd.to_datetime`, extrai `.dt.month`, cria `sub = quantidade * preco` e usa `.groupby("mes")["sub"].sum().idxmax()`.',
+          'produtos_ao_quilo = int(produtos["nome"].str.contains("(kg)", regex=False).sum())\nvendas["mes"] = pd.to_datetime(vendas["data"]).dt.month\nvendas["sub"] = vendas["quantidade"] * vendas["preco"]\nmes_pico = int(vendas.groupby("mes")["sub"].sum().idxmax())',
+        ],
+        successInsight:
+          'Descoberta de negócio: há 2 produtos ao quilo (Maçãs e Bananas) e **setembro (mês 9)** liderou a faturação anual da série base com 2 462,82 €!',
         checks: [
           {
             label: 'produtos_ao_quilo (2)',
@@ -285,23 +318,28 @@ print(produtos_ao_quilo, mes_pico)`,
       quiz: {
         question:
           'Depois de converter df["data"] = pd.to_datetime(df["data"]), como obténs o mês numérico de cada linha?',
-        options: ['df["data"].month', 'df["data"].dt.month', 'df["data"].str.month', 'df["data"].month()'],
-        correctIndex: 1,
-        explanation: 'O acessor .dt expõe propriedades temporais (year, month, day, dayofweek) para toda a Series.',
+        options: ['df["data"].month', 'df["data"].str.month', 'df["data"].month()', 'df["data"].dt.month'],
+        correctIndex: 3,
+        explanation:
+          'O acessor `.dt` expõe propriedades temporais (`year`, `month`, `day`, `dayofweek`) para toda a Series.',
       },
     },
     {
       id: 'pd-04-ordenacao-contagens',
       code: '04',
       title: 'Ordenação (.sort_values) e frequências (.value_counts)',
+      estimatedMinutes: 20,
+      hookQuestion:
+        'A Mercearia tem 120 clientes espalhados por 6 cidades — qual cidade concentra mais fichas de cliente, e quantos clientes moram lá?',
+      tldr: 'Usa **`.value_counts()`** para contar frequências já ordenadas (**`.index[0]`** dá o nome líder, **`.iloc[0]`** dá a contagem) e **`.sort_values()`** para rankings.',
       lede: 'Descobre rapidamente distribuições de frequência, percentagens por cidade e rankings multi-coluna.',
       analogyTitle: 'O tabuleiro de envelopes ordenados por cidade',
       analogyBody:
-        'Imagina 120 fichas de clientes espalhadas na mesa. Em vez de contares cidade a cidade à mão, distribuis cada ficha por um envelope com o nome da cidade e arrumas os envelopes do mais gordo ao mais fino: isso é value_counts(). Com normalize=True, escreves logo a percentagem em cada envelope.',
+        'Imagina 120 fichas de clientes espalhadas na mesa. Em vez de contares cidade a cidade à mão, distribuis cada ficha por um envelope com o nome da cidade e arrumas os envelopes do mais gordo ao mais fino: isso é `value_counts()`. Com `normalize=True`, escreves logo a percentagem em cada envelope.',
       concepts: [
-        'df["cidade"].value_counts() conta quantos clientes existem em cada cidade.',
-        'value_counts(normalize=True) devolve logo a proporção relativa (entre 0 e 1).',
-        'df.sort_values(by="preco", ascending=False) ordena do maior para o menor.',
+        '`df["cidade"].value_counts()` conta quantos clientes existem em cada cidade, já ordenado.',
+        '`value_counts(normalize=True)` devolve logo a proporção relativa (entre 0 e 1).',
+        '`df.sort_values(by="preco", ascending=False)` ordena do maior para o menor.',
       ],
       referenceTitle: 'Rankings e frequências',
       referenceRows: [
@@ -329,7 +367,7 @@ resumo = clientes["cidade"].value_counts().rename_axis("cidade").reset_index(nam
 resumo`,
       pythonChallenge: {
         description:
-          'A partir de dados/clientes.csv, guarda em cidade_mais_clientes o nome da cidade com mais fichas de cliente (usa .value_counts().index[0]) e em qtd_nessa_cidade o número de clientes dessa cidade.',
+          'A partir de `dados/clientes.csv`, guarda em `cidade_mais_clientes` o nome da cidade com mais fichas de cliente (usa `.value_counts().index[0]`) e em `qtd_nessa_cidade` o número de clientes dessa cidade.',
         starterCode: `import pandas as pd
 
 clientes = pd.read_csv("dados/clientes.csv")
@@ -347,6 +385,13 @@ cidade_mais_clientes = str(contagem.index[0])
 qtd_nessa_cidade = int(contagem.iloc[0])
 
 print(cidade_mais_clientes, qtd_nessa_cidade)`,
+        hints: [
+          'Guarda `contagem = clientes["cidade"].value_counts()` numa variável intermédia — ela já vem ordenada do maior para o menor.',
+          'O rótulo do topo está em `contagem.index[0]` e o número de clientes está em `contagem.iloc[0]`.',
+          'contagem = clientes["cidade"].value_counts()\ncidade_mais_clientes = str(contagem.index[0])\nqtd_nessa_cidade = int(contagem.iloc[0])',
+        ],
+        successInsight:
+          'Raio-X da carteira feito em 2 linhas! Lisboa lidera em número de clientes (26 fichas) — exatamente o que confirmaste em SQL.',
         checks: [
           {
             label: 'cidade_mais_clientes',
@@ -373,23 +418,27 @@ print(cidade_mais_clientes, qtd_nessa_cidade)`,
         question: 'Que parâmetro de value_counts() devolve percentagens/proporções em vez de contagens absolutas?',
         options: ['percent=True', 'normalize=True', 'ratio=True', 'proportion=True'],
         correctIndex: 1,
-        explanation: 'normalize=True divide cada contagem pelo total de elementos válidos (em inglês, com "z").',
+        explanation: '`normalize=True` divide cada contagem pelo total de elementos válidos (em inglês, com "z").',
       },
     },
     {
       id: 'pd-05-groupby-merge',
       code: '05',
       title: 'Agrupar (.groupby) e juntar tabelas (pd.merge)',
-      lede: 'Domina os equivalentes em pandas do GROUP BY e do JOIN do SQL para cruzar vendas com categorias e cidades.',
+      estimatedMinutes: 25,
+      hookQuestion:
+        'A tabela `vendas.csv` tem `produto_id`, mas a categoria vive em `produtos.csv` — que categoria domina a caixa da Mercearia e quantos euros gera?',
+      tldr: 'Cruza tabelas com **`pd.merge(..., left_on="produto_id", right_on="id")`** e soma por grupo com **`.groupby("categoria")["subtotal"].sum()`**.',
+      lede: 'Domina os equivalentes em pandas do `GROUP BY` e do `JOIN` do SQL para cruzar vendas com categorias e cidades.',
       analogyTitle: 'Colar etiquetas do catálogo em cada talão antes de empilhar',
       analogyBody:
-        'Os talões trazem só o código do artigo (#4), sem dizer se é Mercearia ou Charcutaria. O pd.merge() vai ao catálogo buscar a etiqueta certa e cola-a em cada talão; depois, o .groupby() empilha os talões pela etiqueta para somar cada categoria.',
+        'Os talões trazem só o código do artigo (#4), sem dizer se é Mercearia ou Charcutaria. O `pd.merge()` vai ao catálogo buscar a etiqueta certa e cola-a em cada talão; depois, o `.groupby()` empilha os talões pela etiqueta para somar cada categoria.',
       concepts: [
-        'pd.merge(vendas, produtos, left_on="produto_id", right_on="id", how="inner") liga chaves com nomes diferentes.',
-        'how="left" funciona exatamente como o LEFT JOIN do SQL.',
-        '.groupby("categoria").agg(unidades=("quantidade", "sum"), faturacao=("subtotal", "sum")) calcula várias métricas num só passo.',
+        '`pd.merge(vendas, produtos, left_on="produto_id", right_on="id", how="inner")` liga chaves com nomes diferentes.',
+        '`how="left"` funciona exatamente como o `LEFT JOIN` do SQL.',
+        '`.groupby("categoria").agg(unidades=("quantidade", "sum"), faturacao=("subtotal", "sum"))` calcula várias métricas num só passo.',
       ],
-      referenceTitle: 'Agrupamento e junções (W3Schools Pandas)',
+      referenceTitle: 'Agrupamento e junções em pandas',
       referenceRows: [
         {
           syntax: 'df.groupby("col")["val"].sum()',
@@ -421,7 +470,7 @@ cruzado.groupby("categoria", as_index=False).agg(
 ).sort_values("faturacao", ascending=False).round(2)`,
       pythonChallenge: {
         description:
-          'Cruza vendas.csv com produtos.csv e guarda em categoria_lider o nome da categoria com maior faturação total e em faturacao_mercearia o valor faturado pela categoria "Mercearia" arredondado a 2 casas.',
+          'Cruza `vendas.csv` com `produtos.csv` e guarda em `categoria_lider` o nome da categoria com maior faturação total e em `faturacao_mercearia` o valor faturado pela categoria `"Mercearia"` arredondado a 2 casas.',
         starterCode: `import pandas as pd
 
 vendas = pd.read_csv("dados/vendas.csv")
@@ -445,6 +494,13 @@ categoria_lider = str(por_cat.idxmax())
 faturacao_mercearia = round(float(por_cat["Mercearia"]), 2)
 
 print(categoria_lider, faturacao_mercearia)`,
+        hints: [
+          'Primeiro junta `vendas` com `produtos[["id", "categoria"]]` usando `left_on="produto_id"` e `right_on="id"`.',
+          'Agrupa `por_cat = df_cat.groupby("categoria")["subtotal"].sum()`, tira o líder com `.idxmax()` e lê `por_cat["Mercearia"]`.',
+          'df_cat = pd.merge(vendas, produtos[["id", "categoria"]], left_on="produto_id", right_on="id")\npor_cat = df_cat.groupby("categoria")["subtotal"].sum()\ncategoria_lider = str(por_cat.idxmax())\nfaturacao_mercearia = round(float(por_cat["Mercearia"]), 2)',
+        ],
+        successInsight:
+          'A categoria **Mercearia** gera sozinha **13 879,84 €** — mais de metade de toda a faturação anual da loja (impulsionada por Azeite, Café e Ovos)!',
         checks: [
           {
             label: 'categoria_lider ("Mercearia")',
@@ -470,23 +526,27 @@ print(categoria_lider, faturacao_mercearia)`,
       quiz: {
         question:
           'Em pd.merge(vendas, clientes, left_on="cliente_id", right_on="id", how="left"), que parâmetro define o tipo de JOIN?',
-        options: ['join="left"', 'how="left"', 'mode="left"', 'on="left"'],
-        correctIndex: 1,
-        explanation: 'No pandas o parâmetro how aceita "inner" (padrão), "left", "right" ou "outer".',
+        options: ['how="left"', 'join="left"', 'mode="left"', 'on="left"'],
+        correctIndex: 0,
+        explanation: 'No pandas o parâmetro `how` aceita `"inner"` (padrão), `"left"`, `"right"` ou `"outer"`.',
       },
     },
     {
       id: 'pd-06-limpeza-sujas',
       code: '06',
       title: 'Oficina de limpeza: vendas_sujas.csv',
+      estimatedMinutes: 30,
+      hookQuestion:
+        'O fornecedor enviou um CSV de 12 linhas cheio de armadilhas (`" Pão "`, `"2,35"`, preço `-1.00`, vazios e duplicados) — quantas linhas sobrevivem limpas e qual é o total real?',
+      tldr: 'Segue a ordem de ouro: **padronizar texto** → **converter números (`errors="coerce"`)** → **`drop_duplicates()`** → **filtrar `dropna()` e `> 0`**.',
       lede: 'Na vida real, limpar dados ocupa grande parte do tempo de um analista: células vazias, linhas duplicadas, vírgulas decimais, espaços e preços impossíveis.',
       analogyTitle: 'Escolher o feijão antes de o pôr na panela',
       analogyBody:
-        'O ficheiro dados/vendas_sujas.csv tem 12 linhas com todas as armadilhas reais de um ficheiro vindo de fora: " Pão ", "pão", "2,35", preços negativos (-1.00), vazios e duplicados exatos.',
+        'O ficheiro `dados/vendas_sujas.csv` tem 12 linhas com todas as armadilhas reais de um ficheiro vindo de fora: `" Pão "`, `"pão"`, `"2,35"`, preços negativos (`-1.00`), vazios e duplicados exatos.',
       concepts: [
-        'sujas.isna().sum() audita valores em falta por coluna e sujas.duplicated().sum() conta linhas repetidas.',
-        'pd.to_numeric(s.astype(str).str.replace(",", "."), errors="coerce") converte vírgulas decimais em float.',
-        'Pipeline completo: padronizar texto -> converter números -> remover duplicados -> filtrar nulos e preços <= 0.',
+        '`sujas.isna().sum()` audita valores em falta por coluna e `sujas.duplicated().sum()` conta linhas repetidas.',
+        '`pd.to_numeric(s.astype(str).str.replace(",", "."), errors="coerce")` converte vírgulas decimais em `float`.',
+        'Pipeline completo: padronizar texto → converter números → remover duplicados → filtrar nulos e preços `<= 0`.',
       ],
       referenceTitle: 'Caixa de ferramentas de limpeza em pandas',
       referenceRows: [
@@ -515,13 +575,15 @@ print("Linhas brutas:", len(sujas), "| Vazios totais:", int(sujas.isna().sum().s
 sujas`,
       pythonChallenge: {
         description:
-          'Limpa dados/vendas_sujas.csv passo a passo: 1) limpa espaços e faz .str.capitalize() em produto (mantendo NaN onde está vazio); 2) converte preco trocando "," por "."; 3) remove duplicados exatos; 4) descarte linhas com valores nulos ou preco <= 0. Guarda o DataFrame final em limpas e a faturação limpa arredondada em total_limpo.',
+          'Limpa `dados/vendas_sujas.csv` em 2 rondas: 1) padroniza `produto` (`.str.strip().str.capitalize()`), converte `preco` (trocando `,` por `.`) e `quantidade` com `pd.to_numeric(..., errors="coerce")`, remove duplicados, nulos e valores `<= 0` guardando em `limpas`; 2) calcula `total_limpo` arredondado a 2 casas.',
         starterCode: `import pandas as pd
 
 sujas = pd.read_csv("dados/vendas_sujas.csv")
 
-# Escreve aqui o pipeline de limpeza para criar limpas e total_limpo:
+# Ronda 1: limpa texto, converte preco/quantidade, tira duplicados, nulos e <= 0
 limpas = None
+
+# Ronda 2: calcula a faturação limpa arredondada a 2 casas
 total_limpo = None
 
 print("Linhas válidas:", len(limpas) if limpas is not None else None, "| Total:", total_limpo)`,
@@ -539,6 +601,26 @@ limpas = limpas[(limpas["preco"] > 0) & (limpas["quantidade"] > 0)].copy()
 total_limpo = round(float((limpas["quantidade"] * limpas["preco"]).sum()), 2)
 print("Linhas válidas:", len(limpas), "| Total:", total_limpo)
 limpas`,
+        checkpoints: [
+          {
+            title: '1. Limpar texto, números, duplicados e inválidos',
+            description:
+              'Padroniza produto, converte preco/quantidade, remove duplicados, nulos e valores <= 0 até restarem 7 linhas em limpas.',
+            checkIndices: [0],
+          },
+          {
+            title: '2. Fechar faturação limpa e validar regra geral',
+            description: 'Calcula total_limpo (18,18 €) a partir de limpas de forma dinâmica para qualquer lote sujo.',
+            checkIndices: [1, 2],
+          },
+        ],
+        hints: [
+          'Faz uma cópia (`df = sujas.copy()`), padroniza `produto` e converte `preco`/`quantidade` **antes** de chamar `.drop_duplicates()`.',
+          'Depois de `.drop_duplicates()`, chama `.dropna(subset=["data", "produto", "quantidade", "preco"])` e filtra `(limpas["preco"] > 0) & (limpas["quantidade"] > 0)`.',
+          'df = sujas.copy()\ndf["produto"] = df["produto"].str.strip().str.capitalize()\ndf["preco"] = pd.to_numeric(df["preco"].astype(str).str.replace(",", "."), errors="coerce")\ndf["quantidade"] = pd.to_numeric(df["quantidade"], errors="coerce")\ndf = df.drop_duplicates()\nlimpas = df.dropna(subset=["data", "produto", "quantidade", "preco"])\nlimpas = limpas[(limpas["preco"] > 0) & (limpas["quantidade"] > 0)].copy()\ntotal_limpo = round(float((limpas["quantidade"] * limpas["preco"]).sum()), 2)',
+        ],
+        successInsight:
+          'Recibo da limpeza auditável: das 12 linhas brutas saíram 2 duplicadas, 2 com vazios e 1 com preço negativo — sobraram **7 vendas válidas** totalizando exatamente **18,18 €**!',
         checks: [
           {
             label: 'len(limpas) == 7 linhas válidas',
@@ -566,35 +648,40 @@ limpas`,
           'Porque devemos padronizar texto (.str.strip().str.capitalize()) ANTES ou em conjunto com drop_duplicates()?',
         options: [
           'Porque drop_duplicates() só funciona em colunas numéricas.',
-          'Porque " Pão " e "Pão" são valores diferentes para o pandas.',
           'Porque drop_duplicates() também apaga os espaços sozinho.',
+          'Porque " Pão " e "Pão" são valores diferentes para o pandas.',
           'Porque o strip() deixa de funcionar depois de remover duplicados.',
         ],
-        correctIndex: 1,
-        explanation: 'Para o computador, " Pão ", "pão" e "Pão" seriam três artigos diferentes num groupby.',
+        correctIndex: 2,
+        explanation: 'Para o computador, `" Pão "`, `"pão"` e `"Pão"` seriam três artigos diferentes num `groupby`.',
       },
     },
     {
       id: 'pd-07-pivot-transform',
       code: '07',
       title: 'Tabelas dinâmicas (pivot_table) e pesos de grupo (.transform)',
+      estimatedMinutes: 30,
+      hookQuestion:
+        'Num único dia da Mercearia, uma venda chegou a representar **66%** da caixa inteira daquele dia — e quanto faturou o Azeite em dezembro? Descobre tudo sem ciclos!',
+      tldr: 'Usa **`.groupby("data")["sub"].transform("sum")`** para manter as 5 078 linhas com o total do grupo e **`pivot_table(..., fill_value=0)`** para matrizes cruzadas.',
       lede: 'Domina as duas ferramentas favoritas dos analistas seniores em Pandas: criar matrizes cruzadas estilo Excel e calcular quotas dentro de cada grupo sem perder linhas.',
       analogyTitle: 'O tabuleiro de xadrez das vendas e o total anotado a lápis no canto do talão',
       analogyBody:
-        'O pivot_table transforma uma lista comprida num tabuleiro onde as linhas são cidades e as colunas são categorias — vês tudo de relance. Já o .transform("sum") é como escrever o total do dia a lápis no canto de cada talão: não apaga nenhum talão, mas permite ver logo quanto vale aquele talão no dia.',
+        'O `pivot_table` transforma uma lista comprida num tabuleiro onde as linhas são cidades e as colunas são categorias — vês tudo de relance. Já o `.transform("sum")` é como escrever o total do dia a lápis no canto de cada talão: não apaga nenhum talão, mas permite ver logo quanto vale aquele talão no dia.',
       concepts: [
-        'pd.pivot_table(df, values="sub", index="cidade", columns="categoria", aggfunc="sum", fill_value=0) cria uma tabela dinâmica completa.',
-        'df.groupby("produto")["sub"].transform("sum") devolve uma Series do mesmo tamanho de df com o total do respetivo produto em cada linha.',
+        '`pd.pivot_table(df, values="sub", index="cidade", columns="categoria", aggfunc="sum", fill_value=0)` cria uma tabela dinâmica completa.',
+        '`df.groupby("produto")["sub"].transform("sum")` devolve uma Series do mesmo tamanho de `df` com o total do respetivo produto em cada linha.',
         'Isso permite calcular o peso de uma linha no total do seu dia ou categoria numa única instrução vetorizada.',
       ],
       beginnerSteps: [
-        'Cruza vendas com produtos e clientes para teres categoria e cidade no mesmo DataFrame.',
-        'Chama df.pivot_table(values="sub", index="cidade", columns="categoria", aggfunc="sum").',
-        'Para somas por grupo mantendo o tamanho original da tabela, usa df.groupby("coluna")["valor"].transform("sum").',
+        'Para o total do dia em cada linha sem colapsar `df`, usa `df.groupby("data")["sub"].transform("sum")`.',
+        'Divide `df["sub"] / df["total_do_dia"] * 100` e tira `.max()` arredondado a 2 casas.',
+        'Monta `matriz = df.pivot_table(values="sub", index="produto", columns="mes", aggfunc="sum", fill_value=0)` e lê `matriz.loc["Azeite", "12"]`.',
       ],
       proPractice:
-        '.transform() evita ter de fazer um groupby seguido de um merge de volta para a tabela original quando queres comparar cada transação com a média do seu produto ou cliente.',
-      commonPitfall: 'Esquecer fill_value=0 no pivot_table quando há cruzamentos sem vendas, gerando células NaN.',
+        '`.transform()` evita ter de fazer um `groupby` seguido de um `merge` de volta para a tabela original quando queres comparar cada transação com o total ou média do seu grupo.',
+      commonPitfall:
+        'Esquecer `fill_value=0` no `pivot_table` quando há cruzamentos sem vendas, gerando células `NaN`.',
       referenceTitle: 'Matrizes e Transformações de Janela em Pandas',
       referenceRows: [
         {
@@ -628,7 +715,7 @@ matriz = df.pivot_table(values="sub", index="cidade", columns="categoria", aggfu
 matriz.reset_index()`,
       pythonChallenge: {
         description:
-          'Sobre dados/vendas.csv (sub = quantidade * preco): 1) com .groupby("data")["sub"].transform("sum") cria a coluna total_do_dia e guarda em maior_quota_no_dia_pct a maior percentagem (arredondada a 2 casas) que uma linha representou no total do seu dia; 2) com pivot_table cria matriz, com um produto por linha, um mês ("01" a "12") por coluna e a soma de sub em cada célula, e guarda em azeite_dezembro o valor da célula Azeite × "12".',
+          'Sobre `dados/vendas.csv` (`sub = quantidade * preco`): 1) com `.groupby("data")["sub"].transform("sum")` cria a coluna `total_do_dia` e guarda em `maior_quota_no_dia_pct` a maior percentagem (arredondada a 2 casas) que uma linha representou no total do seu dia; 2) com `pivot_table` cria `matriz`, com um produto por linha, um mês (`"01"` a `"12"`) por coluna e a soma de `sub` em cada célula, e guarda em `azeite_dezembro` o valor da célula Azeite × `"12"`.',
         starterCode: `import pandas as pd
 
 df = pd.read_csv("dados/vendas.csv")
@@ -655,6 +742,13 @@ maior_quota_no_dia_pct = round(float(df["quota_dia_pct"].max()), 2)
 matriz = df.pivot_table(values="sub", index="produto", columns="mes", aggfunc="sum", fill_value=0)
 azeite_dezembro = round(float(matriz.loc["Azeite", "12"]), 2)
 print(maior_quota_no_dia_pct, azeite_dezembro)`,
+        hints: [
+          'Divide o desafio em duas partes independentes: primeiro `.transform("sum")` para `maior_quota_no_dia_pct`, depois `.pivot_table(...)` para `matriz` e `azeite_dezembro`.',
+          'Na parte 1, faz `df["sub"] / df.groupby("data")["sub"].transform("sum") * 100`; na parte 2, lê a célula com `matriz.loc["Azeite", "12"]`.',
+          'df["total_do_dia"] = df.groupby("data")["sub"].transform("sum")\nmaior_quota_no_dia_pct = round(float((df["sub"] / df["total_do_dia"] * 100).max()), 2)\nmatriz = df.pivot_table(values="sub", index="produto", columns="mes", aggfunc="sum", fill_value=0)\nazeite_dezembro = round(float(matriz.loc["Azeite", "12"]), 2)',
+        ],
+        successInsight:
+          'Domínio de nível sénior! Uma única transação chegou a valer **66,06%** de todo o dia, e só o Azeite faturou **562,50 €** em dezembro.',
         checks: [
           {
             label: 'maior_quota_no_dia_pct calculada com .transform() (66.06)',
@@ -688,42 +782,43 @@ print(maior_quota_no_dia_pct, azeite_dezembro)`,
           'Qual é a principal diferença entre df.groupby("data")["sub"].sum() e df.groupby("data")["sub"].transform("sum")?',
         options: [
           'Nenhuma: as duas devolvem um total por dia.',
-          '.sum() dá uma linha por dia; .transform() mantém as 5 078 linhas.',
           '.transform() dá uma linha por dia; .sum() mantém as 5 078 linhas.',
           '.transform() só funciona com funções escritas por nós.',
+          '.sum() dá uma linha por dia; .transform() mantém as 5 078 linhas.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
-          '.sum() reduz a tabela a 365 linhas; .transform("sum") repete o total do dia em cada uma das 5 078 linhas. É o equivalente às Window Functions OVER (PARTITION BY ...) do SQL.',
+          '`.sum()` reduz a tabela a 365 linhas; `.transform("sum")` repete o total do dia em cada uma das 5 078 linhas. É o equivalente às Window Functions `OVER (PARTITION BY ...)` do SQL.',
       },
     },
     {
       id: 'pd-08-numpy-estatistica',
       code: '08',
-      title: 'NumPy e as ferramentas de pandas para estatística',
-      lede: 'Antes da trilha de Estatística, aprende as peças que ela usa: arrays NumPy, agregações com nome, cestos por cliente e dia, quantis, dias da semana, tabelas cruzadas (pd.crosstab) e matrizes para regressão.',
+      title: 'Kit NumPy e pandas para estatística',
+      estimatedMinutes: 35,
+      hookQuestion:
+        'Antes de entrares na trilha de Estatística, precisas de 4 instrumentos afiados na bancada: arrays com IVA, cestos por cliente e dia (percentil 75), `crosstab` de fim de semana e matriz `X` — vamos montá-los em 3 rondas curtas!',
+      tldr: 'Combina **`to_numpy()`**, **`.groupby(...).agg(...)`**, **`.quantile(0.75)`**, **`pd.crosstab()`** e **`np.column_stack([np.ones(n), x])`** em 3 micro-rondas.',
+      lede: 'Antes da trilha de Estatística, afia as 5 peças que vais reutilizar lá: arrays NumPy, agregações com nome, cestos por cliente/dia, quantis, tabelas cruzadas e matrizes para regressão.',
       analogyTitle: 'Afiar os instrumentos antes de entrar no laboratório',
       analogyBody:
-        'Um carpinteiro não aprende a ler a planta e a usar o esquadro no mesmo minuto. Aqui afias os instrumentos: cada peça desta etapa (arrays, cestos, quantis, crosstab e matrizes) reaparece em Estatística, para que lá a tua atenção vá toda para o raciocínio e não para a sintaxe.',
+        'Um carpinteiro não aprende a ler a planta e a usar o esquadro no mesmo minuto. Aqui afias os instrumentos em 3 rondas curtas para que na trilha de Estatística a tua atenção vá toda para o raciocínio e não para a sintaxe.',
       concepts: [
-        'Um array NumPy (np.array, serie.to_numpy()) faz contas com a coluna inteira de uma vez: np.round(precos * 1.23, 2) aplica o IVA a todos os preços.',
-        'df.groupby(["data", "cliente_id"]).agg(linhas=("produto", "size"), total=("sub", "sum")) cria uma tabela por cesto com colunas de nome escolhido.',
-        's.quantile(0.75) dá o percentil 75 (o 3.º quartil); s.quantile(0.5) é a mediana.',
-        'pd.to_datetime(df["data"]).dt.day_of_week dá o dia da semana (0 = segunda, 6 = domingo). Fim de semana: >= 5.',
-        'pd.crosstab(linhas, colunas) conta quantas vezes aparece cada combinação: é a tabela de contagens dos testes de qui-quadrado.',
-        'np.column_stack([np.ones(n), x]) junta colunas numa matriz; np.outer(a, b) multiplica cada valor de a por cada valor de b.',
+        'Um array NumPy (`serie.to_numpy()`) faz contas com a coluna inteira de uma vez: `np.round(precos * 1.23, 2)`.',
+        '`df.groupby(["data", "cliente_id"]).agg(linhas=("produto", "size"), total=("sub", "sum"))` muda o grão para **1 linha por cesto**.',
+        '`s.quantile(0.75)` dá o percentil 75 (3.º quartil); `s.quantile(0.5)` é a mediana.',
+        '`pd.to_datetime(df["data"]).dt.day_of_week >= 5` marca sábados (`5`) e domingos (`6`).',
+        '`pd.crosstab(linhas, colunas)` monta a tabela de contagens para testes de qui-quadrado; `np.column_stack([np.ones(n), x])` monta a matriz `X` da regressão.',
       ],
       beginnerSteps: [
-        'Converte a coluna preco de produtos com .to_numpy() e aplica o IVA a todos de uma vez.',
-        'Cria a coluna sub e agrupa por data e cliente_id com .agg(linhas=..., total=...).',
-        'Calcula o percentil 75 do total por cesto com .quantile(0.75).',
-        'Cria a coluna fim_de_semana e usa pd.crosstab(df["fim_de_semana"], df["produto"]).',
-        'Agrupa por data para contar clientes por dia e monta X com np.column_stack.',
+        'Ronda 1: converte `produtos["preco"]` com `.to_numpy()`, multiplica por `1.23`, aplica `np.round(..., 2)` e tira `.max()`.',
+        'Ronda 2: agrupa `df` por `["data", "cliente_id"]` com `.agg(linhas=("produto", "size"), total=("sub", "sum"))` e calcula `cestos["total"].quantile(0.75)`.',
+        'Ronda 3: cria `fim_de_semana`, monta `pd.crosstab`, lê `tabela.loc[True, "Café"]` e junta `[np.ones(len(por_dia)), por_dia["clientes"]]` em `X`.',
       ],
       proPractice:
-        'O pandas está construído por cima do NumPy: cada coluna é um array. Quando uma conta fica lenta num ciclo for, passa-a para operações de array inteiro (vetorização): costuma ficar 10 a 100 vezes mais rápida.',
+        'O pandas está construído por cima do NumPy: cada coluna é um array. Passar contas de ciclos `for` para operações vetorizadas deixa o código 10 a 100 vezes mais rápido.',
       commonPitfall:
-        'Confundir np.ones(n) com uma coluna de dados: ela serve para a ordenada da regressão. E esquecer que .dt.day_of_week começa em 0 (segunda-feira), não em 1.',
+        'Esquecer que `.dt.day_of_week` começa em `0` (segunda-feira), não em `1` — por isso fim de semana é `>= 5`.',
       referenceTitle: 'Ferramentas usadas na trilha de Estatística',
       referenceRows: [
         {
@@ -756,7 +851,7 @@ df["fim_de_semana"] = pd.to_datetime(df["data"]).dt.day_of_week >= 5
 print(pd.crosstab(df["fim_de_semana"], df["produto"]).iloc[:, :5])`,
       pythonChallenge: {
         description:
-          '1) precos_com_iva: array com os preços de produtos.csv × 1.23, arredondados a 2 casas (np.round), e iva_maximo. 2) cestos: em vendas.csv, uma linha por data e cliente_id com as colunas linhas (número de linhas) e total (soma de sub). 3) p75_cesto: percentil 75 de total. 4) tabela = pd.crosstab(fim_de_semana, produto) e cafe_fim_de_semana. 5) X: matriz com uma coluna de 1 e a coluna de clientes diferentes por dia.',
+          'Completa o kit em 3 rondas curtas: **Ronda 1** — `precos_com_iva` (`np.round(precos * 1.23, 2)`) e `iva_maximo`; **Ronda 2** — `cestos` por `["data", "cliente_id"]` (`linhas`, `total`) e `p75_cesto` (percentil 75); **Ronda 3** — `tabela = pd.crosstab(fim_de_semana, produto)`, `cafe_fim_de_semana` e a matriz `X` (`365 × 2`) com `np.ones` e clientes únicos por dia.',
         starterCode: `import numpy as np
 import pandas as pd
 
@@ -764,19 +859,17 @@ produtos = pd.read_csv("dados/produtos.csv")
 df = pd.read_csv("dados/vendas.csv")
 df["sub"] = df["quantidade"] * df["preco"]
 
-# 1) Arrays NumPy
+# Ronda 1: Arrays NumPy
 precos_com_iva = None
 iva_maximo = None
 
-# 2) e 3) Cestos e percentil 75
+# Ronda 2: Cestos e percentil 75
 cestos = None
 p75_cesto = None
 
-# 4) Tabela cruzada
+# Ronda 3: Tabela cruzada e matriz X para regressão
 tabela = None
 cafe_fim_de_semana = None
-
-# 5) Matriz para regressão
 X = None
 print(iva_maximo, p75_cesto, cafe_fim_de_semana)`,
         solutionCode: `import numpy as np
@@ -803,6 +896,31 @@ cafe_fim_de_semana = int(tabela.loc[True, "Café"])
 por_dia = df.groupby("data").agg(clientes=("cliente_id", "nunique"))
 X = np.column_stack([np.ones(len(por_dia)), por_dia["clientes"]])
 print(iva_maximo, round(p75_cesto, 2), cafe_fim_de_semana, X.shape)`,
+        checkpoints: [
+          {
+            title: '1. Vetorizar preços com NumPy',
+            description: 'Converte produtos["preco"] com .to_numpy(), aplica IVA × 1.23 (np.round) e tira iva_maximo.',
+            checkIndices: [0],
+          },
+          {
+            title: '2. Agrupar cestos e percentil 75',
+            description:
+              'Cria cestos com groupby(["data", "cliente_id"]).agg(...) e calcula p75_cesto com .quantile(0.75).',
+            checkIndices: [1, 2],
+          },
+          {
+            title: '3. Crosstab de fim de semana e matriz X',
+            description: 'Monta tabela = pd.crosstab(...), lê cafe_fim_de_semana e cria X com np.column_stack().',
+            checkIndices: [3, 4, 5],
+          },
+        ],
+        hints: [
+          'Resolve e testa uma ronda de cada vez! Na Ronda 1 usa `.to_numpy()`; na Ronda 2 usa `.agg(linhas=("produto", "size"), total=("sub", "sum"))`.',
+          'Na Ronda 3, cria `df["fim_de_semana"] = pd.to_datetime(df["data"]).dt.day_of_week >= 5`, lê `tabela.loc[True, "Café"]` e agrupa `por_dia = df.groupby("data").agg(clientes=("cliente_id", "nunique"))`.',
+          'precos_com_iva = np.round(produtos["preco"].to_numpy() * 1.23, 2)\niva_maximo = precos_com_iva.max()\ncestos = df.groupby(["data", "cliente_id"]).agg(linhas=("produto", "size"), total=("sub", "sum"))\np75_cesto = cestos["total"].quantile(0.75)\ndf["fim_de_semana"] = pd.to_datetime(df["data"]).dt.day_of_week >= 5\ntabela = pd.crosstab(df["fim_de_semana"], df["produto"])\ncafe_fim_de_semana = int(tabela.loc[True, "Café"])\npor_dia = df.groupby("data").agg(clientes=("cliente_id", "nunique"))\nX = np.column_stack([np.ones(len(por_dia)), por_dia["clientes"]])',
+        ],
+        successInsight:
+          'Kit de laboratório 100% pronto! 25% dos cestos da Mercearia superam **14,71 €**, venderam-se **129** linhas de Café ao fim de semana e a matriz `X (365 × 2)` já está pronta para regressão.',
         checks: [
           {
             label: 'precos_com_iva é um array com 15 preços (máximo 9.22 €)',
@@ -853,35 +971,39 @@ print(iva_maximo, round(p75_cesto, 2), cafe_fim_de_semana, X.shape)`,
         ],
         correctIndex: 1,
         explanation:
-          'pd.crosstab conta as ocorrências de cada combinação de valores. Para somar outra coluna em vez de contar, usa-se values= e aggfunc=, ou um pivot_table.',
+          '`pd.crosstab` conta as ocorrências de cada combinação de valores. Para somar outra coluna em vez de contar, usa-se `values=` e `aggfunc=`, ou um `pivot_table`.',
       },
     },
     {
       id: 'pd-09-revisao',
       code: '09',
       title: 'Revisão geral: faturação por categoria e trimestre',
+      estimatedMinutes: 35,
+      hookQuestion:
+        'A Mercearia fatura mais em **Mercearia**, mas foi a **Padaria** que mais cresceu de T1 para T4 (+36%) — consegues montar todo o relatório trimestral em 3 rondas de pandas?',
+      tldr: 'Encadeia **1)** `trimestre` + `pd.merge`, **2)** `groupby` + `pivot_table` (`6 × 4`) e **3)** `(matriz["T4"] / matriz["T1"] - 1) * 100` com `.idxmax()`.',
       lede: 'Antes de passar ao Git, juntas numa só análise o que treinaste na trilha: ler ficheiros, criar colunas, juntar tabelas, agrupar, ordenar e montar uma tabela dinâmica.',
       analogyTitle: 'Arrumar o armazém de uma ponta à outra',
       analogyBody:
         'Em cada etapa arrumaste uma prateleira. Agora o pedido é o armazém inteiro: o dono quer saber que categorias faturam mais, como se repartem pelos quatro trimestres e qual delas cresceu mais do primeiro para o último. Cada pergunta é uma linha de pandas que já conheces.',
       beginnerSteps: [
-        'Lê vendas.csv e produtos.csv e cria a coluna subtotal = quantidade * preco.',
-        'Cria a coluna trimestre ("T1" a "T4") a partir do mês da data.',
-        'Junta a categoria com pd.merge(vendas, produtos[["id", "categoria"]], left_on="produto_id", right_on="id").',
+        'Lê `vendas.csv` e `produtos.csv` e cria a coluna `subtotal = quantidade * preco`.',
+        'Cria a coluna `trimestre` (`"T1"` a `"T4"`) a partir do mês da data.',
+        'Junta a categoria com `pd.merge(vendas, produtos[["id", "categoria"]], left_on="produto_id", right_on="id")`.',
         'Agrupa por categoria, soma o subtotal e ordena do maior para o menor.',
-        'Monta a tabela dinâmica categoria × trimestre e compara T4 com T1.',
+        'Monta a tabela dinâmica categoria × trimestre e compara `T4` com `T1`.',
       ],
       concepts: [
-        'Uma análise em pandas é uma sequência de passos pequenos, cada um com o resultado guardado num nome claro. Se um número sair estranho, imprimes o passo anterior e encontras o problema.',
-        'O trimestre calcula-se a partir do mês: (mes - 1) // 3 + 1 dá 1 para janeiro a março, 2 para abril a junho, e assim por diante.',
-        'groupby responde a "quanto por categoria"; pivot_table responde a "quanto por categoria e por trimestre", com uma categoria por linha e um trimestre por coluna.',
-        'Para comparar períodos dentro de cada categoria, divide colunas da tabela dinâmica: (matriz["T4"] / matriz["T1"] - 1) * 100 dá a variação em percentagem.',
-        'idxmax() devolve o rótulo do maior valor (o nome da categoria), enquanto max() devolve o próprio valor.',
+        'Uma análise em pandas é uma sequência de passos pequenos, cada um com o resultado guardado num nome claro.',
+        'O trimestre calcula-se a partir do mês: `(mes - 1) // 3 + 1` dá 1 para jan–mar, 2 para abr–jun, etc.',
+        '`groupby` responde a "quanto por categoria"; `pivot_table` responde a "quanto por categoria e por trimestre".',
+        'Para comparar períodos dentro de cada categoria: `(matriz["T4"] / matriz["T1"] - 1) * 100`.',
+        '`idxmax()` devolve o rótulo do maior valor (o nome da categoria), enquanto `max()` devolve o próprio valor.',
       ],
       proPractice:
         'Uma variação percentual grande pode vir de uma base pequena. Ao apresentar "a categoria que mais cresceu", mostra também o valor em euros, para ninguém tomar uma decisão por causa de 15 €.',
       commonPitfall:
-        'Comparar trimestres pela soma do ano inteiro, ou esquecer o merge e agrupar pela coluna produto em vez da categoria.',
+        'Comparar trimestres pela soma do ano inteiro, ou esquecer o `merge` e agrupar pela coluna `produto` em vez da `categoria`.',
       referenceTitle: 'O percurso completo em pandas',
       referenceRows: [
         { syntax: 'pd.to_datetime(df["data"]).dt.month', meaning: 'Mês de cada data', example: '1 a 12' },
@@ -911,26 +1033,22 @@ vendas["trimestre"] = "T" + ((vendas["mes"] - 1) // 3 + 1).astype(str)
 print(vendas[["data", "mes", "trimestre"]].drop_duplicates("trimestre"))`,
       pythonChallenge: {
         description:
-          'Sobre dados/vendas.csv e dados/produtos.csv:\n1) cria subtotal e trimestre ("T1" a "T4") e junta a categoria com pd.merge;\n2) em faturacao_categoria guarda a soma do subtotal por categoria, ordenada do maior para o menor, e em categoria_top o nome da primeira;\n3) em matriz guarda a tabela dinâmica com uma categoria por linha, um trimestre por coluna e a soma do subtotal;\n4) em quota_t4_top_pct guarda o peso do T4 no total anual da categoria_top, em percentagem com 2 casas;\n5) em categoria_maior_subida guarda a categoria com maior variação percentual de T1 para T4.',
+          'Sobre `dados/vendas.csv` e `dados/produtos.csv` em 3 rondas:\n1) cria `trimestre` (`"T1"` a `"T4"`), junta a `categoria` com `pd.merge`, e calcula `faturacao_categoria` (ordenada descendente) e `categoria_top`;\n2) cria `matriz` (`categoria × trimestre`) com `pivot_table` e calcula `quota_t4_top_pct` (2 casas);\n3) guarda em `categoria_maior_subida` a categoria com maior variação percentual de `T1` para `T4`.',
         starterCode: `import pandas as pd
 
 vendas = pd.read_csv("dados/vendas.csv")
 produtos = pd.read_csv("dados/produtos.csv")
 
-# 1) subtotal, trimestre e categoria
+# Ronda 1: subtotal, trimestre, merge e ranking por categoria
 vendas["subtotal"] = vendas["quantidade"] * vendas["preco"]
-
-# 2) faturação por categoria (do maior para o menor)
 faturacao_categoria = None
 categoria_top = None
 
-# 3) tabela dinâmica categoria x trimestre
+# Ronda 2: matriz categoria x trimestre e peso do T4 na categoria_top
 matriz = None
-
-# 4) peso do T4 na categoria_top
 quota_t4_top_pct = None
 
-# 5) categoria que mais cresceu de T1 para T4
+# Ronda 3: categoria que mais cresceu de T1 para T4
 categoria_maior_subida = None
 print(categoria_top, quota_t4_top_pct, categoria_maior_subida)`,
         solutionCode: `import pandas as pd
@@ -953,6 +1071,30 @@ quota_t4_top_pct = round(float(matriz.loc[categoria_top, "T4"] / matriz.loc[cate
 variacao = (matriz["T4"] / matriz["T1"] - 1) * 100
 categoria_maior_subida = variacao.idxmax()
 print(categoria_top, quota_t4_top_pct, categoria_maior_subida)`,
+        checkpoints: [
+          {
+            title: '1. Enriquecer vendas e ranking de categorias',
+            description: 'Cria trimestre, faz pd.merge com produtos e calcula faturacao_categoria e categoria_top.',
+            checkIndices: [0, 1],
+          },
+          {
+            title: '2. Matriz Categoria × Trimestre e peso do T4',
+            description: 'Monta matriz (6 × 4) com pivot_table e calcula quota_t4_top_pct (26,07%).',
+            checkIndices: [2, 3],
+          },
+          {
+            title: '3. Descobrir maior subida T1 → T4',
+            description: 'Calcula (T4 / T1 - 1) * 100 e usa .idxmax() para achar categoria_maior_subida.',
+            checkIndices: [4, 5],
+          },
+        ],
+        hints: [
+          'Usa o exemplo acima para criar `vendas["mes"]` e `vendas["trimestre"]`, depois cruza com `pd.merge(vendas, produtos[["id", "categoria"]], left_on="produto_id", right_on="id")`.',
+          'Na Ronda 2 usa `pivot_table(..., fill_value=0)` e lê `matriz.loc[categoria_top, "T4"] / matriz.loc[categoria_top].sum() * 100`. Na Ronda 3 usa `((matriz["T4"] / matriz["T1"] - 1) * 100).idxmax()`.',
+          'vendas["mes"] = pd.to_datetime(vendas["data"]).dt.month\nvendas["trimestre"] = "T" + ((vendas["mes"] - 1) // 3 + 1).astype(str)\njuntas = pd.merge(vendas, produtos[["id", "categoria"]], left_on="produto_id", right_on="id")\nfaturacao_categoria = juntas.groupby("categoria")["subtotal"].sum().sort_values(ascending=False)\ncategoria_top = faturacao_categoria.index[0]\nmatriz = juntas.pivot_table(index="categoria", columns="trimestre", values="subtotal", aggfunc="sum", fill_value=0)\nquota_t4_top_pct = round(float(matriz.loc[categoria_top, "T4"] / matriz.loc[categoria_top].sum() * 100), 2)\ncategoria_maior_subida = ((matriz["T4"] / matriz["T1"] - 1) * 100).idxmax()',
+        ],
+        successInsight:
+          'Trilha Pandas concluída com nota máxima! **Mercearia** lidera o ano (com **26,07%** no T4) e **Padaria** disparou **+36%** de T1 para T4 — mas lembra-te de mostrar sempre os euros ao lado da percentagem.',
         checks: [
           {
             label: 'faturacao_categoria tem 6 categorias, do maior para o menor',
@@ -998,11 +1140,11 @@ print(categoria_top, quota_t4_top_pct, categoria_maior_subida)`,
           'matriz["T4"] / matriz["T1"] - 1 dá 0.36 para a Padaria e 0.09 para a Mercearia. O que podes concluir?',
         options: [
           'A Padaria ganhou mais euros do que a Mercearia entre T1 e T4',
-          'A Padaria cresceu mais em percentagem; em euros, não sabes',
           'A Mercearia perdeu faturação entre o T1 e o T4',
+          'A Padaria cresceu mais em percentagem; em euros, não sabes',
           'As duas categorias faturaram o mesmo no T4',
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           'A percentagem depende da base. A Padaria passou de 43 € para 58,50 € (+36%); a Mercearia subiu só 9%, mas isso são mais 305 €.',
       },

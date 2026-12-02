@@ -13,6 +13,8 @@ describe('diagnóstico inicial e plano personalizado', () => {
       3900, // 65 h de curso + 20 h portefólio = 85 h -> 15 sem. <= 26 sem.
     );
     expect(confortavel.fitsTarget).toBe(true);
+    expect(confortavel.suggestedMonths).toBe(6);
+    expect(confortavel.verdictLabel).toContain('Ritmo confortável');
     expect(confortavel.startLessonId).toBe('py-00-pensamento');
 
     const apertada = evaluateDiagnosticPlan(
@@ -21,6 +23,9 @@ describe('diagnóstico inicial e plano personalizado', () => {
     );
     expect(apertada.fitsTarget).toBe(false);
     expect(apertada.suggestedHoursPerWeek).toBeGreaterThan(4);
+    expect(apertada.suggestedMonths).toBeGreaterThan(3);
+    expect(apertada.verdictLabel).toContain('estender o prazo com calma');
+    expect(apertada.verdictLabel).not.toContain('Meta apertada');
   });
 
   it('sugere arranque acelerado para perfil técnico e valida sanitização', () => {

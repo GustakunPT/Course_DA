@@ -40,6 +40,159 @@
   font-size: var(--text-sm);
   color: var(--color-ink-2);
   line-height: 1.6;
+  max-width: 65ch;
+}
+
+.lesson-progress-rail {
+  list-style: none;
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.lesson-progress-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.lesson-progress-step + .lesson-progress-step::before {
+  content: "·";
+  color: var(--color-rule-2);
+  margin-right: var(--space-2xs);
+}
+
+.lesson-progress-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-paper-3);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.lesson-progress-step.is-done {
+  color: var(--color-ink);
+}
+
+.lesson-progress-step.is-done .lesson-progress-dot {
+  border-color: var(--color-ok);
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.lesson-card-kicker {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.lesson-hook {
+  background: var(--color-accent-soft);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.lesson-hook p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+
+.lesson-tldr {
+  background: var(--color-cool-soft);
+  border-left: 3px solid var(--color-cool);
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  padding: var(--space-sm) var(--space-md);
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.lesson-tldr .lesson-card-kicker {
+  color: var(--color-cool);
+}
+
+.lesson-tldr p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+
+.calm-timer-panel {
+  flex: 1 1 100%;
+  margin-top: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.status-chip.is-sprint-active {
+  border-color: var(--color-cool);
+  background: var(--color-cool-soft);
+  color: var(--color-ink);
+  gap: var(--space-2xs);
+}
+
+.sprint-stop-link {
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+
+.sprint-stop-link:hover {
+  color: var(--color-ink);
+}
+
+.study-calm-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+
+.study-calm-notice.is-sprint-done {
+  border-color: var(--color-ok);
+  background: var(--color-ok-soft);
+  color: var(--color-ink);
+}
+
+.study-calm-notice > div {
+  display: grid;
+  gap: 2px;
 }
 
 .prose-section {
@@ -59,6 +212,77 @@
   font-size: var(--text-sm);
   color: var(--color-ink-2);
   line-height: 1.65;
+  max-width: 65ch;
+}
+
+.lesson-article p code,
+.lesson-article li code,
+.lesson-article .helper-slot code,
+.lesson-article .quiz-option code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: var(--radius-chip);
+  background: var(--color-code-bg);
+  border: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink);
+}
+
+.lesson-drawers {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.lesson-drawer {
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.lesson-drawer summary {
+  cursor: pointer;
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.lesson-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.lesson-drawer summary::after {
+  content: "▸";
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  flex-shrink: 0;
+}
+
+.lesson-drawer[open] summary::after {
+  content: "▾";
+  color: var(--color-accent);
+}
+
+.lesson-drawer summary:hover {
+  background: var(--color-paper-2);
+}
+
+.lesson-drawer-body {
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+
+.lesson-drawer-body p,
+.lesson-drawer-body li {
+  max-width: 65ch;
 }
 
 .prose-list {
@@ -192,6 +416,54 @@
 
 .helper-slot.is-ok { color: var(--color-ok); }
 .helper-slot.is-bad { color: var(--color-bad); }
+
+.quiz-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.quiz-step-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.quiz-dot-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: 999px;
+  background: var(--color-paper-2);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.quiz-dot-btn.is-current {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.quiz-dot-btn.is-ok {
+  background: var(--color-ok-soft);
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+}
+
+.quiz-dot-btn.is-wrong {
+  background: var(--color-bad-soft);
+  border-color: var(--color-bad);
+  color: var(--color-bad);
+}
 
 .lesson-pager {
   display: flex;

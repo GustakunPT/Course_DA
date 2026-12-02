@@ -84,14 +84,12 @@ describe('estrutura do currículo', () => {
     expect(allTracks.find((t) => t.id === 'estatistica')!.lessons[0].id).toBe('bi-01-media-mediana');
   });
 
-  it('todas as etapas têm pelo menos um treino, exceto a introdução, o projeto da trilha Python e as etapas de projeto', () => {
+  it('todas as etapas têm pelo menos um treino, exceto a introdução e as etapas de projeto', () => {
     const semTreino = todas
       .filter((l) => !(l.practice?.length || l.practiceSql?.length || l.practiceGit?.length))
       .map((l) => l.id);
     expect(semTreino).toEqual([
       'py-00-pensamento',
-      'py-11-revisao',
-      'py-10-caixa-csv',
       'pf-00-preparar-computador',
       'pf-02-pergunta-dados',
       'pf-03-explorar-limpar',
@@ -148,6 +146,16 @@ describe('estrutura do currículo', () => {
     if (l.engine === 'python') {
       expect(l.pythonChallenge).toBeDefined();
       expect(l.pythonChallenge!.checks.length).toBeGreaterThan(0);
+      for (const ch of [l.pythonChallenge!, ...(l.practice ?? [])]) {
+        for (const cp of ch.checkpoints ?? []) {
+          expect(cp.checkIndices.length).toBeGreaterThan(0);
+          for (const idx of cp.checkIndices) {
+            expect(Number.isInteger(idx)).toBe(true);
+            expect(idx).toBeGreaterThanOrEqual(0);
+            expect(idx).toBeLessThan(ch.checks.length);
+          }
+        }
+      }
     }
     if (l.engine === 'projeto') {
       const spec = l.projectSpec;
@@ -288,7 +296,7 @@ describe('base SQL da bancada', () => {
 describe('fichas da Referência', () => {
   it('cobrem todas as categorias do filtro', () => {
     const cats = new Set(cheatsheets.map((c) => c.category));
-    for (const c of ['Python', 'SQL', 'Pandas', 'NumPy & Gráficos', 'Estatística', 'Git', 'BI & DAX'])
+    for (const c of ['Python', 'SQL', 'Pandas', 'NumPy & Gráficos', 'Estatística', 'Git', 'BI & DAX', 'Excel'])
       expect(cats.has(c as never), c).toBe(true);
   });
 

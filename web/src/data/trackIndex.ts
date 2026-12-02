@@ -32,17 +32,19 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '01',
         title: 'Ponto zero: como o computador pensa e o que faz um analista',
         engine: 'python',
+        estimatedMinutes: 15,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
         id: 'py-01-sintaxe',
         code: '02',
-        title: 'Sintaxe, print() e comentários',
+        title: 'Primeiros comandos: print() e comentários',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -50,8 +52,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '03',
         title: 'Variáveis e tipos de dados',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -59,6 +62,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '04',
         title: 'Texto, limpeza, conversões e f-strings',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
           correctIndex: 1,
         },
@@ -68,8 +72,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '05',
         title: 'Comparações e condições if / elif / else',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -77,8 +82,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '06',
         title: 'Ciclo for e range()',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -86,15 +92,17 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '07',
         title: 'Ciclo while e acumuladores',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
         id: 'py-07-listas-colecoes',
         code: '08',
-        title: 'Listas, fatias e compreensão de listas',
+        title: 'Listas: fatiar, ordenar e filtrar numa linha',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
           correctIndex: 1,
         },
@@ -104,8 +112,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '09',
         title: 'Dicionários e agrupamento por chave',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -113,8 +122,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '10',
         title: 'Funções reutilizáveis e return',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -122,8 +132,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '11',
         title: 'Revisão geral: o talão de compra completo',
         engine: 'python',
+        estimatedMinutes: 30,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -131,6 +142,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '12',
         title: 'Projeto Caixa Registadora sobre vendas.csv',
         engine: 'python',
+        estimatedMinutes: 35,
         quiz: {
           correctIndex: 1,
         },
@@ -150,8 +162,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '01',
         title: 'SELECT, DISTINCT e LIMIT: explorar tabelas',
         engine: 'sql',
+        estimatedMinutes: 15,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -159,8 +172,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '02',
         title: 'WHERE, IN, BETWEEN e LIKE: filtrar registos',
         engine: 'sql',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -168,8 +182,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '03',
         title: 'ORDER BY e colunas calculadas com AS',
         engine: 'sql',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -177,6 +192,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '04',
         title: 'GROUP BY e funções de agregação',
         engine: 'sql',
+        estimatedMinutes: 25,
         quiz: {
           correctIndex: 1,
         },
@@ -186,8 +202,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '05',
         title: 'HAVING vs WHERE: filtrar grupos agregados',
         engine: 'sql',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -195,8 +212,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '06',
         title: 'INNER JOIN e LEFT JOIN: cruzar tabelas',
         engine: 'sql',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -204,8 +222,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '07',
         title: 'CASE WHEN, COALESCE e limpeza em SQL',
         engine: 'sql',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -213,6 +232,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '08',
         title: 'CTEs (WITH) e Window Functions (OVER)',
         engine: 'sql',
+        estimatedMinutes: 30,
         quiz: {
           correctIndex: 1,
         },
@@ -222,8 +242,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '09',
         title: 'Subqueries, EXISTS vs IN e UNION ALL',
         engine: 'sql',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -231,8 +252,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '10',
         title: 'Médias móveis (ROWS BETWEEN) e matriz RFM de clientes',
         engine: 'sql',
+        estimatedMinutes: 30,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -240,8 +262,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '11',
         title: 'Revisão geral: o relatório por cidade',
         engine: 'sql',
+        estimatedMinutes: 30,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
     ],
@@ -259,26 +282,29 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '01',
         title: 'DataFrames, colunas e contagens',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
         id: 'pd-02-filtros',
         code: '02',
-        title: 'Máscaras booleanas, .loc e .isin()',
+        title: 'Filtrar linhas: máscaras, .loc e .isin()',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
         id: 'pd-03-texto-datas',
         code: '03',
-        title: 'Acessores .str e datas com pd.to_datetime',
+        title: 'Limpar texto (.str) e extrair datas (.dt)',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -286,6 +312,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '04',
         title: 'Ordenação (.sort_values) e frequências (.value_counts)',
         engine: 'python',
+        estimatedMinutes: 20,
         quiz: {
           correctIndex: 1,
         },
@@ -295,8 +322,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '05',
         title: 'Agrupar (.groupby) e juntar tabelas (pd.merge)',
         engine: 'python',
+        estimatedMinutes: 25,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -304,8 +332,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '06',
         title: 'Oficina de limpeza: vendas_sujas.csv',
         engine: 'python',
+        estimatedMinutes: 30,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -313,15 +342,17 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '07',
         title: 'Tabelas dinâmicas (pivot_table) e pesos de grupo (.transform)',
         engine: 'python',
+        estimatedMinutes: 30,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
         id: 'pd-08-numpy-estatistica',
         code: '08',
-        title: 'NumPy e as ferramentas de pandas para estatística',
+        title: 'Kit NumPy e pandas para estatística',
         engine: 'python',
+        estimatedMinutes: 35,
         quiz: {
           correctIndex: 1,
         },
@@ -331,8 +362,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '09',
         title: 'Revisão geral: faturação por categoria e trimestre',
         engine: 'python',
+        estimatedMinutes: 35,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
     ],
@@ -350,8 +382,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '01',
         title: 'Linha de comandos, git init e git status',
         engine: 'git',
+        estimatedMinutes: 15,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -359,8 +392,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '02',
         title: 'Staging e histórico: git add, commit e log',
         engine: 'git',
+        estimatedMinutes: 15,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -368,8 +402,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '03',
         title: '.gitignore e privacidade em projetos de dados',
         engine: 'git',
+        estimatedMinutes: 15,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -377,8 +412,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '04',
         title: 'Ramos (branches) e fusão (git merge)',
         engine: 'git',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 0,
+          correctIndex: 1,
         },
       },
       {
@@ -386,8 +422,9 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         code: '05',
         title: 'GitHub remoto e como montar um portefólio de analista',
         engine: 'git',
+        estimatedMinutes: 20,
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
     ],
@@ -424,7 +461,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Desenhar gráficos honestos com matplotlib',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -451,7 +488,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Prática guiada: Excel e Power BI com os dados da Mercearia',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -478,7 +515,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Prática Power BI: medidas DAX (CALCULATE, DIVIDE, %) e opções sem Windows',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -506,7 +543,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Média vs Mediana: quando os extremos enganam',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -515,7 +552,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Quartis, IQR e deteção de valores atípicos (outliers)',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -569,7 +606,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Mais de dois grupos: qui-quadrado e ANOVA',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -596,7 +633,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Séries temporais: tendência, sazonalidade e uma previsão simples',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -624,7 +661,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Pipeline ETL: extrair, transformar e carregar',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -633,7 +670,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Testes de qualidade de dados: chaves, nulos e intervalos',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -651,7 +688,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Métricas de clientes: retenção, recorrência e valor por cliente',
         engine: 'sql',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -669,7 +706,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Perguntas clássicas de entrevista SQL: top N por categoria e variação mensal com LAG',
         engine: 'sql',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -678,7 +715,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Caso final: diagnóstico completo para a direção',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -696,7 +733,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Python e SQL juntos: sqlite3, queries parametrizadas e pd.read_sql',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -742,7 +779,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Limpeza a sério: 20 300 viagens de bicicletas',
         engine: 'python',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -751,7 +788,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Preparar o computador: Python, VS Code, Jupyter e Git',
         engine: 'projeto',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {
@@ -760,7 +797,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'O teu projeto: escolher a pergunta e os dados',
         engine: 'projeto',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 2,
         },
       },
       {
@@ -778,7 +815,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Analisar e recomendar: um número, um gráfico, uma frase',
         engine: 'projeto',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 0,
         },
       },
       {
@@ -787,7 +824,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
         title: 'Publicar: o README e o repositório que um recrutador abre',
         engine: 'projeto',
         quiz: {
-          correctIndex: 1,
+          correctIndex: 3,
         },
       },
       {

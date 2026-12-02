@@ -9,7 +9,7 @@ import {
   type LessonTimingInfo,
 } from '../data/studyPlan';
 import { compareActualVsProjected, type LessonTimeMap, type PaceComparison } from '../data/timeTracker';
-import { buildSpacedReviewSummary } from '../data/spacedReview';
+import { buildSpacedReviewSummary, DAILY_REVIEW_CAP } from '../data/spacedReview';
 import { buildStudyTimeReport } from '../data/studyStats';
 import { TRACK_INDEX } from '../data/trackIndex';
 import { escapeHtml } from './html';
@@ -621,21 +621,42 @@ export function renderGanttHtml(tracks: GanttTrackRef[], progress: UserProgressM
           const timeReport = buildStudyTimeReport(TRACK_INDEX, progress, opts.lessonTimes ?? {});
           if (review.totalTracked === 0 && timeReport.trackedLessonsCount === 0) return '';
 
+          const queue = review.todayQueue;
+          const totalDue = review.dueNow.length;
+          const hidden = review.hiddenDueCount;
+          const reviewBadge =
+            queue.length > 0
+              ? hidden > 0
+                ? `Meta de hoje: ${queue.length} de ${totalDue}`
+                : `Meta de hoje: ${queue.length} ${queue.length === 1 ? 'revisão' : 'revisões'}`
+              : 'Em dia · ritmo tranquilo';
+
           const reviewHtml =
             review.totalTracked > 0
               ? `
                 <div class="study-insight-card">
                   <div class="review-panel-head">
                     <strong>Revisão espaçada (1 · 3 · 7 · 14 · 30 dias)</strong>
-                    <span class="status-chip ${review.dueNow.length > 0 ? 'is-person' : 'is-ok'}">
-                      ${review.dueNow.length > 0 ? `${review.dueNow.length} para rever hoje` : 'Tudo em dia'}
-                    </span>
+                    <div class="review-panel-controls">
+                      <span class="status-chip ${queue.length > 0 ? 'is-person' : 'is-ok'}">
+                        ${reviewBadge}
+                      </span>
+                      ${
+                        totalDue > 0
+                          ? `<button type="button" class="btn review-reschedule-btn" data-action="reschedule-overdue-reviews" title="Reancora revisões acumuladas para retomar sem pressão">Voltei de pausa (reagendar)</button>`
+                          : ''
+                      }
+                    </div>
                   </div>
                   ${
-                    review.dueNow.length > 0
-                      ? `<ul class="review-list">
-                          ${review.dueNow
-                            .slice(0, 4)
+                    queue.length > 0
+                      ? `${
+                          hidden > 0
+                            ? `<p class="measured">Limite gentil de ${DAILY_REVIEW_CAP} por dia (+${hidden} ficam guardadas para os próximos dias).</p>`
+                            : ''
+                        }
+                        <ul class="review-list">
+                          ${queue
                             .map(
                               (item) => `
                             <li class="review-item">
@@ -663,8 +684,8 @@ export function renderGanttHtml(tracks: GanttTrackRef[], progress: UserProgressM
               ? `
                 <div class="study-insight-card">
                   <div class="review-panel-head">
-                    <strong>${timeReport.hasOverBudget ? 'Onde gastaste mais tempo do que o previsto' : 'Etapas com mais tempo útil registado'}</strong>
-                    <span class="status-chip">${timeReport.trackedLessonsCount} etapa(s) medidas · ${timeReport.overBudgetCount} acima da margem</span>
+                    <strong>Etapas de maior imersão</strong>
+                    <span class="status-chip">${timeReport.trackedLessonsCount} etapa(s) medidas${timeReport.overBudgetCount > 0 ? ` · ${timeReport.overBudgetCount} em ritmo aprofundado` : ''}</span>
                   </div>
                   <ul class="review-list">
                     ${timeReport.topTimeDrains
@@ -672,13 +693,13 @@ export function renderGanttHtml(tracks: GanttTrackRef[], progress: UserProgressM
                       .map((st) => {
                         const deltaText =
                           st.deltaMinutes > 0
-                            ? `+${st.deltaMinutes.toFixed(0)} min acima`
-                            : `${Math.abs(st.deltaMinutes).toFixed(0)} min abaixo`;
+                            ? `+${st.deltaMinutes.toFixed(0)} min de aprofundamento`
+                            : `${Math.abs(st.deltaMinutes).toFixed(0)} min abaixo da ref.`;
                         return `
                           <li class="review-item">
                             <div class="review-item-info">
                               <strong>${escapeHtml(st.lessonCode)} · ${escapeHtml(st.lessonTitle)}</strong>
-                              <span class="measured">${escapeHtml(st.trackShortTitle)} · ${st.actualMinutes.toFixed(0)} min reais vs ${st.projectedMinutes} min prev. (${deltaText})</span>
+                              <span class="measured">${escapeHtml(st.trackShortTitle)} · ${st.actualMinutes.toFixed(0)} min reais vs ${st.projectedMinutes} min ref. (${deltaText})</span>
                             </div>
                             <button type="button" class="btn" data-gantt-jump-track="${escapeHtml(st.trackId)}" data-gantt-jump-lesson="${escapeHtml(st.lessonId)}">Abrir →</button>
                           </li>

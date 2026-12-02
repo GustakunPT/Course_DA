@@ -401,3 +401,516 @@
   background: var(--color-bad-soft);
   color: var(--color-ink);
 }
+
+/* Tradutor de Erros Empático */
+.error-state--empathetic {
+  color: var(--color-ink);
+  gap: var(--space-sm);
+}
+
+.error-friendly {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink);
+  background: var(--color-bad-soft);
+  border-left: 3px solid var(--color-bad);
+  border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.error-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.error-details {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-chip);
+  background: var(--color-paper-3);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.error-details summary {
+  cursor: pointer;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  user-select: none;
+}
+
+.error-details summary:hover {
+  color: var(--color-ink);
+}
+
+.error-traceback {
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-xs);
+  background: var(--color-code-bg);
+  border-radius: var(--radius-chip);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-bad);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* Barra de proximidade dos critérios */
+.checks-progress {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-chip);
+}
+
+.checks-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.checks-progress-label {
+  font-weight: 500;
+}
+
+.checks-progress-track {
+  height: 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-rule);
+  overflow: hidden;
+}
+
+.checks-progress-fill {
+  height: 100%;
+  background: var(--color-ok);
+  border-radius: var(--radius-chip);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Bloco celebratório suave de Insight de Negócio */
+.success-insight-card {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-ok-soft);
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-ok) 45%, var(--color-rule));
+  border-left: 3px solid var(--color-ok);
+  border-radius: var(--radius-pill);
+}
+
+.success-insight-badge {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ok);
+}
+
+.success-insight-card p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+
+/* Camada 3 de pistas e proteção suave da solução */
+.hint-card.is-step3 {
+  border-left-color: var(--color-ok);
+}
+
+.solution-gate-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Micro-Checkpoints internos (stepper de rondas) */
+.checkpoint-stepper {
+  display: grid;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.checkpoint-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.checkpoint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 30px;
+  padding: 0 var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-chip);
+  background: var(--color-paper-3);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.checkpoint-pill:hover {
+  color: var(--color-ink);
+  border-color: var(--color-ink-2);
+}
+
+.checkpoint-pill.is-active {
+  border-color: var(--color-cool);
+  background: var(--color-cool-soft);
+  color: var(--color-cool);
+}
+
+.checkpoint-pill.is-done {
+  border-color: color-mix(in oklab, var(--color-ok) 60%, var(--color-rule));
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.checkpoint-pill[aria-selected="true"].is-done {
+  border-color: var(--color-ok);
+}
+
+.checkpoint-active-card {
+  display: grid;
+  gap: var(--space-3xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-paper-3);
+  border-left: 2px solid var(--color-cool);
+  border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+}
+
+.checkpoint-active-card.is-done {
+  border-left-color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+
+.checkpoint-active-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+
+.checkpoint-active-desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+  line-height: 1.5;
+}
+
+.output-checkpoint-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.output-checkpoint-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-chip);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-3);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.output-checkpoint-chip.is-active {
+  border-color: var(--color-cool);
+  color: var(--color-cool);
+  background: var(--color-cool-soft);
+}
+
+.output-checkpoint-chip.is-done {
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+
+/* Painel de Projeto Interativo: Kits Prontos, Mini-Sprints e Pitch */
+.projeto-kits,
+.projeto-sprints {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.projeto-kits-intro {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.projeto-kits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+
+.projeto-kit-card {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+.projeto-kit-card.is-selected {
+  border-color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent-soft) 55%, var(--color-paper-2));
+}
+
+.projeto-kit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2xs);
+}
+
+.projeto-kit-head h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.projeto-kit-question,
+.projeto-kit-meta,
+.projeto-kit-why {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.projeto-kit-why {
+  color: var(--color-muted);
+}
+
+.projeto-kit-actions {
+  margin-top: var(--space-2xs);
+}
+
+.projeto-kit-btn {
+  width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  padding: var(--space-2xs) var(--space-sm);
+  font-size: var(--text-xs);
+}
+
+.projeto-kit-selected-plan {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-3);
+  border: var(--rule-hair) solid var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.projeto-kit-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+}
+
+.projeto-kit-plan-code {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-code-bg);
+  border-radius: var(--radius-chip);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* Mini-Sprints */
+.projeto-sprints-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.projeto-sprint-card {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+}
+
+.projeto-sprint-card.is-done {
+  border-color: color-mix(in oklab, var(--color-ok) 55%, var(--color-rule));
+}
+
+.projeto-sprint-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.projeto-sprint-head h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.projeto-sprint-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.projeto-sprint-count {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.projeto-sprint-card.is-done .projeto-sprint-count {
+  color: var(--color-ok);
+}
+
+.projeto-sprint-bar {
+  height: 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-rule);
+  overflow: hidden;
+}
+
+.projeto-sprint-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-chip);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+.projeto-sprint-card.is-done .projeto-sprint-fill {
+  background: var(--color-ok);
+}
+
+/* Temporizador Opcional de Pitch */
+.projeto-pitch-card {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+}
+
+.projeto-pitch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.projeto-pitch-head h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.projeto-pitch-sub {
+  margin: var(--space-3xs) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.projeto-pitch-phases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2xs);
+}
+
+.projeto-pitch-phase {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-chip);
+  border: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper-3);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.projeto-pitch-phase.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.projeto-pitch-phase.is-done {
+  border-color: color-mix(in oklab, var(--color-ok) 55%, var(--color-rule));
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.projeto-pitch-bar {
+  height: 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-rule);
+  overflow: hidden;
+}
+
+.projeto-pitch-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-chip);
+  transition: width 350ms linear;
+}
+
+.projeto-pitch-done {
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-chip);
+  background: var(--color-ok-soft);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+}
+
+.projeto-pitch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checks-progress-fill,
+  .projeto-sprint-fill,
+  .projeto-pitch-fill,
+  .checkpoint-pill,
+  .projeto-kit-card {
+    transition: none;
+  }
+}

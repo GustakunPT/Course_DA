@@ -372,37 +372,6 @@ export const lessonPedagogyMap: Record<string, PedagogicalNotes> = {
       'Storytelling com dados segue a estrutura Situação -> Complicação -> Recomendação Quantificada (ex.: "Fevereiro cai 493,83 € face ao pico de Setembro; recomendamos cabaz promocional de inverno").',
     commonPitfall: 'Mostrar 20 gráficos num dashboard sem indicar qual é a conclusão ou ação recomendada.',
   },
-  'pd-07-pivot-transform': {
-    beginnerSteps: [
-      'Usa pd.pivot_table(df, index="...", columns="...", values="...", aggfunc="sum", fill_value=0) para cruzar duas dimensões.',
-      'Quando precisares de calcular o total do grupo em cada linha sem colapsar o DataFrame, usa .groupby(...)[col].transform("sum").',
-      'Divide a coluna original pelo resultado do transform para obteres imediatamente a quota percentual (%) por linha.',
-    ],
-    proPractice:
-      'Em análise de retalho, pivot_table gera matrizes mês x categoria prontas para mapas de calor e Excel, enquanto groupby().transform() permite calcular pesos e rankings mantendo o grão transacional.',
-    commonPitfall: 'Esquecer fill_value=0 no pivot_table e acabar com valores NaN nas combinações sem vendas.',
-  },
-  'sql-09-subqueries-exists-union': {
-    beginnerSteps: [
-      'Escreve primeiro a query interior entre parênteses (ex.: SELECT AVG(preco) FROM produtos) e testa-a isoladamente.',
-      'Usa WHERE preco > (SELECT ...) quando a subquery devolve um único valor escalar, ou IN / EXISTS quando devolve uma lista ou verifica existência.',
-      'Usa UNION ALL para empilhar dois resultados com o mesmo número e tipo de colunas sem gastar tempo a remover duplicados.',
-    ],
-    proPractice:
-      'Em bases de dados grandes, EXISTS costuma ser mais rápido que IN ou NOT IN porque pára na primeira correspondência e não sofre com valores NULL (NOT IN com NULL devolve zero linhas!).',
-    commonPitfall: 'Usar NOT IN (SELECT ...) quando a subquery pode conter NULL — prefere sempre NOT EXISTS.',
-  },
-  'sql-10-medias-moveis-rfm': {
-    beginnerSteps: [
-      'Constrói primeiro uma CTE mensal ou por cliente (WITH resumo AS (...)) para teres um valor agregado limpo por período/cliente.',
-      'Para médias móveis, usa OVER (ORDER BY mes ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).',
-      'Para RFM, calcula Recência (dias desde a última compra), Frequência (COUNT) e Monetário (SUM) por cliente_id.',
-    ],
-    proPractice:
-      'Médias móveis de 3 meses suavizam ruído sazonal em reuniões executivas, e a segmentação RFM é o padrão da indústria para campanhas de retenção e reativação de clientes.',
-    commonPitfall:
-      'Esquecer ROWS BETWEEN 2 PRECEDING AND CURRENT ROW na janela — sem ela, o SQL calcula a média acumulada desde o início até à linha atual.',
-  },
 };
 
 export function enrichTrackWithPedagogy(track: Track): Track {

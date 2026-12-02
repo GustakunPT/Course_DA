@@ -28,16 +28,16 @@ TESTES = {
         [
             ("preco_pao", lambda v: perto(v, 0.25), "25 cêntimos são 0.25 euros (com ponto, não vírgula)."),
             ("quantidade", lambda v: v == 10 and isinstance(v, int), "É um número inteiro: 10, sem aspas."),
-            ("total", lambda v: perto(v, 2.5), "Multiplique preco_pao por quantidade."),
+            ("total", lambda v: perto(v, 2.5), "Multiplica preco_pao por quantidade."),
             ("colado", lambda v: v == "22", 'Texto + texto cola: "2" + "2".'),
-            ("somado", lambda v: v == 4 and not isinstance(v, str), 'Use int("2") para transformar o papel em número.'),
+            ("somado", lambda v: v == 4 and not isinstance(v, str), 'Usa int("2") para transformar o papel em número.'),
             ("nome_loja", lambda v: v == "Mercearia do Bairro", "Texto entre aspas, com as maiúsculas iguais."),
         ],
     ),
     4: (
         "semana04_conversoes.py",
         [
-            ("valor_pago", lambda v: perto(v, 20), "Use float(valor_pago_texto)."),
+            ("valor_pago", lambda v: perto(v, 20), "Usa float(valor_pago_texto)."),
             ("troco", lambda v: perto(v, 6.25), "valor_pago menos total_compra."),
             ("mensagem", lambda v: v == "Troco: 6.25 €", 'f"Troco: {troco} €" (atenção aos espaços e ao símbolo €).'),
             (
@@ -52,7 +52,7 @@ TESTES = {
         [
             ("desconto_pct", lambda v: v == 5, "37.5 não é <= 20, mas é <= 50: cai no elif."),
             ("total_final", lambda v: perto(v, 35.625), "total - total * desconto_pct / 100"),
-            ("pode_entrar", lambda v: v is False, "17 não é >= 18. Pode escrever: pode_entrar = idade >= 18"),
+            ("pode_entrar", lambda v: v is False, "17 não é >= 18. Podes escrever: pode_entrar = idade >= 18"),
             ("entrega_gratis", lambda v: v is True, 'Duas condições ligadas por and: total > 30 and cidade == "Porto"'),
         ],
     ),
@@ -61,7 +61,7 @@ TESTES = {
         [
             ("soma_1_a_100", lambda v: v == 5050, "range(1, 101): o último número fica de fora."),
             ("quantas_acima_100", lambda v: v == 3, "Superior a 100 é > 100 (a venda de exatamente 100 não conta)."),
-            ("maior_venda", lambda v: v == 310, "Dentro do ciclo: se a venda for maior do que maior_venda, guarde-a."),
+            ("maior_venda", lambda v: v == 310, "Dentro do ciclo: se a venda for maior do que maior_venda, guarda-a."),
             (
                 "descontos",
                 lambda v: v == [0, 5, 10],
@@ -74,16 +74,16 @@ TESTES = {
         [
             ("total_vendas", lambda v: perto(v, 900), "total_vendas = total_vendas + venda, dentro do ciclo."),
             ("media_vendas", lambda v: perto(v, 150), "total_vendas / len(vendas)"),
-            ("semanas", lambda v: v == 12, "while saldo < 500: junte 35 ao saldo e 1 às semanas."),
+            ("semanas", lambda v: v == 12, "while saldo < 500: junta 35 ao saldo e 1 às semanas."),
             ("saldo_final", lambda v: perto(v, 520), "Depois do ciclo: saldo_final = saldo"),
         ],
     ),
     8: (
         "semana08_listas.py",
         [
-            ("primeiro", lambda v: v == "Pão", "Use produtos[0] para obter o primeiro elemento."),
-            ("ultimo", lambda v: v == "Café", "Use produtos[-1] para obter o último elemento."),
-            ("tres_primeiros", lambda v: v == ["Pão", "Leite", "Ovos (dúzia)"], "Use uma fatia: produtos[:3]."),
+            ("primeiro", lambda v: v == "Pão", "Usa produtos[0] para obter o primeiro elemento."),
+            ("ultimo", lambda v: v == "Café", "Usa produtos[-1] para obter o último elemento."),
+            ("tres_primeiros", lambda v: v == ["Pão", "Leite", "Ovos (dúzia)"], "Usa uma fatia: produtos[:3]."),
             ("precos_caros", lambda v: v == [2.35, 7.5, 3.4], "[p for p in precos if p > 1.50]"),
             ("precos_desc", lambda v: v == [7.5, 3.4, 2.35, 1.2, 0.89, 0.25], "sorted(precos, reverse=True)"),
         ],
@@ -96,9 +96,9 @@ TESTES = {
             (
                 "unidades_por_produto",
                 lambda v: v == {"Pão": 6, "Leite": 2, "Café": 1, "Azeite": 1},
-                "Use unidades_por_produto.get(prod, 0) + qtd num ciclo for.",
+                "Usa unidades_por_produto.get(prod, 0) + qtd num ciclo for.",
             ),
-            ("total_talao", lambda v: perto(v, 14.18), "Some qtd * precos[prod] para cada par do talão."),
+            ("total_talao", lambda v: perto(v, 14.18), "Soma qtd * precos[prod] para cada par do talão."),
         ],
     ),
     10: (
@@ -107,19 +107,19 @@ TESTES = {
             (
                 "calcular_subtotal",
                 lambda fn: callable(fn) and fn(3, 0.89) is not None and perto(fn(3, 0.89), 2.67),
-                "Devolva round(quantidade * preco, 2) com return.",
+                "Devolve round(quantidade * preco, 2) com return.",
             ),
             (
                 "limpar_nome_produto",
                 lambda fn: callable(fn) and fn("  pão ") == "Pão",
-                "Use texto.strip().capitalize().",
+                "Usa texto.strip().capitalize().",
             ),
             (
                 "aplicar_iva",
                 lambda fn: (
                     callable(fn) and fn(10.0) is not None and perto(fn(10.0), 12.30) and perto(fn(10.0, 0.06), 10.60)
                 ),
-                "Devolva round(valor * (1 + taxa), 2).",
+                "Devolve round(valor * (1 + taxa), 2).",
             ),
         ],
     ),
@@ -129,14 +129,14 @@ TESTES = {
             (
                 "lista_produtos",
                 lambda v: isinstance(v, list) and len(v) == 15 and isinstance(v[0], dict),
-                "Leia csv.DictReader(f) para dentro de list(...).",
+                "Lê csv.DictReader(f) para dentro de list(...).",
             ),
             ("num_produtos", lambda v: v == 15, "len(lista_produtos)"),
-            ("produto_mais_caro", lambda v: v == "Azeite", "Compare float(p['preco']) para encontrar o maior."),
+            ("produto_mais_caro", lambda v: v == "Azeite", "Compara float(p['preco']) para encontrar o maior."),
             (
                 "qtd_categoria_mercearia",
                 lambda v: v == 6,
-                "Conte quantos dicionários têm p['categoria'] == 'Mercearia'.",
+                "Conta quantos dicionários têm p['categoria'] == 'Mercearia'.",
             ),
         ],
     ),
@@ -162,7 +162,7 @@ def verificar(semana):
         ultima = traceback.format_exc().strip().splitlines()[-1]
         print("  O ficheiro deu erro antes de acabar:")
         print(f"    {ultima}")
-        print("  Dica: corra o ficheiro diretamente e leia o erro de baixo para cima.")
+        print("  Dica: corre o ficheiro diretamente e lê o erro de baixo para cima.")
         return 0, len(testes)
 
     certos = 0
@@ -203,7 +203,7 @@ def main():
         total += t
     print(f"\nTotal: {certos}/{total}")
     if certos == total:
-        print("Tudo certo. Faça um commit e avance para a lição seguinte.")
+        print("Tudo certo. Faz um commit e avança para a lição seguinte.")
     return 0 if certos == total else 1
 
 

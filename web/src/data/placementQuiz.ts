@@ -27,8 +27,8 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
     pillar: 'Negócio & Excel',
     question:
       'Numa loja, 9 clientes gastam entre 2 € e 8 € e 1 restaurante gasta 120 €. Que métrica mostra o cliente típico?',
-    options: ['A média aritmética', 'A mediana (P50)', 'A soma total', 'O valor máximo'],
-    correctIndex: 1,
+    options: ['A média aritmética', 'A soma total', 'A mediana (P50)', 'O valor máximo'],
+    correctIndex: 2,
     explanation: 'A mediana resiste ao valor extremo de 120 € e representa o cliente habitual.',
   },
   {
@@ -37,12 +37,12 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
     question:
       'Em SQL, queres ficar só com os produtos cuja soma de vendas ultrapassa 2 000 €. Onde colocas SUM(valor) > 2000?',
     options: [
-      'No WHERE, antes do GROUP BY',
       'No HAVING, depois do GROUP BY',
+      'No WHERE, antes do GROUP BY',
       'No ORDER BY, antes do LIMIT',
       'No SELECT, com um alias AS',
     ],
-    correctIndex: 1,
+    correctIndex: 0,
     explanation: 'WHERE filtra linhas brutas antes de agrupar; filtros sobre SUM/COUNT/AVG pertencem ao HAVING.',
   },
   {
@@ -51,11 +51,11 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
     question: 'Em pandas, como filtras linhas onde preco > 3 E categoria == "Mercearia"?',
     options: [
       'df[df["preco"] > 3 and df["categoria"] == "Mercearia"]',
-      'df[(df["preco"] > 3) & (df["categoria"] == "Mercearia")]',
       'df.where(preco > 3, categoria == "Mercearia")',
       'df.filter("preco > 3 AND categoria = Mercearia")',
+      'df[(df["preco"] > 3) & (df["categoria"] == "Mercearia")]',
     ],
-    correctIndex: 1,
+    correctIndex: 3,
     explanation: 'Em pandas combinam-se máscaras booleanas com & (e parênteses em volta de cada condição).',
   },
   {

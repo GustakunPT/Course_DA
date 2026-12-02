@@ -21,3 +21,6 @@ web/dist/
 # gerado por "npm run sync" a partir de node_modules/sql.js
 web/public/sql-wasm.wasm
 *.log
+
+.vercel
+.env*

@@ -60,6 +60,20 @@ export interface AppState {
   ganttCollapsedTracks: Set<string>;
   lessonTimes: LessonTimeMap;
   timerPaused: boolean;
+  /** Modo Foco real: esconde barra principal, barra de layout e índice lateral. */
+  focusMode: boolean;
+  /** Oculta o tempo decorrido no cabeçalho da lição. */
+  hideTimer: boolean;
+  /** Controlo inline do relógio calmo e sprint opcional. */
+  showTimerControls: boolean;
+  /** Sprint opcional (10 ou 15 min), apenas quando ativado pelo aluno. */
+  sprint: { totalSeconds: number; remainingSeconds: number; completed: boolean } | null;
+  /** Aviso amigável após pausa de inatividade. */
+  welcomeBackMessage: string | null;
+  /** Índice da pergunta ativa do quiz em cada etapa (1 pergunta de cada vez). */
+  quizIndexByLesson: Record<string, number>;
+  /** Etapas cujo exemplo foi executado nesta sessão (para a barra de progresso da lição). */
+  examplesRunInSession: Set<string>;
   showDiagnosticModal: boolean;
   showGuideModal: boolean;
   diagnostic: DiagnosticProfile | null;

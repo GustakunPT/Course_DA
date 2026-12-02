@@ -2,6 +2,7 @@ import { moreQuiz } from './moreQuiz';
 import { pythonExplained } from './pythonExplained';
 import { sqlExplained } from './sqlExplained';
 import { pandasExplained } from './pandasExplained';
+import { gitExplained } from './gitExplained';
 import { statsBiExplained } from './statsBiExplained';
 import { pythonTrack } from './trackPython';
 import { sqlTrack } from './trackSql';
@@ -34,7 +35,7 @@ export const allTracks: Track[] = [
   assemblePythonTrack(pythonTrack, pythonExplained, pythonPractice, moreQuiz),
   assembleSqlTrack(sqlTrack, sqlPractice, moreQuiz, sqlExplained),
   assemblePandasTrack(pandasTrack, pandasPractice, moreQuiz, pandasExplained),
-  assembleGitTrack(gitTrack, gitPractice, moreQuiz),
+  assembleGitTrack(gitTrack, gitPractice, moreQuiz, gitExplained),
   assembleVisualBiTrack(statsBiTrack, statsPractice, biProPractice, biProSqlPractice, moreQuiz, statsBiExplained),
   assembleEstatisticaTrack(statsBiTrack, statsPractice, biProPractice, biProSqlPractice, moreQuiz, statsBiExplained),
   assembleCareerProTrack(careerProTrack, biProPractice, biProSqlPractice, moreQuiz),

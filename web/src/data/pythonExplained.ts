@@ -1,126 +1,164 @@
-// Explicação mais longa e um erro típico para cada etapa da trilha Python.
-// A trilha é a porta de entrada de quem nunca programou, por isso precisa de mais texto do que as outras.
+// Cartões Relâmpago ("Explicado com calma") e um erro típico real para cada etapa da trilha Python.
 // Os testes correm cada errorDemo no Pyodide e confirmam que o Python mostra a mensagem indicada.
 import type { Lesson } from './types';
 
 type Extra = Pick<Lesson, 'explained' | 'errorDemo'>;
 
 export const pythonExplained: Record<string, Extra> = {
+  'py-00-pensamento': {
+    explained: [
+      '**Ideia em 10s:** Programar é dar uma receita literal em 3 fases — **Entrada** (dados do talão), **Processamento** (contas e regras) e **Saída** (resultado no ecrã) — executada de cima para baixo.',
+      '**Mini-exemplo:** Se escreves `unidades = 8`, `preco = 0.89` e `total = unidades * preco`, o Python guarda cada valor em memória e calcula `7.12` sem nunca te enganares na calculadora.',
+      '**Armadilha:** Escrever um nome de variável ligeiramente diferente mais abaixo (ex.: `clientes` na linha 1 e `cliente` na linha 2) — o computador não adivinha gralhas e pára com `NameError`.',
+      '**Na prática:** Segue o percurso sem saltar fases: **Negócio/KPIs → Python → SQL → Pandas → Estatística & BI → Portefólio**. Evita o *Tutorial Hell* (ver vídeos sem escrever código) e lê sempre a última linha de qualquer erro.',
+    ],
+    errorDemo: {
+      code: 'clientes = 25\nprint(cliente)',
+      message: "NameError: name 'cliente' is not defined",
+      fix: 'Falta o "s" no fim: criaste `clientes`, mas pediste `cliente`. Confirma sempre a ortografia exata na última linha do erro.',
+    },
+  },
   'py-01-sintaxe': {
     explained: [
-      'O Python lê o teu código de cima para baixo, uma linha de cada vez. Cada linha é uma instrução completa: print("Bom dia") manda escrever Bom dia no ecrã. Se uma linha falhar, as linhas de baixo já não correm.',
-      'Repara na diferença entre print("2 + 3") e print(2 + 3). Com aspas o Python vê texto e escreve-o tal e qual: 2 + 3. Sem aspas vê uma conta, faz a conta e escreve 5.',
-      'Um comentário começa por # e vai até ao fim da linha. O Python ignora-o: serve para quem lê o código daqui a seis meses, muitas vezes tu próprio. Escreve nos comentários porque fazes algo, não o que a linha faz. "# A padaria paga IVA a 6%" ajuda; "# multiplica por 1.06" não acrescenta nada.',
-      'Quando algo corre mal, o Python pára e mostra uma mensagem de erro. A última linha é a mais importante: diz o tipo de erro (NameError, SyntaxError…) e dá uma pista. Lê essa linha com calma antes de mudar o código.',
+      '**Ideia em 10s:** O Python lê o script **de cima para baixo**, uma instrução por linha. `print(...)` escreve resultados no ecrã e tudo o que começa por `#` é um comentário humano que o computador ignora.',
+      '**Mini-exemplo:** Repara na diferença entre `print("2 + 3")` e `print(2 + 3)`: com aspas o Python imprime o texto literal `2 + 3`; sem aspas faz a conta e imprime `5`.',
+      '**Armadilha:** Trocar maiúsculas por minúsculas (`Print()` em vez de `print()`), esquecer fechar aspas/parênteses ou usar vírgula decimal (`0,25`) em vez de ponto (`0.25`).',
+      '**Na prática:** Escreve comentários que expliquem o **porquê da regra de negócio** (`# Padaria paga IVA reduzido a 6%`), e quando surgir um erro lê primeiro a **última linha** — é lá que está a pista direta.',
     ],
     errorDemo: {
       code: 'Print("Bom dia")',
       message: "NameError: name 'Print' is not defined",
-      fix: 'O Python distingue maiúsculas de minúsculas. Print com P grande é um nome que não existe; o comando é print("Bom dia"). Repara que o próprio Python sugere: Did you mean: \'print\'?',
+      fix: 'O Python distingue maiúsculas de minúsculas. `Print` com P grande não existe; usa `print("Bom dia")` em minúsculas.',
     },
   },
   'py-02-variaveis': {
     explained: [
-      'Uma variável é um nome ligado a um valor. Quando escreves preco_pao = 0.25, o Python guarda 0.25 e, daí para a frente, sempre que escreves preco_pao usa esse valor. O sinal = não quer dizer "é igual": quer dizer "guarda o que está à direita no nome da esquerda".',
-      'Por isso podes escrever stock = stock - 3. O Python calcula primeiro o lado direito com o valor antigo e só depois guarda o resultado no mesmo nome.',
-      'Cada valor tem um tipo, e o tipo decide o que podes fazer com ele. 10 é int (inteiro), 0.25 é float (decimal), "Pão" é str (texto) e True é bool (verdadeiro ou falso). 2 + 2 dá 4, mas "2" + "2" dá "22", porque somar textos é colá-los.',
-      'Os nomes só podem ter letras, algarismos e _, e não podem começar por um algarismo. Usa minúsculas com _ entre palavras e nomes que digam o que guardam: total_vendas lê-se melhor do que tv ou x.',
+      '**Ideia em 10s:** Uma variável é um **rótulo** ligado a um valor (`preco_pao = 0.25`). O sinal `=` significa **guardar** o lado direito no nome da esquerda — não é igualdade matemática.',
+      '**Mini-exemplo:** O tipo decide o que o `+` faz: `2 + 2` (`int`) dá **`4`**, mas `"2" + "2"` (`str`) cola texto e dá **`"22"`**. Em `stock = stock - 3`, o lado direito corre primeiro e atualiza o mesmo rótulo.',
+      '**Armadilha:** Tentar somar diretamente texto e número (`"Unidades: " + 3` dá `TypeError`), ou criar nomes que começam por dígitos (`1venda`) ou têm espaços.',
+      '**Na prática:** Usa `snake_case` com a unidade no nome (`faturacao_eur`, `desconto_pct`, `preco_pao`) e confirma o tipo de qualquer coluna suspeita com `type(valor)`.',
     ],
     errorDemo: {
       code: 'quantidade = 3\nprint("Unidades: " + quantidade)',
       message: 'TypeError: can only concatenate str (not "int") to str',
-      fix: 'Não se cola texto a um número. Converte o número com str(quantidade) ou, mais simples, usa uma f-string: print(f"Unidades: {quantidade}").',
+      fix: 'Não se cola texto a um número com `+`. Converte com `str(quantidade)` ou usa uma f-string: `print(f"Unidades: {quantidade}")`.',
     },
   },
   'py-03-strings-conversoes': {
     explained: [
-      'Os dados chegam quase sempre como texto, mesmo quando parecem números: "0,89" lido de um ficheiro é uma str. Antes de fazer contas tens de limpar e converter.',
-      'A limpeza faz-se com métodos, que se escrevem com um ponto depois do texto. "  pão ".strip() tira os espaços das pontas e dá "pão"; "0,89".replace(",", ".") troca a vírgula por ponto e dá "0.89". Podes encadear: texto.strip().replace(",", ".").',
-      'Os métodos de texto não alteram a variável original: devolvem um texto novo. Se escreveres só nome.strip(), o resultado perde-se. Tens de o guardar: nome = nome.strip().',
-      'Só depois de limpo é que float("0.89") funciona. float converte para decimal, int para inteiro e str faz o caminho inverso. Para mostrar o resultado, f"{total:.2f} €" escreve o número com 2 casas decimais sem mudar o valor guardado.',
+      '**Ideia em 10s:** Dados vindos de CSV ou teclados chegam quase sempre como **texto (`str`)**, mesmo quando parecem números (`"0,89"`). Antes de calcular, **limpas** com métodos e **convertemos** com `float()` ou `int()`.',
+      '**Mini-exemplo:** Podes encadear limpezas numa linha: `"  2,35 ".strip().replace(",", ".")` devolve `"2.35"`. Depois `float(...)` transforma em `2.35`, e `f"{total:.2f} €"` mostra sempre 2 casas decimais.',
+      '**Armadilha:** Esquecer de guardar o resultado (`nome.strip()` sem `nome = ...` deita a limpeza fora!) ou chamar `float("0,89")` sem trocar primeiro a vírgula por ponto.',
+      '**Na prática:** Em pipelines de ingestão de dados, `.strip()` e `.replace(",", ".")` evitam que `" Pão "` e `"Pão"` partam um relatório em duas linhas separadas.',
     ],
     errorDemo: {
       code: 'preco = float("0,89")',
       message: "ValueError: could not convert string to float: '0,89'",
-      fix: 'O Python só aceita o ponto como separador decimal. Troca primeiro a vírgula: float("0,89".replace(",", ".")) dá 0.89.',
+      fix: 'O Python só aceita ponto como separador decimal. Troca primeiro a vírgula: `float("0,89".replace(",", "."))` devolve `0.89`.',
     },
   },
   'py-04-condicoes': {
     explained: [
-      'Um if faz uma pergunta cuja resposta é True ou False. Se for True, corre o bloco de baixo; se for False, salta-o. O bloco é tudo o que está indentado (4 espaços) depois dos dois pontos.',
-      'Com elif e else montas uma escada: o Python testa de cima para baixo e corre só o primeiro ramo verdadeiro. Por isso a ordem conta. Se testares total >= 20 antes de total >= 50, um total de 60 entra no primeiro ramo e nunca chega ao segundo. Põe a condição mais exigente primeiro.',
-      '= guarda um valor; == compara dois valores. if cidade == "Porto": faz uma pergunta; cidade = "Porto" muda a variável. Para comparar tens também !=, <, <=, > e >=.',
-      'and exige que as duas condições sejam verdadeiras, or contenta-se com uma e not inverte a resposta. idade >= 18 and tem_cartao só dá True a clientes adultos com cartão.',
+      '**Ideia em 10s:** `if`, `elif` e `else` testam perguntas de verdadeiro/falso (`True`/`False`) de cima para baixo e executam **apenas o primeiro bloco** (recuado 4 espaços) que for verdadeiro.',
+      '**Mini-exemplo:** Com `total = 37.50`: `if total <= 20:` é falso, `elif total <= 50:` é verdadeiro e aplica **5%** — o `else` final já nem chega a correr. Combina regras com `and` (ambas) e `or` (pelo menos uma).',
+      '**Armadilha:** Trocar `==` (comparar) por `=` (guardar), esquecer os dois pontos `:` no fim da linha do `if`, ou inverter a ordem dos escalões (testar `>= 20` antes de `>= 50` apanha o 60 no escalão errado!).',
+      '**Na prática:** Testa sempre os **valores de fronteira** das regras de negócio (ex.: exatamente `20.00 €` e `50.00 €`) para garantir que nenhum cliente cai no escalão errado.',
     ],
     errorDemo: {
       code: 'total = 60\nif total >= 50\n    print("Oferta de saco")',
       message: "SyntaxError: expected ':'",
-      fix: 'Falta o : no fim da linha do if. Cada if, elif e else termina com dois pontos, e a linha seguinte começa 4 espaços mais à direita.',
+      fix: 'Falta o `:` no fim da linha do `if`. Cada `if`, `elif` e `else` termina com dois pontos, e o bloco seguinte recua 4 espaços.',
     },
   },
   'py-05-ciclo-for': {
     explained: [
-      'Um for repete o mesmo bloco para cada elemento de uma lista. Em for venda in vendas:, a variável venda recebe o primeiro valor e o bloco corre; depois recebe o segundo, e assim até ao fim. Não precisas de saber quantos elementos há.',
-      'O nome depois do for és tu que escolhes. Usa o singular da lista: for produto in produtos, for venda in vendas. Assim o código lê-se como uma frase.',
-      'range(n) gera os números de 0 a n - 1 e serve para repetir algo um número fixo de vezes. range(1, 13) dá os 12 meses, de 1 a 12: o número da direita fica sempre de fora.',
-      'Para juntar resultados ao longo do ciclo, crias a variável antes do for (total = 0 ou maior = vendas[0]) e atualiza-la lá dentro. Se a criares dentro do ciclo, volta ao valor inicial em cada volta.',
+      '**Ideia em 10s:** O ciclo `for` repete o mesmo bloco indentado para **cada elemento** de uma lista ou intervalo `range()`, evitando copiar e colar código dezenas de vezes.',
+      '**Mini-exemplo:** Em `for v in vendas:`, `v` recebe cada venda diária uma a uma. `range(1, 101)` gera de 1 até **100** (o limite direito fica de fora), e `descontos.append(5)` junta `5` ao fim da lista vazia.',
+      '**Armadilha:** Esquecer a indentação de 4 espaços dentro do `for` (`IndentationError`), ou inicializar `soma = 0` **dentro** do ciclo (o que apaga o acumulado em todas as voltas!).',
+      '**Na prática:** Cria sempre acumuladores (`total = 0`, `maior = vendas[0]`, `descontos = []`) **antes** do `for` e usa o singular no nome da variável (`for venda in vendas:`) para ler o código como uma frase.',
     ],
     errorDemo: {
       code: 'vendas = [120, 80, 250]\nfor venda in vendas:\nprint(venda)',
       message: 'IndentationError: expected an indented block',
-      fix: 'O corpo do for tem de estar indentado com 4 espaços. Sem indentação o Python não sabe que linhas deve repetir.',
+      fix: 'O corpo do `for` tem de estar indentado com **4 espaços**. Sem indentação o Python não sabe que linhas devem repetir.',
     },
   },
   'py-06-while': {
     explained: [
-      'O while repete enquanto uma condição for verdadeira. Usa-se quando não sabes à partida quantas voltas vais dar: por exemplo, quantas semanas são precisas para o saldo chegar a 500 €.',
-      'Em cada volta o Python testa a condição outra vez. Se nada dentro do ciclo mudar a variável da condição, a resposta nunca muda e o ciclo não acaba. Antes de correr um while, identifica a linha que o aproxima do fim.',
-      'Um acumulador é uma variável que começa num valor neutro antes do ciclo (0 para somas) e cresce em cada volta: total += venda é o mesmo que total = total + venda.',
-      'Um contador funciona da mesma forma, mas soma sempre 1: semanas += 1. Juntos dão o padrão que resolve a maior parte destes problemas: acumular até atingir um objetivo e contar quantas voltas foram precisas.',
+      '**Ideia em 10s:** Usa `while condicao:` quando **não sabes à partida quantas voltas** vão ser precisas — o ciclo continua enquanto a condição continuar verdadeira (`True`).',
+      '**Mini-exemplo:** Começas com `saldo = 100` e `semanas = 0`. A cada volta de `while saldo < 500:`, somas `saldo += 35` (acumulador) e `semanas += 1` (contador) até ultrapassar a meta.',
+      '**Armadilha:** Esquecer de atualizar a variável da condição dentro do `while` (ciclo infinito!) ou esquecer de inicializar o contador (`semanas = 0`) antes do ciclo (`NameError`).',
+      '**Na prática:** Em análise de dados real, `while` aparece ao paginar APIs (*"enquanto existir próxima página, descarrega mais vendas"*) e em simulações financeiras de caixa e stock.',
     ],
     errorDemo: {
       code: 'saldo = 100\nwhile saldo < 500:\n    saldo += 40\n    semanas += 1',
       message: "NameError: name 'semanas' is not defined",
-      fix: 'semanas += 1 precisa de um valor antigo a que somar. Cria o contador antes do ciclo com semanas = 0.',
+      fix: '`semanas += 1` precisa de um valor inicial antes de somar. Cria o contador fora do ciclo com `semanas = 0`.',
     },
   },
   'py-07-listas-colecoes': {
     explained: [
-      'Uma lista guarda vários valores por ordem, entre parênteses retos: vendas = [120, 80, 250]. Cada valor tem uma posição, e as posições começam em 0: vendas[0] é 120 e vendas[2] é 250.',
-      'As posições negativas contam a partir do fim: vendas[-1] é sempre o último elemento, seja qual for o tamanho da lista. Uma fatia como vendas[1:3] devolve uma lista nova com as posições 1 e 2; tal como no range, a da direita fica de fora.',
-      'As listas podem mudar: vendas.append(310) acrescenta um valor no fim e vendas[0] = 130 troca um valor. sum, len, min e max resumem a lista numa só linha.',
-      'Uma compreensão de lista cria uma lista nova a partir de outra: [p * 1.23 for p in precos] aplica o IVA a todos os preços e [p for p in precos if p > 1.5] fica só com os mais caros. Lê-se da esquerda para a direita, como uma frase.',
+      '**Ideia em 10s:** Uma **lista** guarda valores ordenados entre `[]`: o primeiro item está na posição `[0]`, o último em `[-1]`, e fatias como `lista[:3]` recortam subconjuntos sem destruir a original.',
+      '**Mini-exemplo:** Com `precos = [0.25, 0.89, 2.35, 7.50]`, `[p for p in precos if p > 1.50]` filtra para `[2.35, 7.50]` numa só linha, e `sorted(precos, reverse=True)` devolve nova lista do maior para o menor.',
+      '**Armadilha:** Aceder a uma posição que não existe (`vendas[3]` numa lista de 3 itens dá `IndexError`) ou escrever `nova = lista.sort()` — `.sort()` altera no sítio e devolve **`None`**!',
+      '**Na prática:** Combina listas com `set(lista)` para contar itens únicos rapidamente e usa list comprehensions curtas para aplicar IVA ou filtrar valores sem ciclos extensos.',
     ],
     errorDemo: {
       code: 'vendas = [120, 80, 250]\nprint(vendas[3])',
       message: 'IndexError: list index out of range',
-      fix: 'A lista tem 3 elementos, nas posições 0, 1 e 2. A posição 3 não existe. Para o último elemento usa vendas[-1].',
+      fix: 'Uma lista com 3 elementos ocupa as posições `0`, `1` e `2`. A posição `3` não existe — para o último elemento usa `vendas[-1]`.',
     },
   },
   'py-08-dicionarios': {
     explained: [
-      'Um dicionário guarda pares chave: valor entre chavetas: precos = {"Pão": 0.25, "Leite": 0.89}. Em vez de procurares por posição, procuras pelo nome: precos["Leite"] dá 0.89.',
-      'As chaves são únicas. Se escreveres precos["Pão"] = 0.30, o valor antigo é substituído; se a chave não existia, é criada. É assim que se acrescenta informação.',
-      'Para percorrer um dicionário usa for produto, preco in precos.items(): em cada volta recebes a chave e o valor ao mesmo tempo.',
-      'O padrão mais útil em análise é somar por grupo: totais[categoria] = totais.get(categoria, 0) + valor. O .get devolve 0 da primeira vez que a categoria aparece e o total acumulado nas seguintes. É o mesmo que um GROUP BY faz em SQL.',
+      '**Ideia em 10s:** Um **dicionário** (`{chave: valor}`) liga nomes únicos a valores — em vez de procurar pela posição `[0]`, consultas diretamente pela etiqueta `precos["Azeite"]` em tempo instantâneo.',
+      '**Mini-exemplo:** Com pares num talão `[("Pão", 4), ("Pão", 2)]`, o desempacotamento `for prod, qtd in talao:` separa logo cada par, e `totais[prod] = totais.get(prod, 0) + qtd` acumula `{"Pão": 6}` sem falhar na 1.ª ocorrência.',
+      '**Armadilha:** Aceder diretamente a `precos["Chocolate"]` quando a chave ainda não existe rebenta com `KeyError`. Usa sempre `.get(chave, 0)` para devolver um valor seguro por omissão.',
+      '**Na prática:** Dicionários são a forma mais rápida em Python puro para cruzar códigos de produto com preços e descobrir campeões de vendas com `max(totais, key=totais.get)`.',
     ],
     errorDemo: {
       code: 'precos = {"Pão": 0.25, "Leite": 0.89}\nprint(precos["Café"])',
       message: "KeyError: 'Café'",
-      fix: 'A chave "Café" não existe no dicionário. Confirma antes com "Café" in precos, ou usa precos.get("Café", 0) para ter um valor por omissão.',
+      fix: 'A chave `"Café"` não existe no dicionário. Usa `precos.get("Café", 0.0)` para devolver um valor seguro em vez de partir o script.',
     },
   },
   'py-09-funcoes': {
     explained: [
-      'Uma função é um bloco de código com nome que podes usar muitas vezes. Defines uma vez com def e chamas sempre que precisares: aplicar_iva(10) em vez de repetir a conta em todo o lado.',
-      'Os parâmetros são as entradas, entre parênteses. Quando chamas aplicar_iva(10), o parâmetro valor passa a valer 10 dentro da função. Um parâmetro com valor por omissão (taxa=0.23) pode ficar de fora na chamada.',
-      'return devolve o resultado a quem chamou e termina a função. print só mostra no ecrã: uma função sem return devolve None, e total = aplicar_iva(10) fica sem valor.',
-      'As variáveis criadas dentro da função só existem lá dentro. Isso é bom: a função não mexe no resto do programa e dá sempre o mesmo resultado para as mesmas entradas, o que a torna fácil de testar.',
+      '**Ideia em 10s:** Uma **função** (`def nome(param):`) empacota uma regra reutilizável com nome próprio: defines uma vez e chamas com quaisquer valores, devolvendo o resultado via `return`.',
+      '**Mini-exemplo:** Em `def aplicar_iva(valor, taxa=0.23): return round(valor * (1 + taxa), 2)`, `valor` é obrigatório e `taxa` é opcional — `aplicar_iva(10)` dá `12.3` e `aplicar_iva(10, 0.06)` dá `10.6`.',
+      '**Armadilha:** Usar `print()` dentro da função e esquecer o `return`: o texto aparece no ecrã, mas quem guardou `total = aplicar_iva(10)` recebe **`None`**! Também dá `TypeError` se omitires um argumento obrigatório.',
+      '**Na prática:** Variáveis criadas dentro da função ficam isoladas lá dentro — funções pequenas e puras são fáceis de testar e formam o núcleo de qualquer pipeline de limpeza de dados.',
     ],
     errorDemo: {
       code: 'def aplicar_iva(valor, taxa=0.23):\n    return round(valor * (1 + taxa), 2)\n\nprint(aplicar_iva())',
       message: "TypeError: aplicar_iva() missing 1 required positional argument: 'valor'",
-      fix: 'valor não tem valor por omissão, por isso é obrigatório. Chama a função com o valor: aplicar_iva(10).',
+      fix: '`valor` não tem valor por omissão, logo é obrigatório. Chama a função passando um número: `aplicar_iva(10)`.',
+    },
+  },
+  'py-11-revisao': {
+    explained: [
+      '**Ideia em 10s:** Numa revisão integrada, o segredo é **dividir o problema em blocos pequenos** — função de formatação, ciclo acumulador no carrinho, regra `if/elif/else` de desconto e arredondamento final.',
+      '**Mini-exemplo:** Num único ciclo `for produto, quantidade, preco in carrinho:` podes somar `subtotal += quantidade * preco`, acumular `unidades_por_categoria` com `.get()` e preencher `produtos_caros` com `.append()`.',
+      '**Armadilha:** Usar uma variável antes de a calcular (ou escrever resultados fixos como `total = 23.05` à mão) — a correção testa o teu código com carrinhos novos e deteta logo valores chumbados.',
+      '**Na prática:** Antes de fechar qualquer script de análise, testa-o com 2 casos extremos (um carrinho de 1 artigo barato e outro acima de 50 €) para confirmar que todas as faixas funcionam.',
+    ],
+    errorDemo: {
+      code: 'subtotal = 24.26\ntotal = round(subtotal * (1 - desconto_pct / 100), 2)',
+      message: "NameError: name 'desconto_pct' is not defined",
+      fix: 'O Python corre de cima para baixo: tens de definir `desconto_pct` (com o bloco `if / elif / else`) antes da linha que calcula `total`.',
+    },
+  },
+  'py-10-caixa-csv': {
+    explained: [
+      '**Ideia em 10s:** `csv.DictReader(f)` lê o cabeçalho do CSV e entrega cada uma das 5 078 vendas como um dicionário pronto a consultar por nome de coluna (`v["produto"]`, `v["preco"]`).',
+      '**Mini-exemplo:** Dentro de `for v in vendas:`, converte logo `qtd = int(v["quantidade"])` e `sub = qtd * float(v["preco"])`; depois acumula em `unidades_por_produto` e `faturacao_por_dia` com `.get(..., 0)`.',
+      '**Armadilha:** Esquecer que **tudo num CSV chega como texto (`str`)**! Multiplicar `v["quantidade"] * v["preco"]` sem converter para `int` e `float` rebenta com `TypeError` (ou repete texto se só converteres um deles!).',
+      '**Na prática:** Os 4 totais oficiais desta Caixa Registadora (**26 902,89 €**, **Leite**, **2025-09-14**, **5,30 €/linha**) são a tua folha de conferência: vais reencontrá-los ao cêntimo em SQL e Pandas.',
+    ],
+    errorDemo: {
+      code: 'linha = {"quantidade": "3", "preco": "0.89"}\nsub = linha["quantidade"] * linha["preco"]',
+      message: "TypeError: can't multiply sequence by non-int of type 'str'",
+      fix: 'As colunas lidas de um CSV vêm sempre como texto (`str`). Converte primeiro com `int(linha["quantidade"]) * float(linha["preco"])`.',
     },
   },
 };

@@ -3,12 +3,35 @@ import type { GitRepoState } from '../engines/gitEngine';
 
 export type EngineKind = 'python' | 'sql' | 'git' | 'projeto';
 
+export interface ChallengeCheckpoint {
+  title: string;
+  description: string;
+  checkIndices: number[];
+}
+
+export interface ProjectKit {
+  title: string;
+  question: string;
+  source: string;
+  license: string;
+  why: string;
+}
+
+export interface ProjectMicroStep {
+  title: string;
+  minutes: number;
+  items: string[];
+}
+
 /** Etapa que o aluno faz no seu computador: a app só guarda a lista, a grelha e o link. */
 export interface ProjectSpec {
   entregaveis: string[];
   lista: string[];
   grelha: { criterio: string; bom: string; aMelhorar: string }[];
   pedirLinkGithub?: boolean;
+  kits?: ProjectKit[];
+  microSteps?: ProjectMicroStep[];
+  pitchSeconds?: number;
 }
 
 export interface ReferenceRow {
@@ -24,6 +47,7 @@ export interface SqlChallengeSpec {
   starterSql: string;
   solutionSql: string;
   hint: string;
+  hints?: string[];
   validate: (columns: string[], rows: (string | number | null)[][]) => { passed: boolean; message: string };
 }
 
@@ -34,6 +58,9 @@ export interface PythonChallengeSpec {
   starterCode: string;
   solutionCode: string;
   checks: PythonCheckSpec[];
+  hints?: string[];
+  successInsight?: string;
+  checkpoints?: ChallengeCheckpoint[];
 }
 
 export interface GitChallengeSpec {
@@ -43,6 +70,7 @@ export interface GitChallengeSpec {
   starterCommands: string;
   solutionCommands: string;
   hint: string;
+  hints?: string[];
   validate: (state: GitRepoState, output: string) => { passed: boolean; message: string };
 }
 
@@ -58,6 +86,8 @@ export interface Lesson {
   code: string;
   title: string;
   lede: string;
+  hookQuestion?: string;
+  tldr?: string;
   analogyTitle: string;
   analogyBody: string;
   concepts: string[];
@@ -101,10 +131,12 @@ export interface Track {
 }
 
 export interface CheatsheetEntry {
-  category: 'Python' | 'SQL' | 'Pandas' | 'NumPy & Gráficos' | 'Estatística' | 'Git' | 'BI & DAX';
+  category: 'Python' | 'SQL' | 'Pandas' | 'NumPy & Gráficos' | 'Estatística' | 'Git' | 'BI & DAX' | 'Excel';
   topic: string;
   syntax: string;
   description: string;
+  whenToUse?: string;
+  gotcha?: string;
   tryEngine?: EngineKind;
   trySnippet?: string;
 }

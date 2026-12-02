@@ -82,12 +82,53 @@ describe('códigos de progresso MB1', () => {
     expect(decoded.diagnostic?.hoursPerWeek).toBe(10);
     expect(decoded.progress['py-01-sintaxe'].reviewCount).toBe(2);
     expect(decoded.progress['py-01-sintaxe'].lastReviewedAt).toBe('2026-11-18T10:00:00Z');
+    expect(decoded.progress['py-01-sintaxe'].completedAt).toBe('2026-11-10T10:00:00Z');
 
     const antigo = await progress.encodeProgressCode({}, {}, {}, null);
     const decAntigo = await progress.decodeProgressCode(antigo);
     expect(decAntigo.practice).toEqual([]);
     expect(decAntigo.timeSpent).toEqual({});
     expect(decAntigo.diagnostic).toBeNull();
+  });
+
+  it('preserva completedAt e lastReviewedAt mesmo sem reviewCount e mantém retrocompatibilidade com códigos MB1 antigos sem completedAt', async () => {
+    const prog = {
+      'py-01-sintaxe': {
+        status: 'autonomous' as const,
+        quizPassed: true,
+        completedAt: '2026-10-05T08:30:00.000Z',
+      },
+      'py-02-variaveis': {
+        status: 'helped' as const,
+        quizPassed: false,
+        completedAt: '2026-10-06T09:00:00.000Z',
+        lastReviewedAt: '2026-11-20T12:00:00.000Z',
+      },
+    };
+    const code = await progress.encodeProgressCode(prog, {}, {}, null);
+    const decoded = await progress.decodeProgressCode(code);
+    expect(decoded.progress['py-01-sintaxe'].completedAt).toBe('2026-10-05T08:30:00.000Z');
+    expect(decoded.progress['py-02-variaveis'].completedAt).toBe('2026-10-06T09:00:00.000Z');
+    expect(decoded.progress['py-02-variaveis'].lastReviewedAt).toBe('2026-11-20T12:00:00.000Z');
+
+    // Código legado MB1U- gerado antes da serialização de completedAt (tuplos sem índice 4)
+    const legacyPayload = {
+      v: 1,
+      p: {
+        'py-01-sintaxe': ['a', 1],
+        'py-02-variaveis': ['h', 0, 2, '2026-11-18T10:00:00Z'],
+      },
+      q: {},
+      d: {},
+    };
+    const legacyB64 = btoa(JSON.stringify(legacyPayload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const legacyDecoded = await progress.decodeProgressCode(`MB1U-${legacyB64}`);
+    expect(legacyDecoded.progress['py-01-sintaxe'].status).toBe('autonomous');
+    expect(legacyDecoded.progress['py-01-sintaxe'].quizPassed).toBe(true);
+    expect(Number.isFinite(Date.parse(legacyDecoded.progress['py-01-sintaxe'].completedAt))).toBe(true);
+    expect(legacyDecoded.progress['py-02-variaveis'].status).toBe('helped');
+    expect(legacyDecoded.progress['py-02-variaveis'].reviewCount).toBe(2);
+    expect(legacyDecoded.progress['py-02-variaveis'].lastReviewedAt).toBe('2026-11-18T10:00:00Z');
   });
 
   it('o backup .json leva os treinos, o tempo útil e o diagnóstico', () => {
@@ -212,6 +253,17 @@ describe('etapas de projeto', () => {
     );
     expect(md).toContain('## 3. Projeto final (autoavaliado)');
     expect(md).not.toContain('**Repositório:**');
+  });
+
+  it('o portefólio usa linguagem neutra e não estigmatiza etapas concluídas com pistas/referência', () => {
+    const comApoio = {
+      'pf-01-limpeza': { status: 'helped' as const, completedAt: '2026-11-10T10:00:00Z' },
+    };
+    const md = progress.generatePortfolioMarkdown(comApoio, {}, tracksMinimas);
+    expect(md).toContain('1 desafios resolvidos');
+    expect(md).toContain('(Concluído)');
+    expect(md).not.toContain('Resolvido com referência');
+    expect(md).not.toContain('com apoio técnico');
   });
 
   it('as marcas da lista sobrevivem ao JSON e ao código MB1', async () => {

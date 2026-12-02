@@ -9,13 +9,13 @@ preco_pao = None
 # 2. Um cliente leva 10 pães. Guarda a quantidade.
 quantidade = None
 
-# 3. Calcula o total a pagar USANDO as duas variáveis acima (não escreve 2.5 à mão).
+# 3. Calcula o total a pagar USANDO as duas variáveis acima (não escrevas 2.5 à mão).
 total = None
 
 # 4. Cola o texto "2" ao texto "2".
 colado = None
 
-# 5. Transforma os textos "2" e "2" em números e some-os.
+# 5. Transforma os textos "2" e "2" em números e soma-os.
 somado = None
 
 # 6. Guarda o nome da loja como texto.

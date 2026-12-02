@@ -16,6 +16,9 @@ export const statsBiTrack: Track = {
       id: 'bi-01-media-mediana',
       code: '01',
       title: 'Média vs Mediana: quando os extremos enganam',
+      hookQuestion:
+        'Se 8 vizinhos gastam entre 1 € e 9 € e um restaurante compra 48 € de azeite, qual é o cesto "típico" da Mercearia: 9,48 € ou 4,80 €?',
+      tldr: 'Com extremos, a **média** sobe depressa; a **mediana (`P50`)** mostra o cliente habitual — reporta sempre as duas juntas.',
       lede: 'Em vendas a retalho, poucas compras grandes puxam a média para cima; comparar média e mediana revela a assimetria real dos dados.',
       analogyTitle: 'O restaurante que compra 20 garrafões de azeite',
       analogyBody:
@@ -111,11 +114,11 @@ print(round(media, 2), mediana, desvio_padrao, amplitude)`,
         question: 'Se a média das faturas é muito superior à mediana, o que nos diz isso sobre as vendas?',
         options: [
           'Que a maioria das faturas tem um valor elevado.',
-          'Que há algumas faturas grandes a puxar a média para cima.',
           'Que há muitas faturas pequenas a puxar a média para cima.',
+          'Que há algumas faturas grandes a puxar a média para cima.',
           'Que os dados têm erros e precisam de ser limpos.',
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           'Quando há assimetria positiva (algumas compras grandes de Azeite ou Queijo), a média sobe acima da mediana.',
       },
@@ -124,6 +127,9 @@ print(round(media, 2), mediana, desvio_padrao, amplitude)`,
       id: 'bi-02-quartis-outliers',
       code: '02',
       title: 'Quartis, IQR e deteção de valores atípicos (outliers)',
+      hookQuestion:
+        'Encontraste 348 vendas acima do limite normal na Mercearia: são erros de caixa para apagar ou clientes grossistas VIP?',
+      tldr: 'Usa a régua `IQR = Q3 - Q1` e o limiar `Q3 + 1.5 * IQR` para sinalizar outliers — **investiga sempre** antes de apagar.',
       lede: 'Aprende a regra prática de Tukey (Q3 + 1,5 * IQR) usada em caixas de bigodes (boxplots) para sinalizar transações fora do padrão.',
       analogyTitle: 'Dobrar a fila de clientes duas vezes e medir com a régua do meio',
       analogyBody:
@@ -209,11 +215,11 @@ print(iqr, num_outliers)`,
         question: 'Encontrar um outlier estatístico significa que devemos apagá-lo automaticamente?',
         options: [
           'Sim: um outlier é sempre um erro de registo.',
-          'Não: primeiro investiga-se se é erro ou venda real.',
-          'Sim, mas só quando está acima do limite superior (Q3 + 1,5×IQR).',
           'Não: os outliers nunca afetam a análise.',
+          'Sim, mas só quando está acima do limite superior (Q3 + 1,5×IQR).',
+          'Não: primeiro investiga-se se é erro ou venda real.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'Um preço negativo (-1,00 €) é erro e corrige-se; 5 garrafas de Azeite (37,50 €) é uma venda real e valiosa. Distinguir os dois casos é uma competência crítica.',
       },
@@ -222,6 +228,9 @@ print(iqr, num_outliers)`,
       id: 'bi-03-curva-abc',
       code: '03',
       title: 'Curva ABC: o princípio de Pareto (80/20) na Mercearia',
+      hookQuestion:
+        'A Mercearia vende 15 produtos, mas quantos deles sustentam quase metade da caixa se houver uma rutura de stock amanhã?',
+      tldr: 'Ordena por faturação decrescente, calcula a quota `%` e o acumulado `.cumsum()` — **2 artigos (Azeite e Queijo) valem ~40% da caixa**.',
       lede: 'Descobre que pequena fração dos 15 produtos concentra a maior fatia da faturação anual da loja.',
       analogyTitle: 'A regra 80/20 do roupeiro e a árvore de KPIs da loja',
       analogyBody:
@@ -312,6 +321,9 @@ print(quota_top2_pct)`,
       id: 'bi-04-star-schema',
       code: '04',
       title: 'Modelação dimensional (esquema em estrela) para Power BI',
+      hookQuestion:
+        'Porque é que juntar todas as 40 colunas num único "tabelão" de Excel trava o Power BI e baralha os filtros do relatório?',
+      tldr: 'Separa **Factos** (`fVendas` com números e chaves) das **Dimensões** (`dProdutos`, `dClientes`, `dCalendario`) ligadas `1:*` com filtro unidirecional.',
       lede: 'Aprende a organizar tabelas em Factos e Dimensões antes de construir relatórios em Power BI ou Tableau.',
       analogyTitle: 'A estrela com os talões no centro e os catálogos nas pontas',
       analogyBody:
@@ -359,6 +371,11 @@ INNER JOIN clientes c ON c.id = v.cliente_id
 GROUP BY p.categoria, c.cidade
 ORDER BY p.categoria ASC, faturacao DESC;`,
         hint: 'Junta produtos e clientes com dois INNER JOIN e faz GROUP BY p.categoria, c.cidade.',
+        hints: [
+          'A tabela de factos vendas só tem IDs: liga-a às dimensões produtos (p) e clientes (c) com dois INNER JOIN.',
+          'Agrupa pelos dois eixos da matriz (p.categoria e c.cidade) e ordena por categoria crescente e faturação decrescente.',
+          'Completa com: INNER JOIN produtos p ON p.id = v.produto_id INNER JOIN clientes c ON c.id = v.cliente_id GROUP BY p.categoria, c.cidade ORDER BY p.categoria ASC, faturacao DESC;',
+        ],
         validate: (cols, rows) => {
           const ok = rows.length === 36 && cols.length === 3 && rows[0][0] === 'Bebidas';
           return {
@@ -387,6 +404,9 @@ ORDER BY p.categoria ASC, faturacao DESC;`,
       id: 'bi-05-excel-dax',
       code: '05',
       title: 'Do SQL e pandas para o Excel moderno e o DAX',
+      hookQuestion:
+        'Já sabes fazer `JOIN` em SQL e `merge` em pandas — sabias que `PROCX` no Excel e `SUMX`/`CALCULATE` no Power BI são exatamente a mesma ideia noutra língua?',
+      tldr: 'Em DAX usa `SUMX` (linha a linha), `DIVIDE` (seguro contra zero) e `CALCULATE(..., ALL(...))` para quotas — e valida sempre contra SQL.',
       lede: 'Um analista completo transita fluentemente entre SQL, Pandas, Excel (XLOOKUP/SUMIFS) e medidas DAX no Power BI.',
       analogyTitle: 'Quatro línguas para dizer exatamente a mesma frase analítica',
       analogyBody:
@@ -448,6 +468,11 @@ INNER JOIN clientes c ON c.id = v.cliente_id
 GROUP BY c.cidade
 ORDER BY gasto_medio_cliente DESC;`,
         hint: 'Usa ROUND(SUM(v.quantidade * v.preco) / COUNT(DISTINCT c.id), 2) AS gasto_medio_cliente e ordena DESC.',
+        hints: [
+          'O gasto médio por cliente ativo divide a faturação total da cidade pelo número de clientes distintos dessa cidade.',
+          'Adiciona uma vírgula após clientes_ativos e calcula SUM(v.quantidade * v.preco) / COUNT(DISTINCT c.id) arredondado a 2 casas.',
+          'Completa com: , ROUND(SUM(v.quantidade * v.preco) / COUNT(DISTINCT c.id), 2) AS gasto_medio_cliente ... ORDER BY gasto_medio_cliente DESC;',
+        ],
         validate: (cols, rows) => {
           const ok = rows.length === 6 && cols.length === 3 && Number(rows[0][2]) >= Number(rows[5][2]);
           return {
@@ -475,6 +500,9 @@ ORDER BY gasto_medio_cliente DESC;`,
       id: 'bi-06-storytelling',
       code: '06',
       title: 'Visualização honesta e relatório para a direção',
+      hookQuestion:
+        'O dono tem 5 segundos entre dois clientes para olhar para o relatório anual: que gráfico mostra logo o melhor e o pior mês sem o obrigar a decifrar 15 fatias?',
+      tldr: 'Usa **barras horizontais ordenadas** (eixo no zero!) para rankings, **linhas** para o tempo e coloca sempre a **conclusão no título**.',
       lede: 'Escolhe a geometria certa para cada pergunta de negócio e transforma tabelas cruas numa recomendação acionável.',
       analogyTitle: 'Um painel claro lê-se em 5 segundos do outro lado do balcão',
       analogyBody:
@@ -578,6 +606,9 @@ ranking_meses`,
       id: 'bi-07-graficos-matplotlib',
       code: '07',
       title: 'Desenhar gráficos honestos com matplotlib',
+      hookQuestion:
+        'Se cortares o eixo de um gráfico de barras para começar em 1 000 €, uma diferença pequena parece o dobro: como desenhas um gráfico honesto em 6 linhas de `matplotlib`?',
+      tldr: 'Cria `fig, ax = plt.subplots()`, ordena com `.sort_values()` antes de `ax.barh()`, fixa `ax.set_xlim(left=0)` e escreve a conclusão em `ax.set_title()`.',
       lede: 'Passa da tabela ao gráfico: desenha barras horizontais ordenadas e linhas temporais com matplotlib, com o eixo a começar no zero e um título que diz a conclusão.',
       analogyTitle: 'A montra da mercearia',
       analogyBody:
@@ -702,11 +733,11 @@ fig.tight_layout()`,
         question: 'Num gráfico de barras com a faturação de 6 categorias, porque é que o eixo deve começar no zero?',
         options: [
           'Porque o matplotlib dá erro se o eixo não começar no zero.',
-          'Porque o comprimento da barra tem de ser proporcional ao valor.',
-          'Porque assim o gráfico fica mais pequeno e cabe no relatório.',
           'Porque só assim aparecem os valores negativos das devoluções.',
+          'Porque assim o gráfico fica mais pequeno e cabe no relatório.',
+          'Porque o comprimento da barra tem de ser proporcional ao valor.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'O olho compara comprimentos. Se o eixo começar em 1 000 €, uma barra de 2 000 € parece o dobro de outra de 1 500 €, quando a diferença é só de um terço.',
       },
@@ -715,6 +746,9 @@ fig.tight_layout()`,
       id: 'bi-08-teste-ab',
       code: '08',
       title: 'Diferença real ou acaso? Introdução ao teste A/B',
+      hookQuestion:
+        'Ao fim de semana cada linha de venda dá -0,28 € menos do que nos dias úteis: o dono deve mudar preços já, ou essa diferença pode ser só acaso?',
+      tldr: 'Divide o sinal (`diferenca`) pelo ruído (`erro_padrao`) para obter `t` e o `p_valor` (`math.erfc`) — só há prova estatística se `p < 0.05`.',
       lede: 'Aprende a responder à pergunta mais perigosa de um relatório: "esta diferença é real?". Comparas duas médias, calculas o erro padrão, a estatística t e o p-valor, e decides com um critério fixado antes de olhar para os dados.',
       analogyTitle: 'Atirar a moeda ao ar na caixa registadora',
       analogyBody:
@@ -873,6 +907,9 @@ print(round(diferenca, 2), round(estatistica_t, 2), round(p_valor, 3), significa
       id: 'bi-09-correlacao-confianca',
       code: '09',
       title: 'Correlação, amostras e intervalos de confiança',
+      hookQuestion:
+        'Clientes que visitam mais a Mercearia gastam mais (`r = 0,80`), mas preço e quantidade têm `r ≈ 0`: correlação forte basta para provar causa?',
+      tldr: 'Calcula `s1.corr(s2)` para medir relação linear (`-1` a `+1`), mas lembra-te: **correlação nunca prova causa** sozinha.',
       lede: 'Mede se duas variáveis andam juntas com a correlação de Pearson, percebe porque é que correlação não prova causa, e calcula um intervalo de confiança a 95% para dizer "quanto vale a média, mais ou menos".',
       analogyTitle: 'Provar a sopa com uma colher',
       analogyBody:
@@ -885,11 +922,10 @@ print(round(diferenca, 2), round(estatistica_t, 2), round(p_valor, 3), significa
         'Ler bem o IC: se repetíssemos a recolha muitas vezes, 95% dos intervalos calculados assim apanhariam a média verdadeira.',
       ],
       beginnerSteps: [
-        'Agrupa por cliente: df.groupby("cliente_id").agg(visitas=("data", "nunique"), gasto=("sub", "sum")).',
-        'Calcula r com por_cliente["visitas"].corr(por_cliente["gasto"]).',
-        'Repete com df["preco"].corr(df["quantidade"]) e vê como um r perto de 0 fica.',
-        'Para o IC: media = df["sub"].mean(), erro_padrao = df["sub"].std() / math.sqrt(len(df)), e soma/subtrai 1.96 * erro_padrao.',
-        'Tira uma amostra de 200 linhas e repete o IC: a margem fica mais larga.',
+        'Agrupa por cliente: por_cliente = df.groupby("cliente_id").agg(visitas=("data", "nunique"), gasto=("sub", "sum")).',
+        'Calcula r_visitas_gasto com por_cliente["visitas"].corr(por_cliente["gasto"]).',
+        'Calcula r_preco_quantidade com df["preco"].corr(df["quantidade"]) e confirma que fica perto de 0.',
+        'Define causa_provada (True ou False) lembrando-te de que dados observados não provam causa sozinhos.',
       ],
       proPractice:
         'Num relatório, nunca escrevas só "o ticket médio é 5,30 €". Escreve "5,30 € (IC 95%: 5,14 € a 5,45 €)". O decisor percebe logo quanta confiança pode ter no número.',
@@ -1007,7 +1043,10 @@ print(round(r_visitas_gasto, 2), round(r_preco_quantidade, 3), causa_provada)`,
       id: 'bi-10-pratica-excel-powerbi',
       code: '10',
       title: 'Prática guiada: Excel e Power BI com os dados da Mercearia',
-      lede: 'Abre o Excel e o Power BI no teu computador e segue os passos com vendas.csv, produtos.csv e clientes.csv. No fim, escreve os números que encontraste na folha de respostas da bancada: a app diz-te quais estão certos.',
+      hookQuestion:
+        'Se calculares a faturação da Mercearia no SQL, no Excel e no Power BI, os três batem certo ao cêntimo — ou alguma fórmula vai denunciar um erro de modelo?',
+      tldr: 'Faz em **2 blocos separados**: primeiro **Bloco A (Excel)** (`SOMA.SE.S`, `PROCX`, Dinâmica), depois **Bloco B (Power BI)** (`SUMX`, `DISTINCTCOUNT`, `DIVIDE`), e confere os 8 números na folha.',
+      lede: 'Abre o Excel e o Power BI no teu computador em dois blocos curtos com vendas.csv, produtos.csv e clientes.csv. No fim, escreve os números que encontraste na folha de respostas da bancada: a app diz-te quais estão certos.',
       analogyTitle: 'A mesma conta em três calculadoras',
       analogyBody:
         'Já fizeste estas contas em SQL e em pandas. Agora fazes as mesmas no Excel e no Power BI, que é onde muitas equipas de negócio trabalham. Se os números baterem certo nas três ferramentas, sabes que percebeste a lógica e não só a sintaxe.',
@@ -1019,14 +1058,13 @@ print(round(r_visitas_gasto, 2), round(r_preco_quantidade, 3), causa_provada)`,
         'DAX: SUMX percorre a tabela linha a linha (como quantidade * preco em pandas) e DISTINCTCOUNT conta valores únicos.',
       ],
       beginnerSteps: [
-        'Excel 1: em vendas, cria a coluna Subtotal = [@quantidade]*[@preco] e soma-a toda com =SOMA(Vendas[Subtotal]).',
-        'Excel 2: =SOMA.SE.S(Vendas[Subtotal]; Vendas[produto]; "Pão") dá a faturação do Pão.',
-        'Excel 3: em vendas, cria a coluna Categoria com =PROCX([@produto_id]; Produtos[id]; Produtos[categoria]) e soma a Charcutaria com SOMA.SE.S.',
-        'Excel 4: cria a coluna Mes = TEXTO([@data]; "aaaa-mm") (em inglês: TEXT([@data], "yyyy-mm")), insere uma Tabela Dinâmica com Mes nas linhas e Soma de Subtotal nos valores, e ordena do maior para o menor.',
-        'Power BI 1: cria as medidas Faturação = SUMX(vendas, vendas[quantidade] * vendas[preco]) e Clientes Ativos = DISTINCTCOUNT(vendas[cliente_id]).',
-        'Power BI 2: cria Gasto por Cliente = DIVIDE([Faturação], [Clientes Ativos]) e mostra-a num cartão.',
-        'Power BI 3: põe um visual Matriz com clientes[cidade] nas linhas e [Faturação] nos valores, e ordena pela faturação.',
-        'Escreve os 8 números na folha de respostas da bancada e carrega em Correr.',
+        'Bloco A (Excel) — 1/4: em vendas, cria Subtotal = [@quantidade]*[@preco] e soma tudo com =SOMA(Vendas[Subtotal]).',
+        'Bloco A (Excel) — 2/4: usa =SOMA.SE.S(Vendas[Subtotal]; Vendas[produto]; "Pão") para obter a faturação do Pão.',
+        'Bloco A (Excel) — 3/4: cria Categoria com =PROCX([@produto_id]; Produtos[id]; Produtos[categoria]) e soma a Charcutaria com SOMA.SE.S.',
+        'Bloco A (Excel) — 4/4: cria Mes = TEXTO([@data]; "aaaa-mm"), monta uma Tabela Dinâmica (Mes × Soma de Subtotal) ordenada do maior para o menor e preenche já os 5 campos de Excel.',
+        'Bloco B (Power BI) — 1/3: importa os 3 CSV, liga vendas → produtos e vendas → clientes na vista Modelo e cria Faturação = SUMX(vendas, vendas[quantidade] * vendas[preco]) e Clientes Ativos = DISTINCTCOUNT(vendas[cliente_id]).',
+        'Bloco B (Power BI) — 2/3: cria Gasto por Cliente = DIVIDE([Faturação], [Clientes Ativos]) e confirma o valor num cartão.',
+        'Bloco B (Power BI) — 3/3: cria uma Matriz com clientes[cidade] × [Faturação], ordena do maior para o menor, preenche os 3 campos de Power BI e clica em Correr.',
       ],
       proPractice:
         'Antes de publicar um relatório, as equipas fazem um "reconciliar": a mesma métrica calculada em duas ferramentas (por exemplo, SQL e Power BI) tem de bater ao cêntimo. Se não bater, há um filtro, uma relação ou um arredondamento errado.',
@@ -1149,12 +1187,12 @@ print(clientes_ativos, gasto_por_cliente, cidade_top)`,
         question:
           'No Power BI, a matriz por cidade mostra o mesmo valor de faturação em todas as linhas. Qual é a causa mais provável?',
         options: [
-          'A medida devia usar SUM em vez de SUMX.',
           'Falta a relação entre vendas e clientes na vista Modelo.',
+          'A medida devia usar SUM em vez de SUMX.',
           'Os dados de clientes têm cidades repetidas.',
           'O visual Matriz não suporta medidas DAX.',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'Sem relação, o filtro da cidade não chega à tabela vendas e a medida devolve o total geral em cada linha. É o erro mais comum de quem começa no Power BI.',
       },
@@ -1163,6 +1201,9 @@ print(clientes_ativos, gasto_por_cliente, cidade_top)`,
       id: 'bi-11-ab-proporcoes',
       code: '11',
       title: 'Teste A/B de proporções e tamanho de amostra',
+      hookQuestion:
+        'Ao fim de semana, 18,4% dos cestos da Mercearia levam Queijo contra 13,4% nos dias úteis: essa subida de +5,1 pontos percentuais é real ou ruído?',
+      tldr: 'Agrupa por cesto (`tem_queijo`), compara `p_fds` vs `p_semana` com a **proporção conjunta** e o **teste z** — e distingue sempre `pp` de `%` relativa.',
       lede: 'A pergunta mais comum em entrevistas de produto: "a taxa de conversão subiu de verdade?". Comparas duas proporções com o teste z e calculas quantos dados precisas antes de começar um teste.',
       analogyTitle: 'Contar cestos com Queijo em vez de euros',
       analogyBody:
@@ -1176,12 +1217,10 @@ print(clientes_ativos, gasto_por_cliente, cidade_top)`,
         'Métricas guardrail em testes A/B: além da métrica principal (conversão), mede sempre se o teste não piorou cancelamentos, margem ou tempo de carregamento — e corre semanas inteiras (7 ou 14 dias) para evitar efeito de dia da semana.',
       ],
       beginnerSteps: [
-        'Cria uma coluna True/False: df["queijo"] = df["produto"] == "Queijo".',
         'Junta as linhas em cestos (um por cliente e dia): df.groupby(["data", "cliente_id"]).agg(tem_queijo=("queijo", "max")).reset_index().',
-        'Marca o fim de semana nos cestos e separa os dois grupos a e b.',
-        'Calcula p_fds e p_semana com .mean(), a proporção conjunta e o erro padrão.',
-        'Calcula z, o p-valor e decide a 5%.',
-        'No fim calcula n_por_grupo para detetar uma subida de 1 pp a partir de p_semana e arredonda para cima com math.ceil.',
+        'Marca fim_de_semana nos cestos (day_of_week >= 5) e separa os dois grupos a (fim de semana) e b (dias úteis).',
+        'Calcula p_fds e p_semana com .mean() e diferenca_pp = (p_fds - p_semana) * 100.',
+        'Calcula a proporção conjunta, o erro_padrao, a estatística z, o p_valor (math.erfc) e significativo = p_valor < 0.05.',
       ],
       proPractice:
         'Em empresas digitais, o tamanho de amostra calcula-se ANTES de lançar o teste e fixa a duração. Ferramentas como statsmodels (proportions_ztest, NormalIndPower) fazem estas contas; em entrevista pedem-te o raciocínio.',
@@ -1327,6 +1366,9 @@ print(f"z = {z:.2f} | p = {p_valor:.4f} | significativo? {significativo}")`,
       id: 'bi-12-probabilidade-simpson',
       code: '12',
       title: 'Probabilidade condicional, Bayes e o paradoxo de Simpson',
+      hookQuestion:
+        'O dono quer pôr o Café ao lado do Leite para vender mais: quem compra Leite na Mercearia leva mesmo mais Café, ou os dados vão surpreender?',
+      tldr: 'Calcula `P(Café | Leite)` filtrando só os cestos com leite e mede `lift = P(Café | Leite) / P(Café)` — só junta na prateleira se `lift > 1`.',
       lede: 'Três perguntas de quadro branco que aparecem em quase todas as entrevistas: "quem compra X também compra Y?", "um alerta disparou: qual a probabilidade de ser mesmo fraude?" e "como é que alguém pode ser melhor em todos os grupos e pior no total?".',
       analogyTitle: 'O alarme da loja que toca demasiadas vezes',
       analogyBody:
@@ -1339,11 +1381,9 @@ print(f"z = {z:.2f} | p = {p_valor:.4f} | significativo? {significativo}")`,
         'Paradoxo de Simpson: uma tendência que aparece em todos os grupos pode inverter-se no total, quando os grupos têm tamanhos muito diferentes.',
       ],
       beginnerSteps: [
-        'Cria colunas True/False para Café e Leite em vendas.csv e junta-as por cesto com .agg(..., "max").',
-        'p_cafe é a média da coluna cafe; p_cafe_dado_leite é a média de cafe só nos cestos com leite.',
-        'lift = p_cafe_dado_leite / p_cafe. Se for menor do que 1, juntar os produtos na prateleira não ajuda.',
-        'Para o Bayes, calcula primeiro p_alerta e depois divide sensibilidade × prevalência por p_alerta.',
-        'Para o Simpson, agrupa a tabela por funcionário e turno, e depois só por funcionário: compara as taxas.',
+        'Agrupa vendas.csv por cesto (data e cliente_id) com .agg(cafe=("cafe", "max"), leite=("leite", "max")).',
+        'Calcula p_cafe = cestos["cafe"].mean() e p_cafe_dado_leite = cestos[cestos["leite"]]["cafe"].mean().',
+        'Calcula lift = p_cafe_dado_leite / p_cafe e decide juntar_na_prateleira = lift > 1.',
       ],
       proPractice:
         'A análise de cesto (market basket) com suporte, confiança e lift é usada em retalho para decidir promoções e a disposição da loja. Bibliotecas como mlxtend fazem isto em escala; a lógica é esta.',
@@ -1455,6 +1495,9 @@ print(f"P(Café) = {p_cafe:.1%} | P(Café | Leite) = {p_cafe_dado_leite:.1%} | l
       id: 'bi-13-regressao-linear',
       code: '13',
       title: 'Desvio padrão, z-score e regressão linear simples',
+      hookQuestion:
+        'Cada cliente extra que entra na Mercearia acrescenta quantos euros à caixa do dia — e é seguro usar essa reta para prever um dia com 30 clientes?',
+      tldr: 'Ajusta a reta `declive = x.cov(y) / x.var()`, mede `r2 = x.corr(y) ** 2` e **nunca extrapoles** além do máximo observado (`x.max()`).',
       lede: 'Mede a dispersão com variância e desvio padrão, deteta dias anómalos com o z-score e ajusta uma reta de regressão: quanto vale, em euros, cada cliente a mais na loja?',
       analogyTitle: 'A régua que atravessa a nuvem de pontos',
       analogyBody:
@@ -1467,11 +1510,10 @@ print(f"P(Café) = {p_cafe:.1%} | P(Café | Leite) = {p_cafe_dado_leite:.1%} | l
         'Extrapolar para fora do intervalo observado é perigoso: a reta só foi validada entre o mínimo e o máximo de x.',
       ],
       beginnerSteps: [
-        'Agrupa vendas_sazonais por data: clientes = ("cliente_id", "nunique") e faturacao = ("sub", "sum").',
-        'Calcula variancia e desvio_padrao da faturação com .var() e .std().',
-        'Encontra o melhor dia e o seu z_melhor_dia.',
-        'declive = x.cov(y) / x.var(), ordenada = y.mean() - declive * x.mean() e r2 = x.corr(y) ** 2.',
-        'Usa a reta para prever 10 clientes e decide se prever 30 clientes é seguro (vê o máximo de clientes observado).',
+        'Agrupa vendas_sazonais por data: por_dia = df.groupby("data").agg(clientes=("cliente_id", "nunique"), faturacao=("sub", "sum")).',
+        'Calcula declive = x.cov(y) / x.var(), ordenada = y.mean() - declive * x.mean() e r2 = x.corr(y) ** 2.',
+        'Prevê 10 clientes com previsao_10 = ordenada + declive * 10.',
+        'Verifica se 30 clientes está dentro do intervalo observado: extrapolacao_30_segura = 30 <= x.max().',
       ],
       proPractice:
         'Em Python profissional usa-se numpy.polyfit(x, y, 1), scipy.stats.linregress ou statsmodels (que dá também intervalos de confiança para o declive). No Excel, as funções DECLIVE e INTERCETAR fazem o mesmo.',
@@ -1587,6 +1629,9 @@ print(f"Previsão para 10 clientes: {previsao_10:.2f} € | máximo observado: {
       id: 'bi-14-perguntas-entrevista',
       code: '14',
       title: 'Perguntas rápidas de entrevista: enviesamentos, percentis e valor esperado',
+      hookQuestion:
+        'Se fizeres 20 testes A/B ao acaso a 5%, qual é a probabilidade de saíres da sala a celebrar pelo menos um falso positivo?',
+      tldr: 'Em `k` testes, o risco dispara para `1 - (1 - α)^k` (corrige com **Bonferroni `α/k`**); e nos cestos, `media > mediana` revela **cauda à direita**.',
       lede: 'Uma bateria de perguntas curtas, do género das que se fazem nos primeiros 15 minutos de uma entrevista técnica: testes múltiplos, assimetria e percentis, valor esperado de uma campanha e dois enviesamentos que estragam análises.',
       analogyTitle: 'Os aviões que voltaram da guerra',
       analogyBody:
@@ -1600,11 +1645,10 @@ print(f"Previsão para 10 clientes: {previsao_10:.2f} € | máximo observado: {
         'Viés de sobrevivência: analisar só quem "sobreviveu" (clientes que ficaram, lojas que não fecharam) e tirar conclusões sobre todos.',
       ],
       beginnerSteps: [
-        'prob_falso_positivo_20 = 1 - 0.95 ** 20 e alfa_bonferroni = 0.05 / 20.',
-        'Em vendas.csv soma sub por cesto (data e cliente_id) e calcula a média, a mediana e o percentil 90.',
-        'Compara a média com a mediana para escolher a assimetria: "direita" ou "esquerda".',
-        'valor_esperado = prob_uso * margem_por_uso - custo_vale.',
-        'Responde às duas perguntas de enviesamento com True ou False.',
+        'Calcula prob_falso_positivo_20 = 1 - 0.95 ** 20 e alfa_bonferroni = 0.05 / 20.',
+        'Em vendas.csv, agrupa por cesto: por_cesto = df.groupby(["data", "cliente_id"])["sub"].sum().',
+        'Calcula media_cesto (.mean()), mediana_cesto (.median()) e p90_cesto (.quantile(0.9)).',
+        'Compara media_cesto com mediana_cesto para definir assimetria ("direita" se media > mediana, senão "esquerda").',
       ],
       proPractice:
         'Numa entrevista, explica sempre o raciocínio em voz alta antes do número: "há 20 testes, cada um com 5% de falso positivo, por isso a probabilidade de nenhum falhar é 0,95 elevado a 20…". O entrevistador avalia o método mais do que a conta.',
@@ -1711,7 +1755,10 @@ print(f"Cesto: média {media_cesto:.2f} €, mediana {mediana_cesto:.2f} €, P9
       id: 'bi-15-qui-quadrado-anova',
       code: '15',
       title: 'Mais de dois grupos: qui-quadrado e ANOVA',
-      lede: 'O teste A/B compara dois grupos. Quando há mais (6 categorias, 4 trimestres), usa-se o qui-quadrado para contagens e a ANOVA para médias. Constróis os dois à mão e lês o resultado como numa entrevista.',
+      hookQuestion:
+        'A Mercearia tem 6 categorias e 4 trimestres: a mistura do cabaz muda mesmo ao longo do ano — e qual é exatamente a categoria culpada pelo maior desvio?',
+      tldr: 'Constrói `qui_quadrado(tabela)` em **3 rondas**, testa fim de semana e trimestres com `p_valor_qui2` (já pronto!) e usa **resíduos padronizados** para achar o culpado.',
+      lede: 'O teste A/B compara dois grupos. Quando há mais (6 categorias, 4 trimestres), usa-se o qui-quadrado para contagens e a ANOVA para médias. Constróis o qui-quadrado em 3 rondas curtas e lês os resíduos como numa entrevista.',
       analogyTitle: 'O cabaz que muda com as estações',
       analogyBody:
         'Se o que se compra não dependesse da altura do ano, cada trimestre teria a mesma mistura de categorias: as mesmas percentagens de Bebidas, Charcutaria, Fruta… O qui-quadrado mede o quanto a realidade se afasta dessa mistura "sem efeito". A ANOVA faz o mesmo para médias: compara a variação entre trimestres com a variação normal dentro de cada trimestre.',
@@ -1723,11 +1770,9 @@ print(f"Cesto: média {media_cesto:.2f} €, mediana {mediana_cesto:.2f} €, P9
         'Um qui² ou uma ANOVA significativos dizem que há diferenças, mas não quais: para isso olha para os resíduos ou faz comparações par a par (com correção para testes múltiplos).',
       ],
       beginnerSteps: [
-        'Junta a categoria às vendas com merge (produto_id com o id de produtos).',
-        'Escreve a função qui_quadrado(tabela): calcula os esperados com np.outer(totais das linhas, totais das colunas) / total e devolve (qui2, gl).',
-        'Aplica-a à tabela fim de semana × categoria de vendas.csv e calcula o p-valor com a função p_valor_qui2 já dada.',
-        'Repete para trimestre × categoria em vendas_sazonais.csv e procura a célula com maior resíduo padronizado.',
-        'Para a ANOVA, agrupa a faturação diária por trimestre e calcula a variação entre grupos e dentro dos grupos.',
+        'Ronda 1 — Completa qui_quadrado(tabela): calcula esperados com np.outer(totais das linhas, totais das colunas) / total e devolve (qui2, gl).',
+        'Ronda 2 — Aplica qui_quadrado a pd.crosstab(vendas["fim_de_semana"], vendas["categoria"]), calcula p_fds com p_valor_qui2 e define independente_fds = p_fds >= 0.05.',
+        'Ronda 3 — Repete para pd.crosstab(saz["trimestre"], saz["categoria"]) e encontra celula_maior_desvio usando os resíduos padronizados ((tabela - esperados) / np.sqrt(esperados)).',
       ],
       proPractice:
         'No dia a dia usa-se scipy.stats.chi2_contingency(tabela) e scipy.stats.f_oneway(*grupos), que devolvem a estatística e o p-valor numa linha. Em entrevista pedem-te para explicar o que estas funções calculam, por isso aqui fazes as contas à mão.',
@@ -1767,24 +1812,49 @@ print(f"qui² = {qui2:.2f} com {gl} graus de liberdade (crítico a 5%: 5.99)")
 print(((tabela - esperados) / np.sqrt(esperados)).round(2))`,
       pythonChallenge: {
         description:
-          'Qui-quadrado de independência, passo a passo:\n1) Completa qui_quadrado(tabela), que devolve (qui2, gl).\n2) Em vendas.csv (com a categoria vinda de produtos.csv), a mistura de categorias muda ao fim de semana? Guarda qui2_fds, gl_fds, p_fds e independente_fds (True se p ≥ 0.05).\n3) Em vendas_sazonais.csv, faz o mesmo para trimestre × categoria (qui2_trim, gl_trim, p_trim) e guarda celula_maior_desvio = (trimestre, categoria) com o maior resíduo padronizado.\nA ANOVA está no treino 1.',
+          'Qui-quadrado de independência em 3 rondas (a ANOVA está no treino 1):\n• Ronda 1 (Motor): completa qui_quadrado(tabela) para devolver (qui2, gl).\n• Ronda 2 (Fim de semana): em vendas.csv, testa fim_de_semana × categoria → qui2_fds, gl_fds, p_fds e independente_fds (p >= 0.05).\n• Ronda 3 (Trimestres e Culpado): em vendas_sazonais.csv, testa trimestre × categoria → qui2_trim, gl_trim, p_trim e celula_maior_desvio = (trimestre, categoria) com o maior resíduo padronizado.',
+        checkpoints: [
+          {
+            title: '1. Motor qui_quadrado',
+            description:
+              'Completa qui_quadrado(tabela) devolvendo (qui2, gl) a partir das frequências esperadas com np.outer.',
+            checkIndices: [0],
+          },
+          {
+            title: '2. Teste do fim de semana',
+            description:
+              'Cruza fim_de_semana × categoria em vendas.csv, calcula p_fds com p_valor_qui2 e decide independente_fds.',
+            checkIndices: [1],
+          },
+          {
+            title: '3. Sazonalidade e culpado',
+            description:
+              'Testa trimestre × categoria em vendas_sazonais.csv e usa os resíduos padronizados para apontar celula_maior_desvio.',
+            checkIndices: [2, 3],
+          },
+        ],
+        hints: [
+          'Ignora o interior de p_valor_qui2 — já está pronto para usar! Começa só pela função qui_quadrado(tabela): calcula esperados = np.outer(tabela.sum(axis=1), tabela.sum(axis=0)) / tabela.values.sum().',
+          'Dentro de qui_quadrado(tabela): qui2 = ((tabela.values - esperados) ** 2 / esperados).sum() e gl = (tabela.shape[0] - 1) * (tabela.shape[1] - 1). Depois aplica-a a pd.crosstab(...).',
+          'Na Ronda 3, guarda tabela = pd.crosstab(saz["trimestre"], saz["categoria"]), calcula esperados com a mesma fórmula e faz residuos = (tabela - esperados) / np.sqrt(esperados); o maior desvio sai com residuos.stack().idxmax().',
+        ],
+        successInsight:
+          'Teste global + lupa nos resíduos concluídos! Ao fim de semana a mistura do cabaz mantém-se estável (p = 0,82), mas nos trimestres o qui² dispara (228,3) puxado por Bebidas no T3 — sinal claro para reforçar encomendas de bebidas no verão!',
         starterCode: `import math
 import numpy as np
 import pandas as pd
 
-
+# --- Helper pronto (NÃO precisas de mexer aqui: basta chamar p_valor_qui2(qui2, gl)) ---
 def p_valor_qui2(x, gl):
-    """P(qui² >= x) com gl graus de liberdade (série da função gama incompleta)."""
-    a, z = gl / 2, x / 2
+    a, z, n = gl / 2, x / 2, 1
     termo = soma = 1 / a
-    n = 1
     while termo > 1e-15 * soma:
-        termo *= z / (a + n)
-        soma += termo
-        n += 1
+        termo *= z / (a + n); soma += termo; n += 1
     return max(0.0, 1 - math.exp(-z + a * math.log(z) - math.lgamma(a)) * soma)
+# ---------------------------------------------------------------------------------------
 
 
+# Ronda 1: completa esta função
 def qui_quadrado(tabela):
     """Devolve (qui2, gl) de uma tabela de contagens."""
     return None, None
@@ -1792,14 +1862,14 @@ def qui_quadrado(tabela):
 
 produtos = pd.read_csv("dados/produtos.csv")[["id", "categoria"]].rename(columns={"id": "produto_id"})
 
-# 2) Fim de semana × categoria em vendas.csv
+# Ronda 2: Fim de semana × categoria em vendas.csv
 vendas = pd.read_csv("dados/vendas.csv").merge(produtos, on="produto_id")
 vendas["fim_de_semana"] = pd.to_datetime(vendas["data"]).dt.day_of_week >= 5
 qui2_fds, gl_fds = None, None
 p_fds = None
 independente_fds = None
 
-# 3) Trimestre × categoria em vendas_sazonais.csv
+# Ronda 3: Trimestre × categoria em vendas_sazonais.csv
 saz = pd.read_csv("dados/vendas_sazonais.csv").merge(produtos, on="produto_id")
 saz["trimestre"] = "T" + ((saz["data"].str[5:7].astype(int) - 1) // 3 + 1).astype(str)
 qui2_trim, gl_trim = None, None
@@ -1884,11 +1954,11 @@ print(residuos.round(1))`,
         question: 'Uma ANOVA às vendas de 5 lojas dá p = 0,001. O que podes concluir?',
         options: [
           'Todas as lojas têm médias diferentes umas das outras.',
-          'Pelo menos uma loja tem média diferente; falta ver quais.',
-          'A loja com maior média é significativamente melhor do que todas.',
           'As lojas são iguais, porque o p-valor é muito pequeno.',
+          'A loja com maior média é significativamente melhor do que todas.',
+          'Pelo menos uma loja tem média diferente; falta ver quais.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'A ANOVA testa se todas as médias são iguais. Rejeitar isso só diz que há pelo menos uma diferença. Para saber quais lojas diferem, fazem-se comparações par a par (por exemplo, Tukey) com correção para testes múltiplos.',
       },
@@ -1897,7 +1967,10 @@ print(residuos.round(1))`,
       id: 'bi-16-regressao-multipla',
       code: '16',
       title: 'Regressão linear múltipla: separar efeitos',
-      lede: 'Na etapa anterior, cada cliente valia 16,69 € por dia. Mas dezembro tem mais clientes E cestos maiores: parte desse valor era o Natal. A regressão múltipla separa os efeitos e mede cada um "mantendo o resto constante".',
+      hookQuestion:
+        'O dono quer lançar em fevereiro uma campanha que custa 15 € por cliente novo, convencido de que cada cliente vale 16,69 € — mas quanto vale mesmo um cliente sem a "boleia" do Natal (12,29 €)?',
+      tldr: 'Junta `fim_de_semana` e `dezembro` (`0/1`) no modelo com `np.linalg.lstsq`: o valor por cliente cai de **16,69 €** para **12,29 €**, salvando a Mercearia de gastar 15 €/cliente com prejuízo!',
+      lede: 'Na etapa anterior, cada cliente parecia valer 16,69 € — o suficiente para aprovar uma campanha de 15 €/cliente em fevereiro. Mas dezembro traz mais clientes E cestos maiores: a regressão múltipla separa os efeitos "mantendo o resto constante" e revela o valor real de 12,29 €/cliente.',
       analogyTitle: 'Quem ganhou o jogo: o avançado ou a equipa?',
       analogyBody:
         'Um avançado que joga sempre na melhor equipa marca muitos golos. Parte é mérito dele, parte é a equipa. Para separar, comparas jogos em que só uma coisa muda. A regressão múltipla faz isso com contas: estima o efeito dos clientes, do fim de semana e de dezembro ao mesmo tempo, para que nenhum fique com o mérito dos outros.',
@@ -1938,18 +2011,45 @@ print(residuos.round(1))`,
       engine: 'python',
       exampleCode: `import numpy as np
 
-# Exemplo com dados inventados: preço de uma casa (milhares de €) por área e por ter garagem.
-area = np.array([60, 80, 100, 120, 70, 90, 110, 130])
-garagem = np.array([0, 0, 0, 0, 1, 1, 1, 1])
-preco = np.array([150, 190, 230, 270, 185, 225, 265, 305])
+# Mini-exemplo da Mercearia: faturação diária (€) por n.º de clientes e dia de promoção (0/1).
+clientes = np.array([6, 8, 10, 12, 7, 9, 11, 13])
+promocao = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+faturacao = np.array([72, 96, 120, 144, 109, 133, 157, 181])
 
-X = np.column_stack([np.ones(len(area)), area, garagem])
-b0, b_area, b_garagem = np.linalg.lstsq(X, preco, rcond=None)[0]
-print(f"preço = {b0:.1f} + {b_area:.2f} × área + {b_garagem:.1f} × garagem")
-print(f"Com a mesma área, ter garagem vale +{b_garagem:.0f} mil €")`,
+X = np.column_stack([np.ones(len(clientes)), clientes, promocao])
+b0, b_cli, b_promo = np.linalg.lstsq(X, faturacao, rcond=None)[0]
+print(f"faturação = {b0:.1f} + {b_cli:.2f} × clientes + {b_promo:.1f} × promoção")
+print(f"Com o mesmo n.º de clientes, um dia de promoção acrescenta +{b_promo:.0f} €")`,
       pythonChallenge: {
         description:
-          'Em vendas_sazonais.csv (sub = quantidade * preco), cria por_dia com clientes e faturacao por data, e as colunas fim_de_semana e dezembro (0 ou 1). Ajusta faturacao = b0 + b_clientes × clientes + b_fds × fim_de_semana + b_dezembro × dezembro com np.linalg.lstsq. Guarda os 4 coeficientes, r2, r2_ajustado, declive_simples (o declive só com clientes, como na etapa anterior), previsao_sabado_dezembro (10 clientes, fim de semana, dezembro) e dezembro_inflacionava (True se declive_simples > b_clientes).',
+          'Teste decisivo para a campanha de fevereiro (15 € vs 12,29 €/cliente) sobre vendas_sazonais.csv em 3 rondas:\n• Ronda 1 (Preparar): cria por_dia com clientes e faturacao por data, mais as colunas binárias (0/1) fim_de_semana e dezembro.\n• Ronda 2 (Separar mérito): ajusta faturacao = b0 + b_clientes × clientes + b_fds × fim_de_semana + b_dezembro × dezembro com np.linalg.lstsq, calcula declive_simples e dezembro_inflacionava (declive_simples > b_clientes).\n• Ronda 3 (Prever e validar): calcula r2, r2_ajustado e previsao_sabado_dezembro (10 clientes, fim de semana, dezembro).',
+        checkpoints: [
+          {
+            title: '1. Marcar fins de semana e dezembro',
+            description:
+              'Cria por_dia (365 dias) com clientes, faturacao e as colunas dummy (0/1) fim_de_semana e dezembro.',
+            checkIndices: [0],
+          },
+          {
+            title: '2. Separar o mérito real',
+            description:
+              'Monta X com np.column_stack, resolve os 4 coeficientes com np.linalg.lstsq e confirma que declive_simples > b_clientes.',
+            checkIndices: [1, 3],
+          },
+          {
+            title: '3. Prever e validar R² ajustado',
+            description:
+              'Calcula r2, r2_ajustado (p = 3 variáveis) e a previsao_sabado_dezembro para 10 clientes num sábado de dezembro.',
+            checkIndices: [2, 4],
+          },
+        ],
+        hints: [
+          'Na Ronda 1, usa .reset_index() após o groupby("data") para teres a coluna data à mão e cria as duas colunas 0/1 com .astype(int).',
+          'Na Ronda 2, a ordem das colunas em X = np.column_stack([np.ones(n), por_dia["clientes"], por_dia["fim_de_semana"], por_dia["dezembro"]]) define a ordem dos coeficientes devolvidos por np.linalg.lstsq(X, y, rcond=None)[0].',
+          'Na Ronda 3: previsoes = X @ np.array([b0, b_clientes, b_fds, b_dezembro]); r2 = 1 - ((y - previsoes) ** 2).sum() / ((y - y.mean()) ** 2).sum(); r2_ajustado = 1 - (1 - r2) * (n - 1) / (n - 3 - 1); e previsao_sabado_dezembro = b0 + b_clientes * 10 + b_fds * 1 + b_dezembro * 1.',
+        ],
+        successInsight:
+          'Poupaste dinheiro real à Mercearia! Sem o efeito do Natal (+71,98 €/dia) e do fim de semana (+22,92 €/dia), cada cliente num dia normal vale 12,29 € (não 16,69 €) — pagar 15 €/cliente na campanha de fevereiro daria prejuízo!',
         starterCode: `import numpy as np
 import pandas as pd
 
@@ -2047,6 +2147,9 @@ print(f"Sábado de dezembro com 10 clientes: {previsao_sabado_dezembro:.2f} €"
       id: 'bi-17-simulacao-bootstrap',
       code: '17',
       title: 'Ver a incerteza: simulação, bootstrap e testes de permutação',
+      hookQuestion:
+        'Não existe fórmula simples para o intervalo de confiança da mediana — mas e se o computador repetir 1 000 amostras da Mercearia num segundo?',
+      tldr: 'Com `rng.choice(sub, size=50)` (com reposição!) vês o sino das médias formar-se ao vivo e confirmas o **erro padrão** sem decorar fórmulas.',
       lede: 'Em vez de confiar em fórmulas, deixa o computador repetir a experiência mil vezes. Vês a curva das médias a formar-se num histograma, confirmas o erro padrão da etapa anterior e aprendes o bootstrap e o teste de permutação, que também aparecem em entrevistas.',
       analogyTitle: 'Provar a sopa mil vezes',
       analogyBody:
@@ -2208,6 +2311,9 @@ print(f"Erro simulado {erro_simulado:.3f} € vs teórico {erro_teorico:.3f} €
       id: 'bi-18-inteligencia-tempo',
       code: '18',
       title: 'Inteligência de tempo: acumulado do ano, mês anterior e média móvel',
+      hookQuestion:
+        'Dizer ao dono "faturámos 6 318 € em dezembro" é bom ou mau? Sem acumulado anual (`YTD`), variação mensal (`MoM`) e média móvel (`MM3`), falta o filme todo.',
+      tldr: 'Em pandas usa `.cumsum()` (**YTD**), `.pct_change() * 100` (**MoM**) e `.rolling(3).mean()` (**MM3**) — os equivalentes diretos de `TOTALYTD`, `DATEADD` e `DATESINPERIOD` em DAX.',
       lede: 'Os relatórios de gestão perguntam sempre "quanto levamos este ano?", "subimos face ao mês passado?" e "qual é a tendência?". Aprendes as medidas de tempo do DAX e as fórmulas do Excel equivalentes, e confirmas os números em pandas.',
       analogyTitle: 'O conta-quilómetros e o velocímetro',
       analogyBody:
@@ -2350,6 +2456,9 @@ print(f"Média móvel 3m em dezembro: {media_movel_dezembro} € | dezembro vale
       id: 'bi-19-series-temporais',
       code: '19',
       title: 'Séries temporais: tendência, sazonalidade e uma previsão simples',
+      hookQuestion:
+        'Quanto pão e frescos deve a Mercearia encomendar para a primeira segunda-feira de 2026 se domingos vendem 1,5× um dia médio e quintas só 0,66×?',
+      tldr: 'Separa a **tendência** (`np.polyfit(t, y, 1)`) do **índice semanal** (`media_dia / media_geral`) e multiplica os dois para prever de forma transparente.',
       lede: 'Uma série de vendas diárias mistura três coisas: a tendência (a loja está a crescer?), a sazonalidade (o fim de semana vende mais) e o ruído. Separas as duas primeiras e usas-as para uma previsão simples e explicável.',
       analogyTitle: 'A maré e as ondas',
       analogyBody:
@@ -2475,11 +2584,11 @@ print(f"Previsão para segunda, 5/1/2026: {previsao_segunda:.2f} €")`,
           'O índice sazonal do domingo é 1,5 e a tendência prevê 100 € para o próximo domingo. Qual é a previsão?',
         options: [
           '100 €, porque a tendência já inclui o efeito de todos os dias da semana.',
-          '150 €: a tendência vezes o índice do domingo.',
-          '101,5 €: a tendência mais o índice.',
           '66,7 €: a tendência a dividir pelo índice.',
+          '101,5 €: a tendência mais o índice.',
+          '150 €: a tendência vezes o índice do domingo.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'O índice multiplica: 1,5 quer dizer 50% acima de um dia médio. A tendência dá o nível; o índice ajusta-o ao dia da semana.',
       },
@@ -2488,7 +2597,10 @@ print(f"Previsão para segunda, 5/1/2026: {previsao_segunda:.2f} €")`,
       id: 'bi-20-excel-powerquery-limpeza',
       code: '20',
       title: 'Prática Excel & Power Query: importar, limpar e reconciliar dados novos',
-      lede: 'Descarregas loja_online_pedidos.csv (no Explorador CSV), importas para o Excel com Power Query (ou Calc / Google Sheets no Mac/Linux), corriges o separador decimal inglês e reconcilias valor bruto vs faturação líquida na folha de respostas.',
+      hookQuestion:
+        'A Mercearia abriu a sua Loja Online (`loja_online_pedidos.csv`), mas o sistema exporta preços com ponto decimal inglês (`115.40`): como importas no Excel sem multiplicar tudo por 100?',
+      tldr: 'Importa via **Dados > De Texto/CSV** com **Localidade Inglês (EUA)** no Power Query, calcula `Valor` e separa **Concluídos** vs **Cancelados** antes de somar.',
+      lede: 'A Mercearia expandiu para uma Loja Online (dados/loja_online_pedidos.csv). Descarregas o ficheiro no Explorador CSV, importas para o Excel com Power Query (ou Calc / Google Sheets), corriges o separador decimal inglês e reconcilias valor bruto vs faturação líquida na folha de respostas.',
       analogyTitle: 'A alfândega antes do armazém',
       analogyBody:
         'Um CSV vindo de outro sistema traz pontos nos preços ("115.40") quando o teu Excel em português espera vírgulas ("115,40"). O Power Query funciona como a alfândega: converte os tipos na entrada para nunca mais multiplicares preços por 100 sem querer.',
@@ -2545,12 +2657,17 @@ print(f"Previsão para segunda, 5/1/2026: {previsao_segunda:.2f} €")`,
       ],
       engine: 'python',
       ficheirosDados: ['loja_online_pedidos.csv'],
-      exampleCode: `# Conferência rápida em pandas para comparares com o teu Excel / Power Query:
+      exampleCode: `# Mini-exemplo sintético (4 pedidos) para perceberes a lógica antes de abrir o Excel:
 import pandas as pd
 
-df = pd.read_csv("dados/loja_online_pedidos.csv")
-df["Valor"] = df["quantidade"] * df["preco_unit"]
-print(df.groupby("estado").agg(pedidos=("pedido_id", "count"), valor_eur=("Valor", "sum")).round(2))`,
+mini = pd.DataFrame({
+    "pedido_id": [1, 2, 3, 4],
+    "estado": ["Concluído", "Concluído", "Cancelado", "Concluído"],
+    "quantidade": [2, 1, 1, 3],
+    "preco_unit": [25.50, 80.00, 40.00, 15.00],
+})
+mini["Valor"] = mini["quantidade"] * mini["preco_unit"]
+print(mini.groupby("estado").agg(pedidos=("pedido_id", "count"), valor_eur=("Valor", "sum")).round(2))`,
       pythonChallenge: {
         description:
           'Folha de respostas (Excel / Power Query sobre loja_online_pedidos.csv): substitui cada None pelos 5 números que calculaste na tua folha (euros e % com 2 casas decimais).',
@@ -2617,7 +2734,10 @@ print(valor_bruto_total, faturacao_liquida, pedidos_concluidos, pedidos_cancelad
       id: 'bi-21-excel-dinamicas-procx',
       code: '21',
       title: 'Prática Excel: Tabelas Dinâmicas, SOMA.SE.S e vários critérios',
-      lede: 'Constróis uma Tabela Dinâmica cruzada (Região × Canal) e fórmulas SOMA.SE.S / MÉDIA.SE.S com múltiplos critérios sobre loja_online_pedidos.csv — no Excel, Calc ou Google Sheets.',
+      hookQuestion:
+        'Na nova Loja Online da Mercearia, que região vende mais na Web e qual vende mais na App — sem misturar pedidos cancelados na conta?',
+      tldr: 'Usa `SOMA.SE.S` / `MÉDIA.SE.S` para filtros pontuais e uma **Tabela Dinâmica** (`Filtro: estado = "Concluído"`) para cruzar **Região × Canal** num clique.',
+      lede: 'Continuando a expansão da Loja Online da Mercearia (loja_online_pedidos.csv), constróis uma Tabela Dinâmica cruzada (Região × Canal) e fórmulas SOMA.SE.S / MÉDIA.SE.S com múltiplos critérios — no Excel, Calc ou Google Sheets.',
       analogyTitle: 'A matriz que responde a 8 perguntas num clique',
       analogyBody:
         'Em vez de escrever 8 fórmulas SOMA.SE.S separadas para cruzar Região e Canal, uma Tabela Dinâmica gera a matriz inteira em 5 segundos — e deixa-te filtrar por estado ("Concluído") no topo.',
@@ -2656,13 +2776,17 @@ print(valor_bruto_total, faturacao_liquida, pedidos_concluidos, pedidos_cancelad
       ],
       engine: 'python',
       ficheirosDados: ['loja_online_pedidos.csv'],
-      exampleCode: `# Conferência em pandas da Tabela Dinâmica Região x Canal (apenas Concluído):
+      exampleCode: `# Mini-exemplo sintético (4 pedidos) da lógica de uma Tabela Dinâmica Região × Canal:
 import pandas as pd
 
-df = pd.read_csv("dados/loja_online_pedidos.csv")
-df["Valor"] = df["quantidade"] * df["preco_unit"]
-conc = df[df["estado"] == "Concluído"]
-print(conc.pivot_table(index="regiao", columns="canal", values="Valor", aggfunc="sum", margins=True).round(2))`,
+mini = pd.DataFrame({
+    "regiao": ["Lisboa", "Lisboa", "Norte", "Norte"],
+    "canal": ["Web", "App", "Web", "App"],
+    "estado": ["Concluído", "Cancelado", "Concluído", "Concluído"],
+    "Valor": [120.0, 90.0, 75.5, 110.0],
+})
+conc = mini[mini["estado"] == "Concluído"]
+print(conc.pivot_table(index="regiao", columns="canal", values="Valor", aggfunc="sum", fill_value=0, margins=True))`,
       pythonChallenge: {
         description:
           'Folha de respostas (Tabelas Dinâmicas e SOMA.SE.S sobre loja_online_pedidos.csv): preenche os 5 valores obtidos no Excel / Calc / Google Sheets.',
@@ -2727,7 +2851,10 @@ print(eletronica_lisboa, ticket_medio_eletr, regiao_lider_total, web_lisboa, app
       id: 'bi-22-powerbi-dax-relatorio',
       code: '22',
       title: 'Prática Power BI: medidas DAX (CALCULATE, DIVIDE, %) e opções sem Windows',
-      lede: 'Importas loja_online_pedidos.csv no Power BI Desktop (Windows), crias 4 medidas DAX com CALCULATE e DIVIDE e verificas os resultados na app. Se usas Mac ou Linux, aprendes como reproduzir o mesmo raciocínio sem bloquear.',
+      hookQuestion:
+        'A direção quer acompanhar a nova Loja Online da Mercearia num painel interativo: como escreves 4 medidas DAX (`CALCULATE`, `DIVIDE`, `DISTINCTCOUNT`) que recalculam sozinhas em qualquer filtro?',
+      tldr: 'Constrói `[Faturação Líquida]` como bloco base e reutiliza-a dentro de `[Quota Web %]` com `CALCULATE` + `DIVIDE` — nunca uses colunas calculadas para rácios.',
+      lede: 'Fechas a expansão da Loja Online da Mercearia importando loja_online_pedidos.csv no Power BI Desktop (Windows), criando 4 medidas DAX com CALCULATE e DIVIDE e conferindo os números na app. Se usas Mac ou Linux, aprendes como reproduzir o mesmo raciocínio sem bloquear.',
       analogyTitle: 'O painel de controlo com filtros dinâmicos',
       analogyBody:
         'Uma fórmula de Excel calcula um número fixo numa célula; uma medida DAX calcula um indicador dinâmico que muda conforme o utilizador clica num cartão ou segmentação de canal, mês ou categoria.',
@@ -2773,15 +2900,20 @@ print(eletronica_lisboa, ticket_medio_eletr, regiao_lider_total, web_lisboa, app
       ],
       engine: 'python',
       ficheirosDados: ['loja_online_pedidos.csv'],
-      exampleCode: `# Em Mac/Linux (ou para reconciliar o Power BI): as mesmas 4 medidas em pandas
+      exampleCode: `# Mini-exemplo sintético (4 pedidos) da lógica de CALCULATE, DIVIDE e DISTINCTCOUNT:
 import pandas as pd
 
-df = pd.read_csv("dados/loja_online_pedidos.csv")
-df["valor"] = df["quantidade"] * df["preco_unit"]
-conc = df[df["estado"] == "Concluído"]
+mini = pd.DataFrame({
+    "cliente_id": [10, 10, 11, 12],
+    "canal": ["Web", "App", "Web", "App"],
+    "categoria": ["Eletrónica", "Casa", "Eletrónica", "Casa"],
+    "estado": ["Concluído", "Concluído", "Concluído", "Cancelado"],
+    "valor": [150.0, 50.0, 100.0, 80.0],
+})
+conc = mini[mini["estado"] == "Concluído"]
 print("Faturação líquida:", round(conc["valor"].sum(), 2))
 print("Quota Web %:", round(conc.loc[conc["canal"] == "Web", "valor"].sum() / conc["valor"].sum() * 100, 2))
-print("Por categoria:", conc.groupby("categoria")["valor"].sum().round(2).to_dict())`,
+print("Clientes concluídos:", conc["cliente_id"].nunique())`,
       pythonChallenge: {
         description:
           'Folha de respostas (Power BI DAX sobre loja_online_pedidos.csv): preenche os 5 valores calculados pelas tuas medidas DAX e matriz por categoria.',
@@ -2827,11 +2959,11 @@ print(faturacao_web, quota_web_pct, clientes_concluidos, categoria_lider, fatura
           'Porque é que no Power BI deves criar "Taxa de Cancelamento %" como Medida DAX com DIVIDE e não como Coluna Calculada?',
         options: [
           'Porque colunas calculadas não aceitam números decimais.',
-          'Porque uma Medida recalcula dinamicamente o numerador e o denominador quando o utilizador filtra por mês, canal ou região.',
-          'Porque a função DIVIDE dá erro dentro de medidas.',
           'Porque as colunas calculadas só funcionam em Linux.',
+          'Porque a função DIVIDE dá erro dentro de medidas.',
+          'Porque uma Medida recalcula dinamicamente o numerador e o denominador quando o utilizador filtra por mês, canal ou região.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'Somar ou fazer a média de percentagens pré-calculadas linha a linha está errado (efeito de tamanhos diferentes). Uma Medida calcula sempre SUM/COUNT no contexto dos filtros atuais do relatório.',
       },

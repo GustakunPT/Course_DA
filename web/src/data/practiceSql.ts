@@ -15,12 +15,18 @@ const linha = (rows: Linhas, chave: string) => rows.find((r) => String(r[0]) ===
 export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
   'sql-01-select': [
     {
-      title: 'Categorias sem repetições',
+      title: 'Caça ao Bug: categorias sem repetições',
       description:
-        'Lista as categorias diferentes que existem na tabela produtos (só a coluna categoria), por ordem alfabética.',
-      starterSql: 'SELECT categoria\nFROM produtos;',
+        'Lista as categorias diferentes que existem na tabela produtos (só a coluna categoria), por ordem alfabética. Corrige os 2 bugs na query abaixo.',
+      starterSql:
+        '-- Caça ao Bug: há categorias repetidas e a ordem está invertida\nSELECT categoria\nFROM produtos\nORDER BY categoria DESC;',
       solutionSql: 'SELECT DISTINCT categoria\nFROM produtos\nORDER BY categoria;',
-      hint: 'SELECT DISTINCT categoria FROM produtos ORDER BY categoria;',
+      hint: 'Precisas de eliminar valores duplicados na coluna selecionada e ordenar de A a Z.',
+      hints: [
+        'Precisas de eliminar valores duplicados na coluna selecionada e ordenar de A a Z.',
+        'Acrescenta a palavra-chave de valores únicos logo após SELECT e muda a direção do ORDER BY para ascendente.',
+        'Usa SELECT DISTINCT categoria FROM produtos ORDER BY categoria ASC; (ou sem ASC, que é o padrão).',
+      ],
       validate: (cols, rows) => {
         const esperado = ['Bebidas', 'Charcutaria', 'Frutaria', 'Laticínios', 'Mercearia', 'Padaria'];
         const certo = cols.length === 1 && rows.length === 6 && rows.every((r, i) => r[0] === esperado[i]);
@@ -39,7 +45,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'DISTINCT também funciona com várias colunas: devolve cada combinação diferente uma só vez. Mostra cada par produto e preco que aparece na tabela vendas, sem repetições.',
       starterSql: 'SELECT produto, preco\nFROM vendas\nLIMIT 15;',
       solutionSql: 'SELECT DISTINCT produto, preco\nFROM vendas;',
-      hint: 'Escreve DISTINCT logo a seguir ao SELECT: SELECT DISTINCT produto, preco FROM vendas.',
+      hint: 'LIMIT apenas corta o número de linhas; para remover pares repetidos tens de pedir combinações únicas.',
+      hints: [
+        'LIMIT apenas corta o número de linhas; para remover pares repetidos tens de pedir combinações únicas.',
+        'Retira o LIMIT 15 e coloca DISTINCT a aplicar-se às duas colunas juntas.',
+        'Usa SELECT DISTINCT produto, preco FROM vendas;.',
+      ],
       validate: (cols, rows) => {
         const pares = new Set(rows.map((r) => `${r[0]}|${r[1]}`));
         const produtos = new Set(rows.map((r) => r[0]));
@@ -53,13 +64,19 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
   ],
   'sql-02-where': [
     {
-      title: 'Produtos de gama média',
+      title: 'Caça ao Bug: produtos de gama média',
       description:
-        'Mostra nome, categoria e preco dos produtos das categorias Mercearia ou Charcutaria com preço entre 2 € e 5 € (inclusive).',
-      starterSql: "SELECT nome, categoria, preco\nFROM produtos\nWHERE categoria = 'Mercearia';",
+        'Mostra nome, categoria e preco dos produtos das categorias Mercearia ou Charcutaria com preço entre 2 € e 5 € (inclusive). Corrige o bug de precedência no WHERE.',
+      starterSql:
+        "-- Caça ao Bug: aparecem produtos fora do intervalo de preço — atenção à precedência entre OR e AND!\nSELECT nome, categoria, preco\nFROM produtos\nWHERE categoria = 'Mercearia' OR categoria = 'Charcutaria'\n  AND preco BETWEEN 2 AND 5;",
       solutionSql:
         "SELECT nome, categoria, preco\nFROM produtos\nWHERE categoria IN ('Mercearia', 'Charcutaria')\n  AND preco BETWEEN 2 AND 5;",
-      hint: "Junta duas condições com AND: categoria IN ('Mercearia', 'Charcutaria') e preco BETWEEN 2 AND 5.",
+      hint: 'Em SQL, o AND tem prioridade sobre o OR — sem agrupar as duas categorias, o filtro de preço só se aplica a uma delas.',
+      hints: [
+        'Em SQL, o AND tem prioridade sobre o OR — sem agrupar as duas categorias, o filtro de preço só se aplica a uma delas.',
+        'Agrupa as duas categorias com parênteses ou substitui o OR por um operador de lista (IN).',
+        "Escreve WHERE categoria IN ('Mercearia', 'Charcutaria') AND preco BETWEEN 2 AND 5.",
+      ],
       validate: (cols, rows) => {
         const nomes = rows.map((r) => String(r[0])).sort();
         const certo = cols.length === 3 && nomes.join('|') === ['Café', 'Fiambre', 'Ovos (dúzia)', 'Queijo'].join('|');
@@ -79,7 +96,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: "SELECT data, cliente_id, quantidade\nFROM vendas\nWHERE produto = 'Azeite';",
       solutionSql:
         "SELECT data, cliente_id, quantidade\nFROM vendas\nWHERE produto = 'Azeite'\n  AND quantidade >= 3\n  AND data BETWEEN '2025-06-01' AND '2025-08-31';",
-      hint: "Junta três condições com AND: produto = 'Azeite', quantidade >= 3 e data BETWEEN '2025-06-01' AND '2025-08-31'.",
+      hint: 'Combina três filtros cumulativos no WHERE: o produto, o mínimo de unidades e o intervalo de datas.',
+      hints: [
+        'Combina três filtros cumulativos no WHERE: o produto, o mínimo de unidades e o intervalo de datas.',
+        'As datas estão em formato ISO (AAAA-MM-DD), pelo que podem ser comparadas diretamente com BETWEEN e AND.',
+        "Acrescenta AND quantidade >= 3 AND data BETWEEN '2025-06-01' AND '2025-08-31'.",
+      ],
       validate: (cols, rows) => {
         const dentro = rows.every(
           (r) => num(r[2]) >= 3 && String(r[0]) >= '2025-06-01' && String(r[0]) <= '2025-08-31',
@@ -99,7 +121,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'Mostra nome, preco e preco_com_iva (preço × 1,23 arredondado a 2 casas) de todos os produtos, do mais caro para o mais barato.',
       starterSql: 'SELECT nome, preco\nFROM produtos;',
       solutionSql: 'SELECT nome, preco, ROUND(preco * 1.23, 2) AS preco_com_iva\nFROM produtos\nORDER BY preco DESC;',
-      hint: 'Acrescenta ROUND(preco * 1.23, 2) AS preco_com_iva e termina com ORDER BY preco DESC.',
+      hint: 'Cria uma terceira coluna calculada com arredondamento e alias, e ordena do valor mais alto para o mais baixo.',
+      hints: [
+        'Cria uma terceira coluna calculada com arredondamento e alias, e ordena do valor mais alto para o mais baixo.',
+        'Usa a função ROUND(..., 2) com AS preco_com_iva no SELECT e termina com ORDER BY ... DESC.',
+        'Acrescenta ROUND(preco * 1.23, 2) AS preco_com_iva e ORDER BY preco DESC.',
+      ],
       validate: (cols, rows) => {
         const temColuna = cols.includes('preco_com_iva');
         const certo =
@@ -118,14 +145,19 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       },
     },
     {
-      title: 'Desempatar com uma segunda coluna',
+      title: 'Caça ao Bug: desempatar com uma segunda coluna',
       description:
-        'Muitas vendas de Café têm o mesmo subtotal. Mostra data, quantidade e subtotal (quantidade * preco) das 5 vendas de Café com maior subtotal e, nos empates, as mais recentes primeiro.',
+        'Muitas vendas de Café têm o mesmo subtotal. Mostra data, quantidade e subtotal (quantidade * preco) das 5 vendas de Café com maior subtotal e, nos empates, as mais recentes primeiro. Corrige o desempate na query abaixo.',
       starterSql:
-        "SELECT data, quantidade, quantidade * preco AS subtotal\nFROM vendas\nWHERE produto = 'Café'\nORDER BY subtotal DESC\nLIMIT 5;",
+        "-- Caça ao Bug: nos empates de subtotal aparecem as vendas mais antigas em vez das mais recentes\nSELECT data, quantidade, quantidade * preco AS subtotal\nFROM vendas\nWHERE produto = 'Café'\nORDER BY subtotal DESC, data ASC\nLIMIT 5;",
       solutionSql:
         "SELECT data, quantidade, quantidade * preco AS subtotal\nFROM vendas\nWHERE produto = 'Café'\nORDER BY subtotal DESC, data DESC\nLIMIT 5;",
-      hint: 'Acrescenta um segundo critério ao ORDER BY, separado por vírgula: ORDER BY subtotal DESC, data DESC.',
+      hint: 'Cada coluna no ORDER BY tem a sua própria direção — datas mais recentes são maiores, não menores.',
+      hints: [
+        'Cada coluna no ORDER BY tem a sua própria direção — datas mais recentes são maiores, não menores.',
+        'Mantém subtotal DESC como primeiro critério e inverte a direção da segunda coluna (data).',
+        'Altera a ordenação para ORDER BY subtotal DESC, data DESC.',
+      ],
       validate: (_cols, rows) => {
         const datas = rows.map((r) => String(r[0]));
         return ok(
@@ -146,7 +178,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT cidade\nFROM clientes;',
       solutionSql:
         'SELECT cidade, COUNT(*) AS num_clientes\nFROM clientes\nGROUP BY cidade\nORDER BY num_clientes DESC;',
-      hint: 'SELECT cidade, COUNT(*) AS num_clientes FROM clientes GROUP BY cidade ORDER BY num_clientes DESC;',
+      hint: 'Agrupa os clientes por cidade, conta quantos ficaram em cada grupo e ordena da contagem maior para a menor.',
+      hints: [
+        'Agrupa os clientes por cidade, conta quantos ficaram em cada grupo e ordena da contagem maior para a menor.',
+        'Junta COUNT(*) AS num_clientes no SELECT, agrupa com GROUP BY cidade e ordena com ORDER BY ... DESC.',
+        'Usa SELECT cidade, COUNT(*) AS num_clientes FROM clientes GROUP BY cidade ORDER BY num_clientes DESC;.',
+      ],
       validate: (cols, rows) => {
         const certo =
           cols.length === 2 &&
@@ -170,7 +207,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT SUBSTR(data, 1, 7) AS mes, COUNT(*) AS vendas\nFROM vendas;',
       solutionSql:
         'SELECT\n  SUBSTR(data, 1, 7) AS mes,\n  COUNT(*) AS vendas,\n  SUM(quantidade) AS unidades\nFROM vendas\nGROUP BY mes\nORDER BY mes;',
-      hint: 'Sem GROUP BY o COUNT(*) junta a tabela toda numa linha. Agrupa por mes e acrescenta SUM(quantidade) AS unidades.',
+      hint: 'Sem agrupamento, as funções de agregação colapsam a tabela toda numa só linha; acrescenta a soma das quantidades e agrupa por mês.',
+      hints: [
+        'Sem agrupamento, as funções de agregação colapsam a tabela toda numa só linha; acrescenta a soma das quantidades e agrupa por mês.',
+        'Adiciona a terceira coluna com SUM(quantidade) e termina com GROUP BY e ORDER BY sobre mes.',
+        'Acrescenta SUM(quantidade) AS unidades, depois GROUP BY mes ORDER BY mes;.',
+      ],
       validate: (cols, rows) => {
         const dez = linha(rows, '2025-12');
         return ok(
@@ -187,13 +229,19 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
   ],
   'sql-05-having': [
     {
-      title: 'Produtos com muitas vendas',
+      title: 'Caça ao Bug: produtos com muitas vendas',
       description:
-        'Na tabela vendas, mostra produto e linhas (número de linhas de venda) só dos produtos com mais de 350 linhas, do maior para o menor.',
-      starterSql: 'SELECT produto, COUNT(*) AS linhas\nFROM vendas\nGROUP BY produto\nORDER BY linhas DESC;',
+        'Na tabela vendas, mostra produto e linhas (número de linhas de venda) só dos produtos com mais de 350 linhas, do maior para o menor. Corrige o erro da cláusula de filtro abaixo.',
+      starterSql:
+        '-- Caça ao Bug: filtrar uma contagem com WHERE dá erro — qual é a cláusula certa para grupos?\nSELECT produto, COUNT(*) AS linhas\nFROM vendas\nWHERE COUNT(*) > 350\nGROUP BY produto\nORDER BY linhas DESC;',
       solutionSql:
         'SELECT produto, COUNT(*) AS linhas\nFROM vendas\nGROUP BY produto\nHAVING COUNT(*) > 350\nORDER BY linhas DESC;',
-      hint: 'O filtro é sobre o total do grupo, por isso vai no HAVING: HAVING COUNT(*) > 350.',
+      hint: 'WHERE filtra linhas individuais antes de agrupar; para filtrar o resultado de COUNT(*) precisas da cláusula de grupos.',
+      hints: [
+        'WHERE filtra linhas individuais antes de agrupar; para filtrar o resultado de COUNT(*) precisas da cláusula de grupos.',
+        'Move a condição sobre COUNT(*) para depois do GROUP BY, usando HAVING em vez de WHERE.',
+        'Troca WHERE COUNT(*) > 350 por HAVING COUNT(*) > 350 logo a seguir a GROUP BY produto.',
+      ],
       validate: (cols, rows) => {
         const certo =
           cols.length === 2 &&
@@ -217,7 +265,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT cliente_id, COUNT(*) AS compras\nFROM vendas\nGROUP BY cliente_id\nHAVING COUNT(*) >= 28;',
       solutionSql:
         "SELECT cliente_id, COUNT(*) AS compras\nFROM vendas\nWHERE data >= '2025-07-01'\nGROUP BY cliente_id\nHAVING COUNT(*) >= 28\nORDER BY compras DESC;",
-      hint: 'O filtro da data é sobre linhas, por isso vai no WHERE; o mínimo de compras é sobre grupos e vai no HAVING.',
+      hint: 'Separa o que filtra cada venda individual (a data) do que filtra o total já agrupado por cliente, e não esqueças a ordenação.',
+      hints: [
+        'Separa o que filtra cada venda individual (a data) do que filtra o total já agrupado por cliente, e não esqueças a ordenação.',
+        'Coloca o filtro de data num WHERE antes do GROUP BY, mantém o HAVING para >= 28 e acrescenta ORDER BY ... DESC.',
+        "Acrescenta WHERE data >= '2025-07-01' antes de GROUP BY cliente_id e termina com ORDER BY compras DESC.",
+      ],
       validate: (_cols, rows) => {
         const ordenado = rows.every((r, i) => i === 0 || num(rows[i - 1][1]) >= num(r[1]));
         return ok(
@@ -236,7 +289,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT produto_id, SUM(quantidade) AS unidades\nFROM vendas\nGROUP BY produto_id;',
       solutionSql:
         'SELECT p.categoria, SUM(v.quantidade) AS unidades\nFROM vendas v\nINNER JOIN produtos p ON p.id = v.produto_id\nGROUP BY p.categoria\nORDER BY unidades DESC;',
-      hint: 'FROM vendas v INNER JOIN produtos p ON p.id = v.produto_id, depois GROUP BY p.categoria.',
+      hint: 'A categoria vive na tabela produtos — liga as duas tabelas pela chave de produto e agrupa pela categoria.',
+      hints: [
+        'A categoria vive na tabela produtos — liga as duas tabelas pela chave de produto e agrupa pela categoria.',
+        'Faz INNER JOIN produtos p ligando p.id a v.produto_id, troca produto_id por p.categoria no SELECT e GROUP BY, e ordena por unidades DESC.',
+        'Usa FROM vendas v INNER JOIN produtos p ON p.id = v.produto_id GROUP BY p.categoria ORDER BY unidades DESC.',
+      ],
       validate: (cols, rows) => {
         const certo =
           cols.length === 2 &&
@@ -252,14 +310,19 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       },
     },
     {
-      title: 'Quem não comprou em dezembro?',
+      title: 'Caça ao Bug: quem não comprou em dezembro?',
       description:
-        'Lista id e nome dos clientes sem nenhuma compra em dezembro de 2025, por ordem de id. Usa LEFT JOIN com a condição da data dentro do ON.',
+        'Lista id e nome dos clientes sem nenhuma compra em dezembro de 2025, por ordem de id. Corrige o bug abaixo onde o filtro de data anula o LEFT JOIN.',
       starterSql:
-        "SELECT c.id, c.nome\nFROM clientes c\nLEFT JOIN vendas v ON v.cliente_id = c.id\nWHERE v.data >= '2025-12-01' AND v.id IS NULL;",
+        "-- Caça ao Bug: esta query devolve 0 linhas porque a data no WHERE elimina os NULL do LEFT JOIN\nSELECT c.id, c.nome\nFROM clientes c\nLEFT JOIN vendas v ON v.cliente_id = c.id\nWHERE v.data >= '2025-12-01' AND v.id IS NULL;",
       solutionSql:
         "SELECT c.id, c.nome\nFROM clientes c\nLEFT JOIN vendas v\n  ON v.cliente_id = c.id AND v.data >= '2025-12-01'\nWHERE v.id IS NULL\nORDER BY c.id;",
-      hint: "Se a condição da data ficar no WHERE, elimina as linhas a NULL e o LEFT JOIN passa a INNER. Põe-na no ON: ON v.cliente_id = c.id AND v.data >= '2025-12-01'.",
+      hint: 'Num LEFT JOIN, filtrar uma coluna da tabela da direita no WHERE elimina as linhas sem correspondência — onde deve ficar a condição da data?',
+      hints: [
+        'Num LEFT JOIN, filtrar uma coluna da tabela da direita no WHERE elimina as linhas sem correspondência — onde deve ficar a condição da data?',
+        'Move a condição de dezembro para dentro da cláusula ON do LEFT JOIN, deixa só v.id IS NULL no WHERE e ordena por c.id.',
+        "Escreve ON v.cliente_id = c.id AND v.data >= '2025-12-01', depois WHERE v.id IS NULL ORDER BY c.id.",
+      ],
       validate: (_cols, rows) =>
         ok(
           rows.length === 21 && num(rows[0][0]) === 7,
@@ -278,7 +341,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT nome, preco\nFROM produtos;',
       solutionSql:
         "SELECT\n  CASE\n    WHEN preco < 1 THEN 'barato'\n    WHEN preco <= 3 THEN 'medio'\n    ELSE 'caro'\n  END AS faixa,\n  COUNT(*) AS num_produtos\nFROM produtos\nGROUP BY faixa\nORDER BY num_produtos DESC;",
-      hint: "CASE WHEN preco < 1 THEN 'barato' WHEN preco <= 3 THEN 'medio' ELSE 'caro' END AS faixa, depois GROUP BY faixa.",
+      hint: 'Cria uma coluna condicional para rotular cada produto na sua faixa e depois conta quantos produtos caem em cada rótulo.',
+      hints: [
+        'Cria uma coluna condicional para rotular cada produto na sua faixa e depois conta quantos produtos caem em cada rótulo.',
+        'Usa CASE WHEN ... THEN ... ELSE ... END AS faixa juntamente com COUNT(*) AS num_produtos e GROUP BY faixa.',
+        "Define WHEN preco < 1 THEN 'barato' WHEN preco <= 3 THEN 'medio' ELSE 'caro' END AS faixa e agrupa por faixa.",
+      ],
       validate: (cols, rows) => {
         const conta = (f: string) => num(linha(rows, f)?.[1]);
         const certo =
@@ -297,11 +365,28 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
     {
       title: 'Arrumar a tabela suja',
       description:
-        "Em vendas_sujas tudo é texto e há problemas. Mostra linha, produto (sem espaços nas pontas, em minúsculas e 'desconhecido' se vier vazio), preco como número (troca a vírgula por ponto) e estado: 'sem quantidade' se a quantidade vier vazia, 'preço inválido' se o preço for 0 ou negativo, 'ok' nos outros casos.",
-      starterSql: "SELECT linha, produto, preco, 'ok' AS estado\nFROM vendas_sujas;",
+        "Em vendas_sujas tudo é texto e há problemas. Completa o esqueleto abaixo para mostrar linha, produto (sem espaços nas pontas, em minúsculas e 'desconhecido' se vier vazio), preco como número (troca a vírgula por ponto) e estado: 'sem quantidade' se a quantidade vier vazia, 'preço inválido' se o preço for 0 ou negativo, 'ok' nos outros casos.",
+      starterSql: `-- Completa cada coluna seguindo os comentários:
+SELECT
+  linha,
+  -- 1. Limpa espaços, passa a minúsculas e troca '' por 'desconhecido' (TRIM, LOWER, NULLIF, COALESCE):
+  produto,
+  -- 2. Troca a vírgula por ponto e converte para número decimal (REPLACE, CAST ... AS REAL):
+  preco,
+  -- 3. Falta o ramo WHEN para preço <= 0 ('preço inválido'):
+  CASE
+    WHEN quantidade = '' THEN 'sem quantidade'
+    ELSE 'ok'
+  END AS estado
+FROM vendas_sujas;`,
       solutionSql:
         "SELECT\n  linha,\n  COALESCE(NULLIF(LOWER(TRIM(produto)), ''), 'desconhecido') AS produto,\n  CAST(REPLACE(preco, ',', '.') AS REAL) AS preco,\n  CASE\n    WHEN quantidade = '' THEN 'sem quantidade'\n    WHEN CAST(REPLACE(preco, ',', '.') AS REAL) <= 0 THEN 'preço inválido'\n    ELSE 'ok'\n  END AS estado\nFROM vendas_sujas;",
-      hint: "NULLIF(texto, '') transforma o texto vazio em NULL e o COALESCE troca esse NULL por 'desconhecido'. Para o preço: CAST(REPLACE(preco, ',', '.') AS REAL).",
+      hint: 'Trata cada coluna por camadas: primeiro limpa o texto vazio para NULL antes de substituir, converte o preço para número real e testa o preço inválido no CASE.',
+      hints: [
+        'Trata cada coluna por camadas: primeiro limpa o texto vazio para NULL antes de substituir, converte o preço para número real e testa o preço inválido no CASE.',
+        "Encadeia TRIM, LOWER, NULLIF(..., '') e COALESCE(..., 'desconhecido') no produto; usa REPLACE + CAST(... AS REAL) no preço e reutiliza essa expressão no segundo WHEN.",
+        "Produto: COALESCE(NULLIF(LOWER(TRIM(produto)), ''), 'desconhecido'). Preço: CAST(REPLACE(preco, ',', '.') AS REAL). Estado: acrescenta WHEN CAST(REPLACE(preco, ',', '.') AS REAL) <= 0 THEN 'preço inválido'.",
+      ],
       validate: (cols, rows) => {
         const [iId, iP, iPr, iE] = ['linha', 'produto', 'preco', 'estado'].map((c) => cols.indexOf(c));
         if ([iId, iP, iPr, iE].some((i) => i < 0))
@@ -332,7 +417,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'WITH unidades AS (\n  SELECT p.categoria, p.nome, SUM(v.quantidade) AS unidades\n  FROM vendas v\n  INNER JOIN produtos p ON p.id = v.produto_id\n  GROUP BY p.categoria, p.nome\n)\nSELECT categoria, nome, unidades\nFROM unidades\nORDER BY categoria;',
       solutionSql:
         'WITH unidades AS (\n  SELECT p.categoria, p.nome, SUM(v.quantidade) AS unidades\n  FROM vendas v\n  INNER JOIN produtos p ON p.id = v.produto_id\n  GROUP BY p.categoria, p.nome\n),\nranking AS (\n  SELECT *, RANK() OVER (PARTITION BY categoria ORDER BY unidades DESC) AS pos\n  FROM unidades\n)\nSELECT categoria, nome, unidades\nFROM ranking\nWHERE pos = 1\nORDER BY categoria;',
-      hint: 'Cria uma segunda CTE com RANK() OVER (PARTITION BY categoria ORDER BY unidades DESC) AS pos e filtra WHERE pos = 1.',
+      hint: 'Como não podes filtrar uma window function diretamente no WHERE da mesma query, calcula o ranking numa segunda CTE e filtra só o 1.º lugar fora dela.',
+      hints: [
+        'Como não podes filtrar uma window function diretamente no WHERE da mesma query, calcula o ranking numa segunda CTE e filtra só o 1.º lugar fora dela.',
+        'Acrescenta uma segunda CTE (ex.: ranking) com RANK() particionado por categoria e ordenado por unidades DESC, e no SELECT final filtra a posição 1.',
+        'Na segunda CTE escreve RANK() OVER (PARTITION BY categoria ORDER BY unidades DESC) AS pos e no SELECT final usa FROM ranking WHERE pos = 1 ORDER BY categoria.',
+      ],
       validate: (_cols, rows) => {
         const nome = (cat: string) => linha(rows, cat)?.[1];
         const certo =
@@ -358,7 +448,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'SELECT categoria, produto, ROUND(SUM(subtotal), 2) AS faturacao\nFROM vendas_detalhe\nGROUP BY categoria, produto;',
       solutionSql:
         'SELECT\n  categoria,\n  produto,\n  ROUND(SUM(subtotal), 2) AS faturacao,\n  ROUND(100.0 * SUM(subtotal) / SUM(SUM(subtotal)) OVER (PARTITION BY categoria), 2) AS pct_categoria\nFROM vendas_detalhe\nGROUP BY categoria, produto\nORDER BY categoria, pct_categoria DESC;',
-      hint: 'O SUM(subtotal) de dentro é o do GROUP BY (um por produto); o SUM(...) OVER (PARTITION BY categoria) de fora soma esses valores dentro de cada categoria.',
+      hint: 'Divide a faturação de cada produto pelo total da sua categoria usando uma window function sobre o próprio agregado do GROUP BY.',
+      hints: [
+        'Divide a faturação de cada produto pelo total da sua categoria usando uma window function sobre o próprio agregado do GROUP BY.',
+        'Multiplica por 100.0 para evitar divisão inteira, divide SUM(subtotal) por SUM(SUM(subtotal)) OVER (PARTITION BY categoria) e arredonda a 2 casas.',
+        'Acrescenta ROUND(100.0 * SUM(subtotal) / SUM(SUM(subtotal)) OVER (PARTITION BY categoria), 2) AS pct_categoria e termina com ORDER BY categoria, pct_categoria DESC.',
+      ],
       validate: (cols, rows) => {
         const iPct = cols.indexOf('pct_categoria');
         const azeite = rows.find((r) => r[1] === 'Azeite');
@@ -377,7 +472,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT cliente_id, data, produto\nFROM vendas\nORDER BY cliente_id;',
       solutionSql:
         'WITH ordenadas AS (\n  SELECT\n    cliente_id,\n    data,\n    produto,\n    ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data DESC, id DESC) AS rn\n  FROM vendas\n)\nSELECT cliente_id, data, produto\nFROM ordenadas\nWHERE rn = 1\nORDER BY cliente_id;',
-      hint: 'Numa CTE calcula ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data DESC, id DESC) AS rn e fora dela filtra WHERE rn = 1.',
+      hint: 'Numera as compras de cada cliente da mais recente para a mais antiga dentro de uma CTE e depois escolhe apenas a linha número 1.',
+      hints: [
+        'Numera as compras de cada cliente da mais recente para a mais antiga dentro de uma CTE e depois escolhe apenas a linha número 1.',
+        'Usa ROW_NUMBER() particionado por cliente_id, desempatando por id DESC quando há duas compras no mesmo dia, e filtra rn = 1 fora da CTE.',
+        'Cria WITH ordenadas AS (SELECT cliente_id, data, produto, ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data DESC, id DESC) AS rn FROM vendas) e seleciona WHERE rn = 1 ORDER BY cliente_id.',
+      ],
       validate: (cols, rows) => {
         const c1 = rows[0];
         const c120 = rows[rows.length - 1];
@@ -408,7 +508,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
       starterSql: 'SELECT c.id, c.nome, c.cidade\nFROM clientes c\nORDER BY c.id;',
       solutionSql:
         "SELECT c.id, c.nome, c.cidade\nFROM clientes c\nWHERE NOT EXISTS (\n  SELECT 1 FROM vendas v\n  WHERE v.cliente_id = c.id AND v.produto = 'Azeite'\n)\nORDER BY c.id;",
-      hint: "WHERE NOT EXISTS (SELECT 1 FROM vendas v WHERE v.cliente_id = c.id AND v.produto = 'Azeite').",
+      hint: 'Para cada cliente da query exterior, verifica numa subquery correlacionada que não existe nenhuma venda de Azeite com o seu id.',
+      hints: [
+        'Para cada cliente da query exterior, verifica numa subquery correlacionada que não existe nenhuma venda de Azeite com o seu id.',
+        'Acrescenta WHERE NOT EXISTS (SELECT 1 FROM vendas v WHERE ...) ligando v.cliente_id a c.id e filtrando o produto.',
+        "Escreve WHERE NOT EXISTS (SELECT 1 FROM vendas v WHERE v.cliente_id = c.id AND v.produto = 'Azeite').",
+      ],
       validate: (cols, rows) => {
         const certo = cols.length === 3 && rows.length === 14 && num(rows[0][0]) === 2 && num(rows[13][0]) === 119;
         return ok(
@@ -428,7 +533,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'WITH gastos AS (\n  SELECT cliente_id, SUM(quantidade * preco) AS gasto\n  FROM vendas\n  GROUP BY cliente_id\n)\nSELECT cliente_id, ROUND(gasto, 2) AS gasto\nFROM gastos\nORDER BY gasto DESC;',
       solutionSql:
         'WITH gastos AS (\n  SELECT cliente_id, SUM(quantidade * preco) AS gasto\n  FROM vendas\n  GROUP BY cliente_id\n)\nSELECT cliente_id, ROUND(gasto, 2) AS gasto\nFROM gastos\nWHERE gasto > (SELECT AVG(gasto) FROM gastos)\nORDER BY gasto DESC;',
-      hint: 'A média vem de uma subquery sobre a própria CTE: WHERE gasto > (SELECT AVG(gasto) FROM gastos).',
+      hint: 'A CTE já tem o total de cada cliente; só falta filtrar comparando gasto com a média global dessa mesma CTE.',
+      hints: [
+        'A CTE já tem o total de cada cliente; só falta filtrar comparando gasto com a média global dessa mesma CTE.',
+        'Adiciona um WHERE gasto > (...) cuja subquery escalar calcula AVG(gasto) a partir da CTE gastos.',
+        'Insere WHERE gasto > (SELECT AVG(gasto) FROM gastos) antes do ORDER BY gasto DESC.',
+      ],
       validate: (_cols, rows) =>
         ok(
           rows.length === 60 && num(rows[0][0]) === 27 && perto(rows[0][1], 417.11),
@@ -439,13 +549,19 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
   ],
   'sql-10-medias-moveis-rfm': [
     {
-      title: 'Tabela RFM por cliente',
+      title: 'Caça ao Bug: tabela RFM por cliente',
       description:
-        'Sobre vendas_sazonais, constrói a tabela RFM: cliente_id, recencia_dias (dias entre a última compra e 2025-12-31, como inteiro), frequencia (dias diferentes com compras) e monetario (soma de quantidade × preço, 2 casas). Ordena por monetario DESC.',
-      starterSql: 'SELECT\n  cliente_id,\n  MAX(data) AS ultima_compra\nFROM vendas_sazonais\nGROUP BY cliente_id;',
+        'Sobre vendas_sazonais, constrói a tabela RFM: cliente_id, recencia_dias (dias entre a última compra e 2025-12-31, como inteiro), frequencia (dias diferentes com compras) e monetario (soma de quantidade × preço, 2 casas), ordenada por monetario DESC. Corrige os 2 bugs abaixo.',
+      starterSql:
+        "-- Caça ao Bug: a frequência conta compras repetidas no mesmo dia e a ordenação está invertida\nSELECT\n  cliente_id,\n  CAST(JULIANDAY('2025-12-31') - JULIANDAY(MAX(data)) AS INT) AS recencia_dias,\n  COUNT(data) AS frequencia,\n  ROUND(SUM(quantidade * preco), 2) AS monetario\nFROM vendas_sazonais\nGROUP BY cliente_id\nORDER BY monetario ASC;",
       solutionSql:
         "SELECT\n  cliente_id,\n  CAST(JULIANDAY('2025-12-31') - JULIANDAY(MAX(data)) AS INT) AS recencia_dias,\n  COUNT(DISTINCT data) AS frequencia,\n  ROUND(SUM(quantidade * preco), 2) AS monetario\nFROM vendas_sazonais\nGROUP BY cliente_id\nORDER BY monetario DESC;",
-      hint: "Recência: CAST(JULIANDAY('2025-12-31') - JULIANDAY(MAX(data)) AS INT). Frequência: COUNT(DISTINCT data). Valor: ROUND(SUM(quantidade * preco), 2).",
+      hint: 'A frequência RFM mede dias únicos de visita (não linhas de produtos no mesmo dia), e o ranking deve pôr quem gastou mais no topo.',
+      hints: [
+        'A frequência RFM mede dias únicos de visita (não linhas de produtos no mesmo dia), e o ranking deve pôr quem gastou mais no topo.',
+        'Usa DISTINCT dentro de COUNT(...) para contar datas únicas e inverte o ORDER BY para decrescente.',
+        'Troca COUNT(data) por COUNT(DISTINCT data) e ORDER BY monetario ASC por ORDER BY monetario DESC.',
+      ],
       validate: (cols, rows) => {
         const forma = cols.length === 4 && rows.length === 120;
         const top =
@@ -471,7 +587,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         "WITH rfm AS (\n  SELECT\n    cliente_id,\n    CAST(JULIANDAY('2025-12-31') - JULIANDAY(MAX(data)) AS INT) AS recencia_dias,\n    COUNT(DISTINCT data) AS frequencia,\n    ROUND(SUM(quantidade * preco), 2) AS monetario\n  FROM vendas_sazonais\n  GROUP BY cliente_id\n)\nSELECT *\nFROM rfm;",
       solutionSql:
         "WITH rfm AS (\n  SELECT\n    cliente_id,\n    CAST(JULIANDAY('2025-12-31') - JULIANDAY(MAX(data)) AS INT) AS recencia_dias,\n    COUNT(DISTINCT data) AS frequencia,\n    ROUND(SUM(quantidade * preco), 2) AS monetario\n  FROM vendas_sazonais\n  GROUP BY cliente_id\n)\nSELECT\n  CASE\n    WHEN recencia_dias <= 7 AND frequencia >= 30 THEN 'Campeões'\n    WHEN recencia_dias > 30 THEN 'Em risco'\n    ELSE 'Regulares'\n  END AS segmento,\n  COUNT(*) AS num_clientes,\n  ROUND(AVG(monetario), 2) AS gasto_medio\nFROM rfm\nGROUP BY segmento\nORDER BY num_clientes DESC;",
-      hint: "No SELECT final usa CASE WHEN recencia_dias <= 7 AND frequencia >= 30 THEN 'Campeões' WHEN recencia_dias > 30 THEN 'Em risco' ELSE 'Regulares' END AS segmento e agrupa por segmento.",
+      hint: 'No SELECT final, transforma as métricas RFM em 3 segmentos com CASE e agrupa por esse segmento para contar clientes e calcular a média de gasto.',
+      hints: [
+        'No SELECT final, transforma as métricas RFM em 3 segmentos com CASE e agrupa por esse segmento para contar clientes e calcular a média de gasto.',
+        'Substitui SELECT * por um CASE ... END AS segmento, COUNT(*) AS num_clientes e ROUND(AVG(monetario), 2) AS gasto_medio, seguido de GROUP BY segmento.',
+        "Usa WHEN recencia_dias <= 7 AND frequencia >= 30 THEN 'Campeões', WHEN recencia_dias > 30 THEN 'Em risco', ELSE 'Regulares' END AS segmento e agrupa por segmento.",
+      ],
       validate: (cols, rows) => {
         const n = (s: string) => num(linha(rows, s)?.[1]);
         const certo =
@@ -498,7 +619,12 @@ export const sqlPractice: Record<string, SqlChallengeSpec[]> = {
         'SELECT v.produto, ROUND(SUM(v.quantidade * v.preco), 2) AS faturacao\nFROM vendas v\nGROUP BY v.produto\nORDER BY faturacao DESC\nLIMIT 3;',
       solutionSql:
         "SELECT\n  p.nome AS produto,\n  p.categoria,\n  ROUND(SUM(v.quantidade * v.preco), 2) AS faturacao\nFROM vendas v\nJOIN produtos p ON p.id = v.produto_id\nWHERE v.data >= '2025-10-01'\nGROUP BY p.nome, p.categoria\nORDER BY faturacao DESC\nLIMIT 3;",
-      hint: "JOIN produtos p ON p.id = v.produto_id, WHERE v.data >= '2025-10-01', GROUP BY p.nome, p.categoria, ORDER BY faturacao DESC e LIMIT 3.",
+      hint: 'Liga vendas a produtos para obter a categoria, filtra apenas o último trimestre antes de agrupar e inclui a categoria no GROUP BY.',
+      hints: [
+        'Liga vendas a produtos para obter a categoria, filtra apenas o último trimestre antes de agrupar e inclui a categoria no GROUP BY.',
+        'Acrescenta JOIN produtos p ON p.id = v.produto_id, WHERE v.data >= ... e inclui p.categoria tanto no SELECT como no GROUP BY.',
+        "Usa JOIN produtos p ON p.id = v.produto_id, WHERE v.data >= '2025-10-01' e GROUP BY p.nome, p.categoria com ORDER BY faturacao DESC LIMIT 3.",
+      ],
       validate: (cols, rows) =>
         ok(
           cols.length === 3 &&

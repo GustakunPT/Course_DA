@@ -1,5 +1,5 @@
-// Teoria aplicada ("Explicado com calma") e erro típico real para toda a trilha de Estatística (12 etapas)
-// e para os 4 blocos centrais de modelação/DAX/tempo em Visualização & BI.
+// Teoria aplicada em formato "Cartão Relâmpago" (4 micro-blocos escaneáveis) e erro típico real
+// para toda a trilha de Estatística (12 etapas) e 4 blocos centrais de Visualização & BI.
 // Cada errorDemo é corrido nos testes contra o motor real (Pyodide ou SQLite).
 import type { Lesson } from './types';
 
@@ -9,10 +9,10 @@ export const statsBiExplained: Record<string, Extra> = {
   // ---- Visualização & BI (modelação dimensional, DAX e inteligência de tempo) ----
   'bi-04-star-schema': {
     explained: [
-      'Quando começas no Excel, é natural juntar todas as colunas numa única tabela gigante com 40 colunas. No Power BI ou num Data Warehouse, esse "tabelão" repete milhões de vezes o nome e morada do mesmo cliente, desperdiça memória e torna filtros e relações frágeis.',
-      'Exemplo pequeno: em vez de escrever "Cliente 107 · Ana Silva · Porto" em 50 linhas de vendas, a tabela de Factos (fVendas) guarda apenas data, cliente_id, produto_id, quantidade e preco — só números e chaves. As Dimensões (dClientes, dProdutos, dCalendario) guardam uma única linha por entidade e ligam-se de 1 para muitos (1:*) à tabela de Factos.',
-      'A direção da seta no relacionamento importa: a Dimensão filtra o Facto (unidirecional). Quando clicas em "Porto" num filtro do relatório, dClientes filtra fVendas para mostrar só vendas do Porto; evita relações bidirecionais porque criam caminhos ambíguos quando tens várias tabelas de factos (ex.: Vendas e Orçamento).',
-      'Na decisão de negócio, um Star Schema limpo permite acrescentar uma nova métrica (como margem ou metas mensais) em minutos sem partir nenhum gráfico existente.',
+      '**Intuição:** Um "tabelão" de 40 colunas repete moradas e nomes milhões de vezes. No **Star Schema**, a tabela de **Factos** (`fVendas`) guarda só números e chaves no centro, rodeada pelas **Dimensões** (`dProdutos`, `dClientes`, `dCalendario`) nas pontas.',
+      '**Mini-exemplo:** Em vez de repetir `"Cliente 107 · Ana Silva · Porto"` em 50 vendas, `dClientes` tem 1 linha por cliente e liga-se `1:*` a `fVendas` via `cliente_id`.',
+      '**Armadilha:** Relações bidirecionais criam caminhos ambíguos entre duas tabelas de factos (ex.: Vendas e Orçamento). Mantém sempre o filtro **Dimensão → Facto** (unidirecional).',
+      '**Decisão:** Com um modelo em estrela limpo, adicionas novas métricas (margem, metas ou descontos) em minutos sem partir nenhum gráfico existente.',
     ],
     errorDemo: {
       code: 'SELECT categoria, ROUND(SUM(quantidade * preco), 2)\nFROM vendas\nINNER JOIN produtos ON id = produto_id\nGROUP BY categoria;',
@@ -22,10 +22,10 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-05-excel-dax': {
     explained: [
-      'A diferença mais importante entre Excel clássico e Power BI (DAX) está entre coluna calculada e medida. Uma coluna calculada corre linha a linha quando os dados são carregados e ocupa memória para sempre; uma medida só calcula na hora em que o utilizador interage com um cartão, gráfico ou filtro.',
-      'Exemplo pequeno: imagina 2 vendas — 2 unidades a 5 € (10 €) e 4 unidades a 1 € (4 €). O total verdadeiro é 14 €. Se em DAX escreveres SUM(quantidade) * SUM(preco), o motor soma (2 + 4) × (5 + 1) = 36 € — completamente errado! Para multiplicar primeiro linha a linha e só depois somar, usas o iterador SUMX(vendas, vendas[quantidade] * vendas[preco]) = 14 €.',
-      'Já CALCULATE([Medida], filtro) é a função mais poderosa do DAX porque muda o contexto de filtro antes de calcular. Combinada com ALL(produtos), permite calcular a quota de cada categoria: DIVIDE([Faturação], CALCULATE([Faturação], ALL(produtos)), 0).',
-      'Na prática profissional, nunca confies cegamente num dashboard novo: confirma 3 totais-chave do Power BI (Faturação total, Clientes ativos, Top categoria) com uma consulta SQL de reconciliação.',
+      '**Intuição:** Em Power BI (DAX), uma **coluna calculada** congela memória linha a linha ao carregar; uma **medida** calcula na hora consoante os filtros clicados no relatório.',
+      '**Mini-exemplo:** Com 2 vendas (`2 × 5 € = 10 €` e `4 × 1 € = 4 €`), o total real é **14 €**. Usar `SUM(qtd) * SUM(preco)` dá `(2+4) × (5+1) = 36 €`! Usa o iterador `SUMX(vendas, vendas[qtd] * vendas[preco])` = **14 €**.',
+      '**Armadilha:** Esquecer o contexto de filtro ao calcular quotas (%). Sem `ALL(produtos)`, divides a categoria por ela própria e obténs sempre 100% — usa `CALCULATE([Faturação], ALL(produtos))`.',
+      '**Decisão:** Antes de publicar um painel novo, reconcilia sempre 3 totais-chave (Faturação, Clientes Ativos, Top Categoria) contra uma consulta SQL independente.',
     ],
     errorDemo: {
       code: 'SELECT cidade, ROUND(SUM(quantidade * preco), 2)\nFROM vendas\nGROUP BY cidade;',
@@ -35,23 +35,23 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-18-inteligencia-tempo': {
     explained: [
-      'Um número isolado ("faturámos 2 350 € em outubro") raramente diz se o negócio está bem ou mal. A inteligência de tempo coloca cada mês em perspetiva com três lentes complementares: o acumulado do ano (YTD), a variação face ao mês anterior (MoM) e a média móvel de 3 meses.',
-      'Exemplo pequeno com 3 meses: Jan = 1 000 €, Fev = 1 200 €, Mar = 1 140 €. Em março: YTD = 1 000 + 1 200 + 1 140 = 3 340 € (quanto já acumulámos na meta anual); MoM = (1 140 - 1 200) / 1 200 = -5,0% (abrandou face a fevereiro); MM3 = (1 000 + 1 200 + 1 140) / 3 = 1 113,33 € (tendência suavizada).',
-      'No Power BI, funções como TOTALYTD, DATEADD e DATESINPERIOD exigem uma tabela Calendário contínua (todos os dias de 1 de janeiro a 31 de dezembro, sem falhas), marcada como "Tabela de Datas". Se usares a coluna de data da tabela de vendas e houver um domingo sem vendas, as funções de tempo devolvem valores errados ou em branco.',
-      'Na decisão de negócio, o YTD mostra se vais atingir o orçamento do ano, o MoM apanha quedas bruscas cedo e a média móvel impede reações exageradas a uma semana isolada.',
+      '**Intuição:** Dizer `"faturámos 2 350 €"` isoladamente não diz se a loja cresce ou trava. A inteligência de tempo junta três lentes: acumulado (**YTD**), variação mensal (**MoM**) e **média móvel (MM3)**.',
+      '**Mini-exemplo:** Com `Jan = 1 000 €`, `Fev = 1 200 €` e `Mar = 1 140 €`: em março, **YTD** = `3 340 €`, **MoM** = `(1140-1200)/1200 = -5,0%`, e **MM3** = `1 113,33 €` (tendência suavizada).',
+      '**Armadilha:** Ligar `TOTALYTD` ou `DATEADD` à coluna de data de `vendas` sem tabela **Calendário** contínua. Um único domingo sem vendas parte o cálculo de tempo em DAX.',
+      '**Decisão:** O **YTD** acompanha a meta anual, o **MoM** deteta quedas bruscas cedo e a **MM3** evita entrar em pânico por causa de uma semana isolada de chuva.',
     ],
     errorDemo: {
-      code: 'fat_atual = 1200.0\nfat_anterior = 0.0\nvariacao_mom = (fat_atual - fat_anterior) / fat_anterior',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'No primeiro mês ou numa categoria nova o mês anterior é 0 (ou vazio). Em Python protege com if fat_anterior > 0; em DAX usa sempre DIVIDE(atual - anterior, anterior, 0).',
+      code: 'import pandas as pd\nmensal = pd.Series([1000.0, 1200.0], index=["2025-01", "2025-02"])\nmensal["02-2025"]',
+      message: "KeyError: '02-2025'",
+      fix: 'O índice mensal usa formato ISO "AAAA-MM" ("2025-02"), não "MM-AAAA". Padroniza datas logo no início para evitar falhas de lookup em séries temporais.',
     },
   },
   'bi-22-powerbi-dax-relatorio': {
     explained: [
-      'O segredo de um relatório Power BI limpo é compor medidas pequenas umas dentro das outras, como blocos de Lego. Em vez de repetires SUMX(Pedidos, Pedidos[quantidade] * Pedidos[preco_unit]) em cinco fórmulas, crias uma medida base [Valor Bruto] e reutilizas [Valor Bruto] dentro de [Faturação Líquida] e [Quota Web %].',
-      'Exemplo pequeno do contexto de filtro em CALCULATE: imagina 3 pedidos concluídos (Web: 200 €, App: 100 €) e 1 cancelado (Web: 50 €). Sem filtro, [Valor Bruto] dá 350 €. Com CALCULATE([Valor Bruto], Pedidos[estado] = "Concluído"), o resultado passa a 300 € mesmo que o utilizador não tenha posto um filtro de estado na página.',
-      'Quando divides duas medidas para obter percentagens ou tickets médios (ex.: [Faturação Web] / [Faturação Líquida]), usa sempre DIVIDE(a, b, 0) em vez do operador /. Se o utilizador escolher uma combinação de filtros sem vendas, / mostra "Infinity" ou erro no cartão, enquanto DIVIDE devolve 0 ou branco limpo.',
-      'Na decisão de negócio, construir medidas explícitas reutilizáveis garante que todos os gráficos e equipas da empresa usam exatamente a mesma definição de Faturação Líquida e Taxa de Cancelamento.',
+      '**Intuição:** Um bom modelo DAX funciona como blocos de Lego: crias uma medida base `[Faturação Líquida]` e reutilizas-a dentro de `[Quota Web %]` e `[Ticket Médio]` sem repetir `SUMX`.',
+      '**Mini-exemplo:** Com 3 pedidos concluídos (`Web: 200 €`, `App: 100 €`) e 1 cancelado (`Web: 50 €`), `[Valor Bruto]` dá **350 €**, mas `CALCULATE([Valor Bruto], Pedidos[estado] = "Concluído")` devolve sempre **300 €**.',
+      '**Armadilha:** Usar o operador `/` em rácios DAX. Se o utilizador combinar filtros sem vendas, `/` mostra `Infinity` ou erro no cartão — usa sempre `DIVIDE(numerador, denominador, 0)`.',
+      '**Decisão:** Medidas explícitas reutilizáveis garantem que todos os cartões e equipas usam exatamente a mesma definição oficial de Faturação Líquida e Cancelamento.',
     ],
     errorDemo: {
       code: 'faturacao_web = 12000.0\nfaturacao_liquida = 0.0\nquota_web_pct = (faturacao_web / faturacao_liquida) * 100',
@@ -63,10 +63,10 @@ export const statsBiExplained: Record<string, Extra> = {
   // ---- Trilha 6: Estatística (todas as 12 etapas) ----
   'bi-01-media-mediana': {
     explained: [
-      'A média e a mediana respondem a duas perguntas diferentes que muitas pessoas confundem. A média divide o bolo inteiro igualmente por todos; a mediana ordena toda a gente em fila e olha para o cliente do meio — é o "caso típico".',
-      'Exemplo pequeno com 5 clientes que gastam [2 €, 3 €, 4 €, 5 €, 46 €]: a soma é 60 €, logo a média é 12,00 €, mas 4 em cada 5 clientes gastaram 5 € ou menos! A mediana é 4,00 €, que descreve muito melhor o cliente habitual. O desvio padrão mede quão espalhados estão os valores à volta da média: aqui dispara por causa dos 46 €.',
-      'Sempre que a média estiver claramente acima da mediana (como na Mercearia: 5,30 € vs 3,50 €), estás perante uma distribuição assimétrica positiva (cauda longa à direita) — típica de vendas, salários e tempos de resposta.',
-      'Na decisão de negócio, definir uma promoção "oferta a partir da média de 12 €" no exemplo acima deixaria de fora 80% dos clientes. Reportar Média + Mediana (P50) + P90 protege a gerência de decisões baseadas numa ilusão estatística.',
+      '**Intuição:** A **média** divide o bolo inteiro por igual; a **mediana (`P50`)** põe os clientes em fila e olha para o cliente do meio — revela o caso típico sem se deixar enganar por extremos.',
+      '**Mini-exemplo:** Em 5 clientes `[2 €, 3 €, 4 €, 5 €, 46 €]`, a **média** salta para **12,00 €**, mas 4 em 5 gastaram ≤ 5 €! A **mediana** fica firme nos **4,00 €** (na Mercearia: `5,30 €` vs `3,50 €`).',
+      '**Armadilha:** Reportar apenas a média numa distribuição assimétrica positiva (vendas, salários, tempos). Um único restaurante que compra 20 garrafões distorce toda a leitura.',
+      '**Decisão:** Uma promoção `"oferta acima da média de 12 €"` excluiria 80% dos clientes do exemplo. Reporta sempre **Média + Mediana + P90** lado a lado.',
     ],
     errorDemo: {
       code: 'import statistics\nstatistics.stdev([5.30])',
@@ -76,10 +76,10 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-02-quartis-outliers': {
     explained: [
-      'Quando os dados têm valores extremos, o desvio padrão também fica inflacionado. Os quartis resolvem o problema ignorando as pontas: Q1 marca os 25% mais baixos, Q2 é a mediana (50%) e Q3 marca os 75%. Os 50% do meio vivem todos dentro do intervalo IQR = Q3 - Q1.',
-      'Exemplo pequeno com 5 compras ordenadas: [1 €, 2 €, 3 €, 4 €, 100 €]. Aqui Q1 = 2 €, Q3 = 4 €, logo IQR = 4 - 2 = 2 €. A regra de Tukey define o limite superior em Q3 + 1,5 × IQR = 4 + 3 = 7 €. A compra de 100 € ultrapassa de longe os 7 € e acende o sinal de outlier, sem ter distorcido a régua IQR.',
-      'O erro mais comum de quem aprende esta regra é apagar automaticamente tudo o que passa o limiar. Há dois tipos opostos de outliers: erros técnicos (preço -1,00 €, quantidade 99999) que devem ser corrigidos/removidos, e fenómenos reais de negócio (um restaurante que compra 5 garrafões de Azeite) que representam clientes VIP.',
-      'Na decisão de negócio, separar os outliers num segmento próprio permite estudar o cliente habitual sem ruído e criar condições comerciais dedicadas para as compras grossistas.',
+      '**Intuição:** Os **quartis** ignoram as pontas extremas: `Q1` (25%), `Q2` (mediana, 50%) e `Q3` (75%). Os 50% centrais cabem na régua `IQR = Q3 - Q1`, imune a valores absurdos.',
+      '**Mini-exemplo:** Nas compras `[1 €, 2 €, 3 €, 4 €, 100 €]`, `Q1 = 2 €` e `Q3 = 4 €` → `IQR = 2 €`. Pela regra de Tukey, o teto é `Q3 + 1,5 × IQR = 7 €` — o valor `100 €` acende logo o alerta de outlier.',
+      '**Armadilha:** Apagar outliers automaticamente. Um preço `-1,00 €` é erro técnico para limpar; 5 garrafões de Azeite (`37,50 €`) é um cliente VIP real que não podes apagar.',
+      '**Decisão:** Separa os outliers legítimos num segmento próprio (ex.: grossistas/restaurantes) para estudar o cliente habitual sem ruído e criar ofertas dedicadas para VIPs.',
     ],
     errorDemo: {
       code: 'import pandas as pd\ns = pd.Series([1.0, 2.0, 3.0, 4.0, 100.0])\ns.quantile(75)',
@@ -89,23 +89,23 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-12-probabilidade-simpson': {
     explained: [
-      'A probabilidade condicional P(A | B) restringe o universo apenas aos casos onde B aconteceu: em vez de dividir por todos os cestos da loja, divides apenas pelos cestos que já têm Leite. O Lift compara essa taxa condicional com a taxa geral de A — se Lift = 1,8, quem compra Leite tem 80% mais probabilidade de levar Café do que um cliente qualquer.',
-      'Exemplo pequeno da regra de Bayes com números inteiros (muito mais fácil do que fórmulas!): imagina 1 000 pessoas à porta da loja, onde 1% são ladrões (10 ladrões e 990 honestos). Um alarme com 95% de sensibilidade e 5% de falsos positivos dispara para ~9,5 ladrões, mas também dispara por engano para 5% × 990 = 49,5 honestos! Total de alertas = 59, dos quais só 9,5 (~16%) são ladrões reais.',
-      'O Paradoxo de Simpson acontece quando misturas grupos de tamanhos muito diferentes: uma campanha pode converter melhor na Loja A (60% vs 50%) e também melhor na Loja B (20% vs 10%), mas perder no total se quase todos os clientes da campanha tiverem caído na Loja B, que converte pouco.',
-      'Na decisão de negócio, Bayes evita desperdiçar horas de equipa a investigar alertas de fraude com baixa taxa-base, e verificar segmentos antes de agregar protege-te contra o Paradoxo de Simpson.',
+      '**Intuição:** `P(A | B)` encolhe o universo só aos casos onde `B` aconteceu. O **Lift** `P(A | B) / P(A)` diz se dois produtos se atraem (`> 1`) ou se afastam (`< 1`).',
+      '**Mini-exemplo:** **Bayes** com 1 000 pessoas à porta (1% ladrões = 10 ladrões, 990 honestos): um alarme com 95% sensibilidade e 5% falsos positivos apanha `9,5` ladrões, mas toca para `49,5` honestos → só **~16%** dos alertas são reais!',
+      '**Armadilha:** No **Paradoxo de Simpson**, misturar grupos de tamanhos diferentes inverte a conclusão: a campanha vence na Loja A (`60% vs 50%`) e na B (`20% vs 10%`), mas perde no total.',
+      '**Decisão:** Bayes evita desperdiçar horas em falsos alarmes de eventos raros; segmentar antes de agregar impede decisões erradas causadas pelo Paradoxo de Simpson.',
     ],
     errorDemo: {
-      code: 'cestos_com_leite = 0\ncestos_leite_e_cafe = 0\np_cafe_dado_leite = cestos_leite_e_cafe / cestos_com_leite',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'Uma probabilidade condicional P(A | B) só existe quando há casos onde B aconteceu (denominador > 0). Confirma sempre o tamanho do subgrupo antes de dividir.',
+      code: 'import pandas as pd\ndf = pd.DataFrame({"cliente_id": [1, 1, 2], "cafe": [True, False, True]})\ncestos = df.groupby("cliente_id")["cafe"].max()\ncestos["cliente_id"]',
+      message: "KeyError: 'cliente_id'",
+      fix: 'Depois de groupby("cliente_id"), cliente_id passa a ser o índice da Series e deixa de ser coluna. Usa .reset_index() se precisares de aceder-lhe como coluna.',
     },
   },
   'bi-09-correlacao-confianca': {
     explained: [
-      'A correlação de Pearson (r, entre -1 e +1) mede apenas quão bem uma linha reta descreve a relação entre duas variáveis. Atenção dupla: r ≈ 0 não garante ausência de relação (pode ser uma curva em U, como temperatura vs consumo), e r = 0,85 nunca prova que X causa Y (pode existir uma terceira variável escondida, como o mês de dezembro ou o tamanho da família).',
-      'Exemplo pequeno de intervalo de confiança (IC 95%): numa amostra de n = 100 compras com média 5,30 € e desvio padrão 4,00 €, o erro padrão da média é 4,00 / raiz(100) = 0,40 €. O IC 95% fica 5,30 ± 1,96 × 0,40 = [4,52 €, 6,08 €]. Se quadruplicares a amostra para n = 400, o erro padrão cai para metade (0,20 €) e o intervalo encolhe para [4,91 €, 5,69 €].',
-      'Repara na diferença crucial entre desvio padrão (variabilidade entre clientes individuais — não diminui com mais dados) e erro padrão (incerteza sobre a média — encolhe com 1 / raiz(n)).',
-      'Na decisão de negócio, apresentar "o ticket médio é 5,30 € (IC 95%: 5,14 € a 5,46 €)" em vez de um número nu mostra rigor e evita que a gerência tome decisões com base em ruído de amostras pequenas.',
+      '**Intuição:** A **correlação (`r`)** mede apenas quão bem uma linha reta liga duas colunas (de `-1` a `+1`). Já o **IC 95%** dá a margem honesta à volta de uma média amostral.',
+      '**Mini-exemplo:** Com `n = 100` compras, média `5,30 €` e desvio padrão `4,00 €`, o erro padrão é `4,00 / √100 = 0,40 €` → **IC 95% = `[4,52 €, 6,08 €]`**. Quadruplicando para `n = 400`, a margem cai para metade (`[4,91 €, 5,69 €]`).',
+      '**Armadilha:** Confundir `r = 0,85` com causa (pode existir uma 3.ª variável escondida) ou confundir **desvio padrão** (dispersão dos clientes) com **erro padrão** (incerteza da média, que encolhe com `1 / √n`).',
+      '**Decisão:** Reportar `"5,30 € (IC 95%: 5,14 € a 5,46 €)"` em vez de um número isolado mostra rigor e evita decisões baseadas em ruído de amostras pequenas.',
     ],
     errorDemo: {
       code: 'import pandas as pd\ndf = pd.DataFrame({"sub": [2.0, 5.0, 8.0]})\ndf.sample(10, random_state=42)',
@@ -115,10 +115,10 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-17-simulacao-bootstrap': {
     explained: [
-      'As fórmulas clássicas de intervalo de confiança (média ± 1,96 × erro padrão) assumem amostras suficientemente grandes e funcionam bem para médias, mas não existem fórmulas simples para a mediana, o percentil 90 ou um rácio entre duas métricas. A simulação por computador resolve isso diretamente.',
-      'Exemplo pequeno de Bootstrap: tens só 5 vendas [2 €, 3 €, 4 €, 5 €, 20 €] (mediana = 4 €). Para estimar a incerteza dessa mediana, sorteias 5 valores dessa mesma lista COM reposição (ex.: [2, 4, 4, 20, 3] → mediana 4; [5, 20, 20, 4, 5] → mediana 5) e repetes 2 000 vezes. Os percentis 2,5% e 97,5% das 2 000 medianas formam o teu intervalo de confiança a 95%.',
-      'O teste de permutação usa o mesmo espírito sem precisar de fórmulas de t ou z: se não houvesse diferença entre fim de semana e dias úteis, trocar os rótulos "fim de semana / dia útil" ao acaso não mudaria nada. Baralhas 2 000 vezes e contas em que fração das vezes saiu por acaso uma diferença tão grande como a real — essa fração é o p-valor.',
-      'Na decisão de negócio, o bootstrap e a permutação permitem validar medianas, taxas e métricas de receita assimétricas sem ficar preso às premissas da distribuição normal.',
+      '**Intuição:** Fórmulas clássicas (`± 1,96 × EP`) funcionam para médias grandes, mas falham para **medianas** ou **P90**. A simulação usa o computador para medir a incerteza diretamente.',
+      '**Mini-exemplo:** No **Bootstrap**, sorteias `n` valores da tua amostra `[2, 3, 4, 5, 20]` **com reposição** 2 000 vezes e calculas 2 000 medianas. Os percentis `2,5%` e `97,5%` formam o **IC 95%**.',
+      '**Armadilha:** Esquecer a reposição (`replace=False`) no Bootstrap: só baralhas os mesmos números, todas as medianas saem iguais e o intervalo fica com largura zero.',
+      '**Decisão:** Bootstrap e **testes de permutação** (baralhar rótulos A/B para obter o p-valor) validam métricas assimétricas reais sem depender da curva normal.',
     ],
     errorDemo: {
       code: 'import numpy as np\nrng = np.random.default_rng(42)\nrng.choice([2.0, 3.0, 4.0], size=5, replace=False)',
@@ -128,62 +128,62 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-08-teste-ab': {
     explained: [
-      'Um teste A/B coloca duas versões em competição justa para responder a uma única pergunta: a diferença que observámos é efeito real ou ruído do acaso? O rácio t = (média A - média B) / erro padrão compara diretamente o tamanho do sinal (numerador) com o tamanho do ruído (denominador).',
-      'Exemplo pequeno: o grupo A teve média 5,00 € e o grupo B teve média 5,60 € (diferença = +0,60 €). Se o erro padrão for 0,25 €, então t = 0,60 / 0,25 = 2,40 → p-valor ≈ 0,016 (< 0,05): há prova estatística de diferença. Se o erro padrão fosse 0,50 € (amostra pequena), t = 1,20 → p ≈ 0,23: o mesmo +0,60 € fica indistinguível de acaso.',
-      'Pensa nos dois erros possíveis como um tribunal: Erro Tipo I (α = 5%, falso positivo) é lançar uma campanha que na verdade não aumenta vendas (gastas orçamento à toa); Erro Tipo II (β, falso negativo) é descartar uma campanha vencedora porque testaste com poucos clientes. Além disso, em vendas muito assimétricas com amostra pequena, poucos cestos gigantes distorcem a média — aí prefere Bootstrap ou teste de Mann-Whitney U em vez do teste t.',
-      'Na decisão de negócio, p < 0,05 é só o primeiro filtro: pergunta sempre "e daí? +0,05 € por cesto cobre o custo do desconto e da implementação?".',
+      '**Intuição:** O teste A/B separa **sinal real** de **ruído do acaso**. O rácio `t = (média A - média B) / erro padrão` mede quantos "ruídos" cabem na diferença observada.',
+      '**Mini-exemplo:** Com diferença `+0,60 €`: se `EP = 0,25 €`, dá `t = 2,40` (`p = 0,016 < 0,05` → significativo); se `EP = 0,50 €` (amostra pequena), dá `t = 1,20` (`p = 0,23` → indistinguível de acaso).',
+      '**Armadilha:** Ignorar **Erro Tipo I** (falso alarme, `α = 5%`), **Erro Tipo II** (perder campanha boa por falta de dados) ou multiplicar linhas num `merge` sem `validate="many_to_one"`, falsificando médias e `n`.',
+      '**Decisão:** `p < 0,05` é só o 1.º filtro: pergunta sempre se o ganho (ex.: `+0,05 €`/cesto) paga o custo do desconto — e em vendas muito assimétricas prefere Bootstrap ou Mann-Whitney U.',
     ],
     errorDemo: {
-      code: 'import statistics\na, b = [5.0, 5.0, 5.0], [5.0, 5.0, 5.0]\nerro_padrao = (statistics.variance(a) / len(a) + statistics.variance(b) / len(b)) ** 0.5\nt = (statistics.mean(a) - statistics.mean(b)) / erro_padrao',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'Quando todos os valores nos dois grupos são idênticos, a variância e o erro padrão são 0. Confirma que erro_padrao > 0 antes de dividir.',
+      code: 'import pandas as pd\nvendas = pd.DataFrame({"produto_id": [1, 2], "sub": [5.0, 8.0]})\nprodutos = pd.DataFrame({"id": [1, 1, 2], "cat": ["A", "A", "B"]})\njunto = vendas.merge(produtos, left_on="produto_id", right_on="id")\nassert len(junto) == len(vendas), "merge multiplicou linhas: 2 vendas viraram 3!"',
+      message: 'AssertionError: merge multiplicou linhas',
+      fix: 'Chaves duplicadas na tabela da direita multiplicam silenciosamente as linhas de vendas e estragam as médias do teste A/B. Remove duplicados antes do merge e valida sempre len(junto) == len(vendas) ou validate="many_to_one".',
     },
   },
   'bi-11-ab-proporcoes': {
     explained: [
-      'Quando o objetivo é um resultado binário (comprou / não comprou, clicou / não clicou, voltou / não voltou), cada linha vale 1 ou 0 e a média dessa coluna é a taxa de conversão (p). O teste z compara duas taxas usando a proporção conjunta sob a hipótese nula de igualdade.',
-      'Exemplo pequeno de poder e tamanho de amostra: queres subir a conversão de 10% (p1 = 0,10) para 12% (p2 = 0,12, ou +2 pontos percentuais = +20% relativo). Com α = 5% e poder 80%, precisas de n ≈ (1,96 + 0,84)² × (0,10×0,90 + 0,12×0,88) / 0,02² ≈ 3 835 visitas por grupo (7 670 no total). Se só quisesses detetar +1 pp (10% → 11%), o denominador fica 4 vezes menor e precisarias de ~14 700 visitas por grupo!',
-      'Nunca lances um teste A/B sem definir antes três coisas: 1) tamanho mínimo de amostra (protege contra Erro Tipo II), 2) duração em semanas inteiras (7 ou 14 dias, evitando misturar segundas-feiras com sábados) e 3) métricas guardrail (ex.: a conversão subiu, mas a taxa de cancelamento ou devolução disparou?).',
-      'Na comunicação executiva, distingue sempre pontos percentuais (pp) de variação relativa (%): dizer "a conversão subiu 2%" quando passou de 10% para 12% deixa a direção sem saber se foi para 10,2% ou 12%.',
+      '**Intuição:** Para metas sim/não (comprou, clicou, voltou), cada linha é `1` ou `0` e a média dá a taxa `p`. O **teste z** compara duas taxas usando a proporção conjunta sob `H0`.',
+      '**Mini-exemplo:** Subir conversão de `10%` para `12%` (`+2 pp`, poder 80%, `α = 5%`) exige `n ≈ 3 835` visitas por grupo. Para detetar só `+1 pp` (`10% → 11%`), o denominador cai 4× e precisas de `~14 700` por grupo!',
+      '**Armadilha:** Passar percentagens (`15`) em vez de proporções (`0.15`) na fórmula `p * (1 - p)`, ou parar o teste a meio da semana sem verificar métricas **guardrail** (cancelamentos/margem).',
+      '**Decisão:** Distingue sempre **pontos percentuais (`+2 pp`)** de **variação relativa (`+20%`)**: dizer `"subiu 2%"` deixa a direção sem saber se passou para `10,2%` ou `12%`.',
     ],
     errorDemo: {
-      code: 'p1, p2 = 0.15, 0.15\nn = (1.96 + 0.84) ** 2 * (p1 * (1 - p1) + p2 * (1 - p2)) / (p2 - p1) ** 2',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'Para calcular o tamanho de amostra tens de definir um efeito mínimo detetável diferente de zero (p2 != p1, ex.: +1 pp ou +2 pp).',
+      code: 'import math\np = 15  # percentagem em vez de proporção (0.15)\nerro_padrao = math.sqrt(p * (1 - p) * (1 / 100 + 1 / 100))',
+      message: 'ValueError: expected a nonnegative input',
+      fix: 'Nas fórmulas de proporções (p * (1 - p)), p tem de estar entre 0 e 1 (usa 0.15 em vez de 15). Com p > 1, o produto fica negativo e math.sqrt falha.',
     },
   },
   'bi-15-qui-quadrado-anova': {
     explained: [
-      'Se tentares comparar 6 categorias fazendo testes A/B par a par, terias 15 testes separados e mais de 50% de hipótese de apanhar um falso positivo só por insistência. O Qui-quadrado (para contagens de categorias) e a ANOVA (para médias numéricas) fazem um único teste global primeiro.',
-      'Exemplo pequeno de Qui-quadrado: se 100 vendas de Verão e 100 de Inverno tivessem exatamente a mesma mistura, e o total global fosse 40% Bebidas / 60% Mercearia, esperaríamos 40 Bebidas em cada estação. Se no Verão observarmos 55 Bebidas e no Inverno 25, o afastamento (observado - esperado)² / esperado dispara em todas as células, revelando que a categoria depende da estação.',
-      'Na ANOVA a lógica é idêntica ao teste t, mas para 3+ grupos: a estatística F divide a variação ENTRE as médias dos grupos pela variação natural DENTRO de cada grupo. Se F for grande, as médias dos trimestres afastam-se muito mais do que o ruído diário explica.',
-      'Na decisão de negócio, um Qui² ou ANOVA significativo responde apenas "há diferença em algum sítio" — o passo que gera ação é olhar para os resíduos padronizados (|resíduo| > 2) para descobrir exatamente que categoria e que trimestre puxaram o desvio.',
+      '**Intuição:** Comparar 6 categorias par a par exigiria 15 testes A/B (mais de 50% de hipótese de falso positivo!). O **Qui-quadrado** (contagens) e a **ANOVA** (médias) fazem 1 teste global primeiro.',
+      '**Mini-exemplo:** Se o total for `40%` Bebidas, em 100 vendas de Verão e 100 de Inverno esperaríamos `40` em cada. Observar `55` vs `25` faz disparar `(obs - esp)² / esp`; na ANOVA, `F` divide variação **entre** grupos pela variação **dentro**.',
+      '**Armadilha:** Passar percentagens ao Qui-quadrado (exige contagens inteiras com esperado `≥ 5`), ou desalinhar as dimensões `(linhas × colunas)` ao calcular `tabela - esperados`.',
+      '**Decisão:** Um `p < 0,001` só diz *"há diferença em algum sítio"* — olha sempre para os **resíduos padronizados (`|resíduo| > 2`)** para apontar a categoria e o trimestre exatos onde agir.',
     ],
     errorDemo: {
-      code: 'observado = [12, 0]\nesperado = [10, 0]\nqui2 = sum((o - e) ** 2 / e for o, e in zip(observado, esperado))',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'O teste de qui-quadrado falha se alguma célula tiver frequência esperada igual a 0 (na prática exige-se >= 5 por célula; junta categorias raras antes do teste).',
+      code: 'import numpy as np\nobservado = np.array([[40, 20], [30, 30], [20, 40]])\nesperado = np.array([30, 30])\nobservado - esperado.reshape(2, 1)',
+      message: 'ValueError: operands could not be broadcast together',
+      fix: 'A matriz de frequências esperadas (np.outer) tem de ter exatamente a mesma forma (linhas × colunas) da tabela de observados antes de subtrair.',
     },
   },
   'bi-13-regressao-linear': {
     explained: [
-      'A correlação diz se duas variáveis sobem juntas (um número sem unidades entre -1 e 1), mas não responde "quantos euros ganho por cada cliente extra?". A regressão linear simples y = b0 + b1 × x dá essa resposta direta em euros através do declive b1.',
-      'Exemplo pequeno com 3 dias: (10 clientes → 150 €), (15 clientes → 225 €), (20 clientes → 300 €). Aqui cada cliente adicional acrescenta exatamente b1 = 15,00 € à faturação diária, com ordenada b0 = 0 € e R² = 1,00 (100% da variação explicada). Em dados reais os pontos espalham-se à volta da reta e o R² (ex.: 0,64) indica que 64% da variação diária vem do número de clientes e 36% de outros fatores.',
-      'O z-score = (valor - média) / desvio padrão complementa a leitura medindo quão extremo foi um dia em unidades de desvio padrão: um dia com z = +3,5 está 3,5 desvios acima do habitual e merece investigação (promoção, véspera de feriado ou erro de caixa).',
-      'Na decisão de negócio, nunca extrapoles a reta para fora do intervalo observado: se a loja nunca recebeu mais de 35 clientes num dia, prever a receita para 100 clientes ignora limites reais de espaço, filas e stock.',
+      '**Intuição:** A correlação não tem unidades; a **regressão linear** `y = b0 + b1 × x` traduz a relação diretamente para euros através do declive `b1` (quanto sobe `y` por cada `+1` em `x`).',
+      '**Mini-exemplo:** Em 3 dias `(10 → 150 €)`, `(15 → 225 €)`, `(20 → 300 €)`, cada cliente traz `b1 = 15,00 €`, `b0 = 0 €` e `R² = 1,00`. Com `R² = 0,64`, 64% da variação diária vem do n.º de clientes; o `z-score` deteta dias extremos (`|z| > 3`).',
+      '**Armadilha:** Deixar números com vírgula decimal (`"150,0"`) como texto antes de ajustar a reta, ou extrapolar para valores fora do histórico (prever 30 clientes quando o máximo real foi 19).',
+      '**Decisão:** Usa o declive para estimar impacto dentro do intervalo observado, mas nunca o vendas como causa garantida sem controlar outros fatores.',
     ],
     errorDemo: {
-      code: 'x = [10, 10, 10]\ny = [50, 60, 70]\nmx, my = sum(x) / 3, sum(y) / 3\ndeclive = sum((a - mx) * (b - my) for a, b in zip(x, y)) / sum((a - mx) ** 2 for a in x)',
-      message: 'ZeroDivisionError: division by zero',
-      fix: 'Se a variável explicativa x for constante (variância = 0), não é possível calcular declive — uma variável que nunca muda não consegue explicar variações em y.',
+      code: 'import numpy as np\ny = np.array(["150,0", "225,0", "300,0"], dtype=float)',
+      message: 'ValueError: could not convert string to float',
+      fix: 'A regressão exige colunas numéricas com ponto decimal. Troca vírgulas por ponto (.str.replace(",", ".")) e converte com pd.to_numeric antes de calcular declive e R².',
     },
   },
   'bi-16-regressao-multipla': {
     explained: [
-      'Na regressão simples, se duas coisas acontecem juntas (em dezembro há mais clientes E cada cliente gasta mais em presentes), a variável que incluíste no modelo rouba o crédito da variável que ficou de fora. Esse fenómeno chama-se viés de variável omitida.',
-      'Exemplo pequeno: na regressão simples, cada cliente extra parecia valer 16,69 €/dia. Quando juntas fim_de_semana (0/1) e dezembro (0/1) no mesmo modelo — faturação = b0 + b1×clientes + b2×fim_de_semana + b3×dezembro — o coeficiente b1 mede o efeito de mais 1 cliente "mantendo o dia da semana e o mês constantes", e b3 isola o prémio puro do Natal.',
-      'Para comparar modelos com diferente número de variáveis usa sempre R² ajustado, nunca o R² simples: acrescentar uma coluna aleatória (ex.: a temperatura em Tóquio) pode subir ligeiramente o R² normal por pura sorte, mas o R² ajustado penaliza variáveis que não compensam a complexidade.',
-      'Na decisão de negócio, a regressão múltipla evita atribuir ao marketing um aumento de vendas que na realidade veio do fim de semana ou da sazonalidade de dezembro.',
+      '**Intuição:** Quando duas coisas mudam juntas (dezembro tem mais clientes **e** cestos maiores), a regressão simples dá todo o crédito à única variável no modelo (**viés de variável omitida**).',
+      '**Mini-exemplo:** Na regressão simples cada cliente parecia valer **16,69 €**. Ao juntar `fim_de_semana` e `dezembro` (`0/1`), `b_clientes` cai para **12,29 €** (mantendo o resto constante) e `b_dezembro` isola **+71,98 €/dia** do Natal.',
+      '**Armadilha:** Comparar modelos pelo `R²` normal (que sobe até com colunas aleatórias!). Usa sempre **`R² ajustado`**, que penaliza variáveis inúteis, e alinha as linhas de `X` e `y`.',
+      '**Decisão:** Separar efeitos impede aprovar uma campanha de 15 €/cliente em fevereiro que só parecia lucrativa por causa da confusão com o Natal.',
     ],
     errorDemo: {
       code: 'import numpy as np\nX = np.array([[1, 10], [1, 20], [1, 30]])\ny = np.array([50.0, 100.0])\nnp.linalg.lstsq(X, y, rcond=None)',
@@ -193,10 +193,10 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-19-series-temporais': {
     explained: [
-      'Uma série temporal de vendas diárias parece caótica quando olhas para o gráfico bruto porque mistura três camadas sobrepostas: a tendência de fundo (a loja cresce ao longo do ano?), a sazonalidade repetitiva (sábados vendem mais do que terças?) e o ruído imprevisível (um dia de chuva forte).',
-      'Exemplo pequeno de previsão explicável: imagina que a reta de tendência aponta para 100 €/dia na próxima semana, o índice sazonal de terça-feira é 0,80 (-20% face a um dia médio) e o de sábado é 1,45 (+45%). A previsão simples multiplica as duas peças: 80 € para terça-feira e 145 € para sábado — transparente e imediata de explicar ao dono da loja.',
-      'Tem cuidado com picos extremos nas pontas da série (como dezembro num ano de 12 meses): um Natal muito forte puxa a reta de tendência para cima e faz-te sobrestimar janeiro se não comparares a tendência com e sem dezembro.',
-      'Na decisão de negócio, uma previsão simples que o gestor percebe e confia gera mais impacto operacional (encomendar pão e frescos na quantidade certa por dia da semana) do que uma caixa negra complexa que ninguém sabe auditar.',
+      '**Intuição:** Vendas diárias parecem ruído porque misturam três camadas: **tendência** (a loja cresce ao longo do ano?), **sazonalidade** (sábados vendem mais?) e **ruído** aleatório.',
+      '**Mini-exemplo:** Se a reta de tendência prevê **100 €/dia**, terça tem índice `0,80` (`-20%`) e sábado `1,45` (`+45%`), a previsão transparente é **80 €** para terça e **145 €** para sábado.',
+      '**Armadilha:** Picos extremos numa ponta (dezembro num ano de 12 meses) puxam a tendência para cima e sobrestimam janeiro — compara sempre o declive com e sem dezembro.',
+      '**Decisão:** Uma previsão simples e auditável ajuda a encomendar pão e frescos por dia da semana com mais adesão da gestão do que uma caixa negra complexa.',
     ],
     errorDemo: {
       code: 'import numpy as np\nt = np.array([0, 1, 2, 3])\ny = np.array([100.0, 110.0, 120.0])\nnp.polyfit(t, y, 1)',
@@ -206,10 +206,10 @@ export const statsBiExplained: Record<string, Extra> = {
   },
   'bi-14-perguntas-entrevista': {
     explained: [
-      'Nas entrevistas técnicas de Analista de Dados, os primeiros 15 minutos raramente testam código difícil — testam senso crítico perante armadilhas estatísticas que custam dinheiro às empresas todos os dias.',
-      'Exemplo pequeno de valor esperado: uma campanha custa 2 € por cliente enviado; tem 15% de hipótese de gerar uma compra com 20 € de margem e 85% de não gerar compra (0 €). O valor esperado por cliente é 0,15 × 20 € + 0,85 × 0 € - 2 € = +1,00 €/cliente → vale a pena lançar! Mesmo perdendo dinheiro em 85% dos clientes individuais, o ganho médio é positivo.',
-      'As outras três armadilhas clássicas andam de mão dada: 1) fazer 20 testes a 5% dá 1 - 0,95^20 ≈ 64% de probabilidade de um falso positivo (corrige com Bonferroni: α / k); 2) "espreitar" o teste A/B todos os dias e parar mal bate p < 0,05 multiplica falsos positivos; 3) viés de sobrevivência — perguntar só aos clientes ativos porque gostam da loja ignora quem já foi embora.',
-      'Na entrevista, estruturar a resposta em 3 passos — nomear o enviesamento, dar um exemplo numérico simples e propor a salvaguarda prática — coloca-te logo acima da média dos candidatos.',
+      '**Intuição:** Nos primeiros 15 min de entrevista, os avaliadores testam senso crítico perante armadilhas estatísticas que custam dinheiro real: **valor esperado**, **testes múltiplos**, **peeking** e **sobrevivência**.',
+      '**Mini-exemplo:** Campanha custa `2 €`/cliente, tem `15%` de dar `20 €` de margem e `85%` de dar `0 €` → **Valor esperado** = `0,15 × 20 - 2 = +1,00 €/cliente`. Compensa mesmo perdendo em 85% dos envios!',
+      '**Armadilha:** Fazer 20 testes a 5% dá `1 - 0,95^20 ≈ 64%` de falso positivo (corrige com **Bonferroni `α/k`**); espreitar o A/B diariamente ou inquirir só clientes ativos (**viés de sobrevivência**) enviesa tudo.',
+      '**Decisão:** Em entrevista, responde sempre em 3 passos: **nomeia o enviesamento → dá um mini-exemplo numérico → propõe a salvaguarda prática**.',
     ],
     errorDemo: {
       code: 'import pandas as pd\ns = pd.Series([3.5, 5.2, 8.9, 14.0])\ns.quantile(90)',

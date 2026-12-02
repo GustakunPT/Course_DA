@@ -13,9 +13,9 @@ const LOTE_ANALISE =
 export const projetoPractice: Record<string, PythonChallengeSpec[]> = {
   'pf-01-limpeza-bicicletas': [
     {
-      title: 'Relatório de qualidade',
+      title: 'Relatório de qualidade (em 3 rondas)',
       description:
-        'Antes de limpar, mede o estrago em dados/bicicletas_viagens_sujas.csv. Preenche o dicionário relatorio com quantas linhas têm cada problema: "duplicadas" (linhas a mais com um viagem_id que já apareceu, com .duplicated()), "duracao_impossivel" (duracao_min <= 0 ou > 1440), "data_formato_dd_mm" (inicio com "/"), "data_formato_h" (inicio com "h"), "estacao_variante" (partida ou chegada fora da lista estacoes_oficiais), "tipo_vazio" (tipo_cliente em falta), "tipo_variante" (tipo_cliente preenchido mas diferente de "Anual" e "Ocasional"), "valor_vazio" (valor_eur em falta) e "valor_virgula" (valor_eur com vírgula). As viagens com fim antes do início ficam para o desafio principal, porque precisam das datas convertidas.',
+        'Antes de limpar dados/bicicletas_viagens_sujas.csv, faz a radiografia do estrago em 3 rondas curtas no dicionário relatorio: Ronda 1 (duplicadas por viagem_id e duracao_impossivel <= 0 ou > 1440), Ronda 2 (datas inicio com "/" ou com "h") e Ronda 3 (estacao_variante fora de estacoes_oficiais, tipo_vazio, tipo_variante fora de "Anual"/"Ocasional", valor_vazio e valor_virgula).',
       starterCode: `import pandas as pd
 
 estacoes_oficiais = [
@@ -27,10 +27,15 @@ estacoes_oficiais = [
 viagens = pd.read_csv("dados/bicicletas_viagens_sujas.csv")
 
 relatorio = {
+    # --- Ronda 1: IDs e Durações ---
     "duplicadas": None,
     "duracao_impossivel": None,
+
+    # --- Ronda 2: Datas Partidas ---
     "data_formato_dd_mm": None,
     "data_formato_h": None,
+
+    # --- Ronda 3: Texto e Euros ---
     "estacao_variante": None,
     "tipo_vazio": None,
     "tipo_variante": None,
@@ -63,31 +68,55 @@ relatorio = {
     "valor_virgula": int(viagens["valor_eur"].str.contains(",", na=False).sum()),
 }
 print(relatorio)`,
+      checkpoints: [
+        {
+          title: 'Ronda 1: IDs e Durações',
+          description: 'Mede linhas com viagem_id repetido e durações impossíveis (<= 0 ou > 1440 min).',
+          checkIndices: [0],
+        },
+        {
+          title: 'Ronda 2: Datas Partidas',
+          description: 'Conta quantas datas de início usam "/" ou "h" fora do padrão ISO.',
+          checkIndices: [1],
+        },
+        {
+          title: 'Ronda 3: Texto e Euros',
+          description: 'Audita estações fora da lista oficial, variantes/vazios de cliente e vírgulas nos valores.',
+          checkIndices: [2, 3, 4],
+        },
+      ],
+      hints: [
+        'Em pandas, cada regra de qualidade vira uma série de True/False: chamar .sum() conta exatamente quantas linhas violam a regra.',
+        'Ronda 1 usa .duplicated() e (<= 0) | (> 1440); Ronda 2 usa .str.contains(); Ronda 3 combina ~.isin(...), .isna(), .notna() e .str.contains(",", na=False).',
+        'Exemplo para variantes sem contar vazios: int((tipo.notna() & ~tipo.isin(["Anual", "Ocasional"])).sum()); para estações: (~partida.isin(estacoes_oficiais) | ~chegada.isin(estacoes_oficiais)).sum().',
+      ],
+      successInsight:
+        'Radiografia completa! Tal como no fecho de caixa da Mercearia, quantificar cada tipo de erro antes de limpar dá-te um recibo de auditoria à prova de perguntas em entrevista.',
       checks: [
         {
-          label: 'duplicadas (300) e duracao_impossivel (200)',
+          label: 'Conta duplicadas e duracao_impossivel corretamente',
           expr: 'relatorio["duplicadas"] == 300 and relatorio["duracao_impossivel"] == 200',
           actualExpr: '(relatorio["duplicadas"], relatorio["duracao_impossivel"])',
-          hint: 'viagens["viagem_id"].duplicated().sum() e a soma da máscara (duracao_min <= 0) | (duracao_min > 1440).',
+          hint: 'Usa .duplicated().sum() em viagem_id e soma a máscara (duracao_min <= 0) | (duracao_min > 1440).',
         },
         {
-          label: 'Datas fora do formato: 1 600 com "/" e 1 200 com "h"',
+          label: 'Conta datas fora do formato ISO ("/" e "h") corretamente',
           expr: 'relatorio["data_formato_dd_mm"] == 1600 and relatorio["data_formato_h"] == 1200',
           actualExpr: '(relatorio["data_formato_dd_mm"], relatorio["data_formato_h"])',
-          hint: 'viagens["inicio"].str.contains("/").sum() e o mesmo com "h".',
+          hint: 'Usa .str.contains("/") e .str.contains("h") na coluna inicio.',
         },
         {
-          label: 'estacao_variante: 2 000 linhas com uma estação fora da lista',
+          label: 'Identifica corretamente as linhas com estacao_variante fora da lista oficial',
           expr: 'relatorio["estacao_variante"] == 2000',
           actualExpr: 'relatorio["estacao_variante"]',
-          hint: 'Junta as duas máscaras com |: ~viagens["estacao_partida"].isin(estacoes_oficiais) | ~viagens["estacao_chegada"].isin(estacoes_oficiais).',
+          hint: 'Combina com | a negação (~.isin(estacoes_oficiais)) na estação de partida e na de chegada.',
         },
         {
-          label: 'tipo_cliente (600 vazios e 1 600 variantes) e valor_eur (500 vazios e 800 com vírgula)',
+          label: 'Audita corretamente vazios e variantes em tipo_cliente e valor_eur',
           expr: 'relatorio["tipo_vazio"] == 600 and relatorio["tipo_variante"] == 1600 and relatorio["valor_vazio"] == 500 and relatorio["valor_virgula"] == 800',
           actualExpr:
             '(relatorio["tipo_vazio"], relatorio["tipo_variante"], relatorio["valor_vazio"], relatorio["valor_virgula"])',
-          hint: '.isna().sum() para os vazios; para as variantes, preenchido (.notna()) e fora de ["Anual", "Ocasional"]; para a vírgula, .str.contains(",", na=False).',
+          hint: 'Usa .isna().sum() nos vazios, .notna() & ~.isin(...) nas variantes de tipo_cliente e .str.contains(",", na=False) em valor_eur.',
         },
         {
           label: 'O relatório funciona com outro lote',
@@ -98,9 +127,9 @@ print(relatorio)`,
       ],
     },
     {
-      title: 'Amostra de hora de ponta (sem spoilers da limpeza)',
+      title: 'Amostra de hora de ponta (Cloze guiado)',
       description:
-        'Sem precisar da limpeza completa das estações e dos 3 formatos de data, responde já sobre a amostra já bem formatada (15 998 linhas): fica só com as linhas únicas por viagem_id, com inicio já no formato ISO ("%Y-%m-%d %H:%M", usando errors="coerce" e .notna()), estacao_partida dentro de estacoes_oficiais e duracao_min entre 1 e 1440. Depois guarda em hora_de_ponta a hora com mais partidas (.dt.hour), em viagens_hora_de_ponta quantas viagens começaram nessa hora e em estacao_mais_usada a estação de partida com mais viagens.',
+        'Sem precisar da limpeza completa das estações e dos 3 formatos de data, responde já sobre a amostra limpa em formato ISO: completa o esqueleto para ficar só com viagem_id únicos, inicio ISO válido (errors="coerce"), estacao_partida oficial e duracao_min entre 1 e 1440. Depois calcula hora_de_ponta, viagens_hora_de_ponta e estacao_mais_usada.',
       starterCode: `import pandas as pd
 
 estacoes_oficiais = [
@@ -111,6 +140,14 @@ estacoes_oficiais = [
 
 viagens = pd.read_csv("dados/bicicletas_viagens_sujas.csv")
 
+# Passo 1: remove duplicados por viagem_id e converte inicio no formato "%Y-%m-%d %H:%M" (errors="coerce")
+df = viagens.drop_duplicates(subset="viagem_id").copy()
+df["inicio_dt"] = None  # completa com pd.to_datetime(...)
+
+# Passo 2: filtra inicio_dt válido, estacao_partida oficial e duracao_min entre 1 e 1440
+amostra = df
+
+# Passo 3: conta partidas por hora (.dt.hour) e descobre hora de ponta + estação líder
 hora_de_ponta = None
 viagens_hora_de_ponta = None
 estacao_mais_usada = None
@@ -140,24 +177,31 @@ viagens_hora_de_ponta = int(por_hora.max())
 estacao_mais_usada = str(amostra["estacao_partida"].value_counts().idxmax())
 print("Hora de ponta:", hora_de_ponta, "com", viagens_hora_de_ponta, "viagens")
 print("Estação mais usada:", estacao_mais_usada)`,
+      hints: [
+        'Usa errors="coerce" para transformar em NaT tudo o que não encaixa no formato ISO e depois filtra só as linhas válidas.',
+        'Junta 4 condições com & em amostra: inicio_dt.notna(), estacao_partida.isin(estacoes_oficiais), duracao_min > 0 e duracao_min <= 1440.',
+        'por_hora = amostra["inicio_dt"].dt.hour.value_counts(); hora_de_ponta = int(por_hora.idxmax()); viagens_hora_de_ponta = int(por_hora.max()); estacao_mais_usada = str(amostra["estacao_partida"].value_counts().idxmax()).',
+      ],
+      successInsight:
+        'Com a hora de ponta e a estação líder apuradas numa amostra limpa, já consegues propor redistribuição de bicicletas antes mesmo de concluir o ETL completo!',
       checks: [
         {
-          label: 'hora_de_ponta: 8, ou seja, das 8h00 às 8h59',
+          label: 'Calcula hora_de_ponta corretamente',
           expr: 'int(hora_de_ponta) == 8',
           actualExpr: 'hora_de_ponta',
-          hint: 'amostra["inicio_dt"].dt.hour.value_counts().idxmax().',
+          hint: 'Extrai a hora com .dt.hour, conta com .value_counts() e tira .idxmax().',
         },
         {
-          label: 'viagens_hora_de_ponta: 1 912 viagens na amostra ISO',
+          label: 'Calcula viagens_hora_de_ponta na amostra ISO válida',
           expr: 'int(viagens_hora_de_ponta) == 1912',
           actualExpr: 'viagens_hora_de_ponta',
-          hint: 'Confirma que tiraste duplicados por viagem_id, filtraste datas ISO, estações oficiais e duracao_min entre 1 e 1440.',
+          hint: 'Confirma os 4 filtros: viagem_id únicos, datas ISO válidas, estações oficiais e duracao_min entre 1 e 1440.',
         },
         {
-          label: 'estacao_mais_usada: "Estação Central" (3 634 partidas na amostra)',
+          label: 'Identifica estacao_mais_usada corretamente',
           expr: 'estacao_mais_usada == "Estação Central"',
           actualExpr: 'estacao_mais_usada',
-          hint: 'amostra["estacao_partida"].value_counts().idxmax().',
+          hint: 'Conta as partidas em amostra["estacao_partida"] com .value_counts() e usa .idxmax().',
         },
         {
           label: 'A análise funciona com outro lote',

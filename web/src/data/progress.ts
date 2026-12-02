@@ -265,8 +265,6 @@ export function generatePortfolioMarkdown(
   ];
 
   let totalSolved = 0;
-  let autonomousCount = 0;
-  let helpedCount = 0;
 
   // As etapas de projeto são autoavaliadas: ficam fora das contagens e do código (secção 3).
   for (const tr of tracks) {
@@ -277,17 +275,13 @@ export function generatePortfolioMarkdown(
       if (progress[le.id]) {
         trSolved++;
         totalSolved++;
-        if (progress[le.id].status === 'autonomous') autonomousCount++;
-        else helpedCount++;
       }
     }
     lines.push(`- **${tr.fullTitle}:** ${trSolved} de ${corrigidas.length} etapas concluídas.`);
   }
 
   lines.push('');
-  lines.push(
-    `> **Total Global:** ${totalSolved} desafios resolvidos (${autonomousCount} autónomos, ${helpedCount} com apoio técnico).`,
-  );
+  lines.push(`> **Total Global:** ${totalSolved} desafios resolvidos em exercícios práticos validados.`);
   lines.push('');
   lines.push('---');
   lines.push('');
@@ -310,9 +304,8 @@ export function generatePortfolioMarkdown(
         le.exampleCode;
 
       const lang = le.engine === 'sql' ? 'sql' : le.engine === 'git' ? 'bash' : 'python';
-      const statusTag = prog.status === 'autonomous' ? 'Resolvido com sucesso' : 'Resolvido com referência';
 
-      lines.push(`#### Etapa ${le.code} · ${le.title} (${statusTag})`);
+      lines.push(`#### Etapa ${le.code} · ${le.title} (Concluído)`);
       lines.push(`*${le.lede}*`);
       lines.push('');
       lines.push('```' + lang);
@@ -368,9 +361,11 @@ function base64UrlToBytes(str: string): Uint8Array {
   return bytes;
 }
 
+export type CompactProgressTuple = ['a' | 'h', number?, (number | null)?, (string | null)?, (string | null)?];
+
 export interface CompactProgressPayload {
   v: 1;
-  p: Record<string, ['a' | 'h', number?, number?, string?]>;
+  p: Record<string, CompactProgressTuple>;
   q: Record<string, number>;
   d: Record<string, string>;
   /** Treinos resolvidos (opcional). */
@@ -391,14 +386,26 @@ export async function encodeProgressCode(
   timeSpent: LessonTimeMap = {},
   diagnostic: DiagnosticProfile | null = null,
 ): Promise<string> {
-  const compactP: Record<string, ['a' | 'h', number?, number?, string?]> = {};
+  const compactP: Record<string, CompactProgressTuple> = {};
   for (const [id, rec] of Object.entries(progress)) {
     const statusCode: 'a' | 'h' = rec.status === 'helped' ? 'h' : 'a';
-    const hasReview = Boolean(rec.reviewCount && rec.reviewCount > 0);
-    if (hasReview) {
-      compactP[id] = [statusCode, rec.quizPassed ? 1 : 0, rec.reviewCount, rec.lastReviewedAt];
+    const quizFlag = rec.quizPassed ? 1 : 0;
+    const reviewCount = rec.reviewCount && rec.reviewCount > 0 ? Math.floor(rec.reviewCount) : null;
+    const lastReviewedAt =
+      typeof rec.lastReviewedAt === 'string' && rec.lastReviewedAt.trim().length > 0 && rec.lastReviewedAt.length <= 40
+        ? rec.lastReviewedAt
+        : null;
+    const completedAt =
+      typeof rec.completedAt === 'string' && rec.completedAt.trim().length > 0 && rec.completedAt.length <= 40
+        ? rec.completedAt
+        : null;
+
+    if (completedAt) {
+      compactP[id] = [statusCode, quizFlag, reviewCount, lastReviewedAt, completedAt];
+    } else if (reviewCount || lastReviewedAt) {
+      compactP[id] = [statusCode, quizFlag, reviewCount, lastReviewedAt];
     } else {
-      compactP[id] = rec.quizPassed ? [statusCode, 1] : [statusCode];
+      compactP[id] = quizFlag ? [statusCode, 1] : [statusCode];
     }
   }
   const cleanTimes = sanitizeLessonTimes(timeSpent);
@@ -466,11 +473,14 @@ export async function decodeProgressCode(rawCode: string): Promise<{
   for (const [id, tuple] of Object.entries(parsed.p)) {
     if (Array.isArray(tuple)) {
       const reviewCount = typeof tuple[2] === 'number' && tuple[2] > 0 ? Math.floor(tuple[2]) : undefined;
-      const lastReviewedAt = typeof tuple[3] === 'string' && tuple[3].length <= 40 ? tuple[3] : undefined;
+      const lastReviewedAt =
+        typeof tuple[3] === 'string' && tuple[3].trim().length > 0 && tuple[3].length <= 40 ? tuple[3] : undefined;
+      const completedAt =
+        typeof tuple[4] === 'string' && tuple[4].trim().length > 0 && tuple[4].length <= 40 ? tuple[4] : now;
       progress[id] = {
         status: tuple[0] === 'h' ? 'helped' : 'autonomous',
         quizPassed: tuple[1] === 1,
-        completedAt: now,
+        completedAt,
         ...(reviewCount ? { reviewCount } : {}),
         ...(lastReviewedAt ? { lastReviewedAt } : {}),
       };

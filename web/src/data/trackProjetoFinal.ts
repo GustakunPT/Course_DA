@@ -20,7 +20,10 @@ export const projetoFinalTrack: Track = {
       id: 'pf-01-limpeza-bicicletas',
       code: '01',
       title: 'Limpeza a sério: 20 300 viagens de bicicletas',
-      lede: 'Antes de escolheres os teus dados, treinas com um ficheiro à escala real: 20 300 viagens de uma rede de bicicletas partilhadas, com datas em três formatos, estações escritas de várias maneiras, viagens repetidas e durações impossíveis.',
+      hookQuestion:
+        'A Mercearia já está em piloto automático — agora és Consultor(a) Júnior! O teu primeiro cliente entrega-te 20 300 viagens de bicicleta cheias de duplicados, datas trocadas e erros: quantas são realmente válidas?',
+      tldr: 'Limpa em **3 rondas** (Duplicados/Estações → Datas/Valores → Regras impossíveis) e entrega o recibo `removidas` com cada contagem.',
+      lede: 'Rito de passagem: a Mercearia do Bairro já corre em piloto automático — agora trabalhas como Consultor(a) Júnior num ficheiro externo à escala real: 20 300 viagens de bicicletas partilhadas com datas em 3 formatos, estações inconsistentes, duplicados e durações impossíveis.',
       analogyTitle: 'A triagem do correio antes da distribuição',
       analogyBody:
         'Num centro de correio ninguém distribui as cartas sem antes as separar: tiram-se as repetidas, corrigem-se as moradas mal escritas e põem-se de lado as que não podem seguir, com um registo de quantas ficaram para trás. Limpar dados é igual: cada regra tem um motivo e cada linha retirada fica contada.',
@@ -87,7 +90,34 @@ print(viagens["inicio"].sample(8, random_state=1).tolist())
 viagens.head(10)`,
       pythonChallenge: {
         description:
-          'Limpa dados/bicicletas_viagens_sujas.csv por esta ordem: 1) tira os duplicados por viagem_id (fica a primeira); 2) normaliza estacao_partida e estacao_chegada (sem acentos, minúsculas, sem espaços nas pontas e "est. " passa a "estacao ") e troca-as pelo nome oficial com o dicionário estacoes_canonicas; 3) converte inicio e fim com os três formatos ("%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M" e "%d-%m-%Y %Hh%M"), cada um com errors="coerce", e junta-os; 4) em valor_eur troca a vírgula por ponto e converte para float (o vazio fica NaN); 5) em tipo_cliente faz strip() e capitalize(), e o vazio passa a "Desconhecido"; 6) tira as viagens com duracao_min <= 0 ou > 1440; 7) tira as viagens com fim < inicio. Guarda o resultado em limpo e, em removidas, um dicionário com quantas linhas saíram em cada passo: "duplicadas", "duracao_impossivel" e "fim_antes_inicio".',
+          'Audita e limpa dados/bicicletas_viagens_sujas.csv em 3 rondas:\n• Ronda 1 (Duplicados e Estações): tira duplicados por viagem_id (keep="first") e normaliza estacao_partida e estacao_chegada (sem acentos, minúsculas, strip, "est. " → "estacao ") mapeando para estacoes_canonicas.\n• Ronda 2 (Datas e Valores): converte inicio e fim nos 3 formatos ("%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M", "%d-%m-%Y %Hh%M") com .fillna(); em valor_eur troca "," por "." e converte para float (vazios ficam NaN); em tipo_cliente faz strip().capitalize() e preenche vazios com "Desconhecido".\n• Ronda 3 (Regras impossíveis e Recibo): remove duracao_min <= 0 ou > 1440 e depois fim < inicio, guardando limpo e o dicionário removidas ("duplicadas", "duracao_impossivel", "fim_antes_inicio").',
+        checkpoints: [
+          {
+            title: '1. Duplicados e Estações',
+            description:
+              'Remove viagem_id repetidos e normaliza estacao_partida e estacao_chegada para os 12 nomes oficiais de estacoes_canonicas.',
+            checkIndices: [2],
+          },
+          {
+            title: '2. Datas e Valores',
+            description:
+              'Converte inicio e fim (3 formatos com .fillna), passa valor_eur para float (mantendo NaN) e padroniza tipo_cliente.',
+            checkIndices: [4, 5],
+          },
+          {
+            title: '3. Regras impossíveis e Recibo',
+            description:
+              'Filtra duracao_min (<= 0 ou > 1440) e fim < inicio, fechando limpo (19 650 viagens) e o recibo removidas.',
+            checkIndices: [0, 1, 3, 6],
+          },
+        ],
+        hints: [
+          'Pensa como uma linha de montagem em 3 rondas: 1) tira duplicados e padroniza texto das estações; 2) converte datas, valores e tipo_cliente; 3) filtra durações/datas impossíveis contando antes de cada filtro.',
+          'Cria duas mini-funções: normalizar_estacao(serie) (normalize NFD → ascii → lower → strip → replace "est. " → map) e converter_datas(serie) (3 pd.to_datetime com errors="coerce" ligados por .fillna()).',
+          'Conta cada remoção antes de filtrar: removidas["duplicadas"] = len(viagens) - len(df); impossivel = (df["duracao_min"] <= 0) | (df["duracao_min"] > 1440); removidas["duracao_impossivel"] = int(impossivel.sum()); e o mesmo para ao_contrario = df["fim"] < df["inicio"].',
+        ],
+        successInsight:
+          'Primeiro trabalho de consultoria entregue com recibo auditado: das 20 300 viagens brutas saíram exatamente 650 registos inválidos (3,2%), deixando 19 650 viagens fiáveis e 23 704,00 € prontos para análise de procura!',
         starterCode: `import pandas as pd
 
 # Forma normalizada (sem acentos, minúsculas, "estacao ...") -> nome oficial
@@ -220,12 +250,12 @@ limpo.head()`,
       quiz: {
         question: 'Porque é que guardas quantas linhas saíram por cada motivo, em vez de mostrares só o total final?',
         options: [
-          'Porque o pandas só deixa filtrar se guardares a contagem',
           'Para quem lê poder conferir a limpeza e o que se perdeu',
+          'Porque o pandas só deixa filtrar se guardares a contagem',
           'Porque assim a limpeza corre mais depressa no browser',
           'Para poderes repor mais tarde as linhas que apagaste do ficheiro',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'As contagens por motivo são o recibo da limpeza: mostram que 650 das 20 300 linhas saíram e porquê. Sem elas, ninguém consegue conferir se a limpeza foi razoável ou se apagou dados a mais.',
       },
@@ -234,6 +264,9 @@ limpo.head()`,
       id: 'pf-00-preparar-computador',
       code: '02',
       title: 'Preparar o computador: Python, VS Code, Jupyter e Git',
+      hookQuestion:
+        'Já dominas a bancada no browser — consegues montar Python, `.venv`, VS Code e Git no teu PC em dois mini-sprints de 8 minutos sem tropeçar nos erros clássicos do Windows?',
+      tldr: 'Faz em **2 mini-sprints**: primeiro `Python + .venv` (8 min), depois `VS Code + Git` (8 min); se o PowerShell bloquear, corre `Set-ExecutionPolicy`.',
       lede: 'Até aqui corriste tudo no browser. Antes de começares o teu projeto próprio, instalas Python, VS Code (com Jupyter) e Git no teu computador, crias conta no GitHub e aprendes a resolver os 4 erros mais comuns no Windows.',
       analogyTitle: 'Montar a bancada antes de cozinhar',
       analogyBody:
@@ -313,6 +346,28 @@ pip install pandas matplotlib jupyter
 # --- 5. Confirmar que o pandas funciona ---
 python -c "import pandas as pd, matplotlib; print('Pronto:', pd.__version__)"`,
       projectSpec: {
+        microSteps: [
+          {
+            title: 'Sprint A: Python + .venv',
+            minutes: 8,
+            items: [
+              'Instala Python 3 (marca "Add Python to PATH" no Windows) e confirma com python --version.',
+              'Cria e ativa o ambiente virtual: python -m venv .venv e .venv\\Scripts\\Activate.ps1.',
+              'Dica de socorro Windows: se der erro PSSecurityException no PowerShell, corre uma vez: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned (ou usa Git Bash).',
+              'Instala as 3 bibliotecas dentro do (.venv): pip install pandas matplotlib jupyter.',
+            ],
+          },
+          {
+            title: 'Sprint B: VS Code + Git',
+            minutes: 8,
+            items: [
+              'Instala o Git (git-scm.com), o VS Code e cria conta gratuita no GitHub.',
+              'Configura o autor dos commits: git config --global user.name "..." e user.email "...".',
+              'Instala as extensões oficiais Python e Jupyter no VS Code.',
+              'Abre teste.ipynb, escolhe o kernel .venv no canto superior direito e corre import pandas as pd sem erros.',
+            ],
+          },
+        ],
         entregaveis: [
           'Python 3, VS Code (com extensões Python + Jupyter) e Git instalados e a responder no terminal.',
           'Conta criada no GitHub e git config configurado com nome e email.',
@@ -353,11 +408,11 @@ python -c "import pandas as pd, matplotlib; print('Pronto:', pd.__version__)"`,
           'Instalaste o pandas no terminal dentro do .venv, mas quando corres import pandas as pd num caderno .ipynb no VS Code aparece ModuleNotFoundError. Qual é a causa mais provável?',
         options: [
           'O pandas não funciona em ficheiros .ipynb, só em .py.',
-          'O notebook no VS Code está a usar o kernel do Python global em vez do kernel do .venv.',
-          'Faltou reiniciar o computador depois do pip install.',
           'Tens de instalar o pandas com sudo ou como Administrador.',
+          'Faltou reiniciar o computador depois do pip install.',
+          'O notebook no VS Code está a usar o kernel do Python global em vez do kernel do .venv.',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'No VS Code, cada caderno .ipynb escolhe o seu kernel no canto superior direito. Se ficar o Python global em vez de .venv, o caderno não vê as bibliotecas instaladas dentro do .venv.',
       },
@@ -366,7 +421,10 @@ python -c "import pandas as pd, matplotlib; print('Pronto:', pd.__version__)"`,
       id: 'pf-02-pergunta-dados',
       code: '02',
       title: 'O teu projeto: escolher a pergunta e os dados',
-      lede: 'Agora és tu que decides. Passas de um tema que te interessa a uma pergunta com uma decisão, encontras dados públicos que a respondem, confirmas a licença e crias o repositório onde o projeto vai viver.',
+      hookQuestion:
+        'A página em branco trava-te? Escolhe um dos 3 Kits Prontos em 60 segundos (Turismo, Mobilidade ou SNS) — ou traz o teu próprio tema — e sai daqui já com pergunta, licença e primeiro commit.',
+      tldr: 'Uma boa pergunta tem **decisão + quem decide**; escolhe um **Kit Pronto de 60s** ou dados abertos com licença clara e cria logo `dados/`, `cadernos/` e `README.md`.',
+      lede: 'Agora és tu que decides. Para evitar paralisia de escolha, tens 3 Kits Prontos de 60 segundos (com pergunta, fonte e licença confirmadas) ao lado da opção livre: escolhes o caso, confirmas os dados e fazes o primeiro commit do repositório.',
       analogyTitle: 'A planta antes da obra',
       analogyBody:
         'Ninguém começa uma casa a comprar tijolos. Primeiro decide-se para quem é, quantos quartos tem e quanto custa; só depois se escolhe o terreno. Na análise de dados, a pergunta é a planta e os dados são o terreno: se o terreno não serve, muda-se de terreno ou ajusta-se a planta antes de começar a cavar.',
@@ -450,6 +508,29 @@ Licença: CC BY 4.0.
 git add .
 git commit -m "Pergunta, estrutura do projeto e dados originais do INE"`,
       projectSpec: {
+        kits: [
+          {
+            title: 'Kit 1: Turismo no Algarve (Sazonalidade)',
+            question: 'Em que meses deve um alojamento do Algarve reforçar o pessoal?',
+            source: 'INE / dados.gov.pt (dormidas_algarve_bruto.csv — referência pronta no GitHub do curso)',
+            license: 'CC BY 4.0',
+            why: 'Decisão imediata de contratação sazonal com dados mensais limpos e exemplo completo para comparar.',
+          },
+          {
+            title: 'Kit 2: Mobilidade Urbana (Transportes / Trânsito)',
+            question: 'Em que troços e horas concentrar manutenção sem travar a hora de ponta?',
+            source: 'dadosabertos.cm-porto.pt / dados.gov.pt (viagens ou condicionamentos por hora e zona)',
+            license: 'CC0 / CC BY 4.0',
+            why: 'Ótimo para mostrar gráficos de picos horários, limpeza de datas e priorização operacional.',
+          },
+          {
+            title: 'Kit 3: Tempos de Espera no SNS',
+            question: 'Que especialidades e hospitais têm maior desvio face à meta de espera em cirurgia?',
+            source: 'Transparência SNS / dados.gov.pt (tempos médios de espera por unidade e especialidade)',
+            license: 'CC BY 4.0',
+            why: 'Tema de alto impacto social e excelente caso para comparar medianas, taxas e metas em entrevista.',
+          },
+        ],
         entregaveis: [
           'Um repositório Git com dados/, cadernos/, README.md e .gitignore, com pelo menos um commit.',
           'O ficheiro de dados original em dados/ (ou, se a licença ou o tamanho não deixarem, o link e as instruções para o descarregar).',
@@ -496,11 +577,11 @@ git commit -m "Pergunta, estrutura do projeto e dados originais do INE"`,
         question: 'Qual destas é uma boa pergunta para o teu projeto de portefólio?',
         options: [
           '"Vou analisar os dados do turismo em Portugal."',
-          '"Em que meses deve um alojamento do Algarve reforçar o pessoal?"',
           '"Quais são as colunas do ficheiro de dormidas do INE?"',
+          '"Em que meses deve um alojamento do Algarve reforçar o pessoal?"',
           '"Como é que o turismo mudou ao longo dos últimos vinte anos em todo o país?"',
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           'Uma boa pergunta tem uma decisão e alguém que a toma: diz que número procurar e o que fazer com ele. As outras são um tema, uma descrição do ficheiro ou uma pergunta tão larga que não leva a nenhuma decisão.',
       },
@@ -509,6 +590,9 @@ git commit -m "Pergunta, estrutura do projeto e dados originais do INE"`,
       id: 'pf-03-explorar-limpar',
       code: '03',
       title: 'Explorar e limpar os teus dados',
+      hookQuestion:
+        'Antes de tirares qualquer conclusão do teu CSV novo, consegues provar em 5 sinais objetivos que não há duplicados, vírgulas escondidas nem vazios silenciosos?',
+      tldr: 'Inspeciona `shape`, `dtypes`, `isna()` e `duplicated()`, escreve **cada regra com motivo e contagem** e grava o ficheiro limpo à parte sem tocar no original.',
       lede: 'Repetes o método da limpeza das bicicletas, agora nos teus dados e sem enunciado: olhas para a forma, os tipos, os vazios e os duplicados, e escreves cada regra de limpeza com o motivo e as linhas que tirou.',
       analogyTitle: 'A inspeção antes de comprar um carro usado',
       analogyBody:
@@ -639,6 +723,9 @@ print("Saíram", antes - len(df), "linhas repetidas")`,
       id: 'pf-04-analisar-recomendar',
       code: '04',
       title: 'Analisar e recomendar: um número, um gráfico, uma frase',
+      hookQuestion:
+        'Se quem decide só tiver 30 segundos para olhar para o teu projeto, que número comparado, que gráfico e que frase única fazem a pessoa agir na segunda-feira?',
+      tldr: 'Fecha o caderno com **1 número comparado**, **1 gráfico honesto** (eixo no zero + conclusão no título), **1 recomendação acionável** e os **limites** dos dados.',
       lede: 'Respondes à tua pergunta como no projeto final guiado do Nível Profissional, agora sem guia: um número que responde, um gráfico honesto com a conclusão no título e uma recomendação numa frase que alguém pode usar. E dizes com clareza o que os teus dados não permitem concluir.',
       analogyTitle: 'O médico que explica as análises',
       analogyBody:
@@ -783,12 +870,12 @@ print(f"Reforçar o pessoal em {acima}: são os meses acima da média, com o pic
         question:
           'Nos teus dados, os municípios com mais alojamento local têm rendas mais altas. O que podes escrever na conclusão?',
         options: [
-          '"O alojamento local faz subir as rendas."',
           '"Estão associados; estes dados sozinhos não mostram a causa."',
+          '"O alojamento local faz subir as rendas."',
           '"Se proibirmos o alojamento local, as rendas descem."',
           '"Não se pode dizer nada sobre isto, porque correlação nunca é causa."',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'Uma associação é um resultado verdadeiro e útil, mas pode ter uma terceira coisa por trás (por exemplo, serem municípios turísticos e centrais). Afirmar a causa, ou prometer o efeito de uma medida, pede outro tipo de estudo; dizer que não se pode concluir nada também está errado.',
       },
@@ -797,6 +884,9 @@ print(f"Reforçar o pessoal em {acima}: são os meses acima da média, com o pic
       id: 'pf-05-publicar',
       code: '05',
       title: 'Publicar: o README e o repositório que um recrutador abre',
+      hookQuestion:
+        'Um recrutador gasta 2 minutos no teu GitHub antes de decidir se avança: o que ele vê primeiro no teu README — a instalação ou a descoberta principal com gráfico?',
+      tldr: 'Abre o `README.md` com **Pergunta + Conclusões (números PT) + Gráfico**, inclui `requirements.txt` e licença, envia para o GitHub e valida o link.',
       lede: 'Fechas o projeto: um README com a pergunta, as conclusões com números em formato português, os dados (fonte e licença) e como correr o projeto, um histórico de commits que se lê e o link do repositório. Um recrutador decide em 2 minutos: faz com que bastem.',
       analogyTitle: 'O currículo de uma página',
       analogyBody:
@@ -937,11 +1027,11 @@ Abre cadernos/01_explorar_limpar.ipynb e depois cadernos/02_analise.ipynb.
         question: 'Um recrutador abre o teu repositório e tem 2 minutos. O que deve ver primeiro no README?',
         options: [
           'As instruções de instalação, para poder correr o projeto',
-          'A pergunta e a conclusão principal, com um número',
-          'A lista de todas as bibliotecas e versões usadas no projeto',
           'O código da limpeza, para ver que sabes pandas',
+          'A lista de todas as bibliotecas e versões usadas no projeto',
+          'A pergunta e a conclusão principal, com um número',
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           'Em 2 minutos o recrutador quer saber se fazes perguntas úteis e chegas a respostas com números. A instalação e as bibliotecas são para quem vai correr o projeto e ficam mais abaixo; o código está nos cadernos.',
       },
@@ -950,6 +1040,9 @@ Abre cadernos/01_explorar_limpar.ipynb e depois cadernos/02_analise.ipynb.
       id: 'pf-08-portfolio-3-projetos',
       code: '07',
       title: 'Portefólio sólido: fechar 3 a 4 projetos completos no GitHub',
+      hookQuestion:
+        'Um projeto prova que concluíste um exercício; 3 projetos de setores diferentes provam consistência. Como fechar os 3 repositórios sem cair em "Tutorial Hell"?',
+      tldr: 'Fecha o portefólio em **3 micro-entregas** (`Projeto 1/3` Dados Públicos → `Projeto 2/3` Bicicletas → `Projeto 3/3` E-commerce/BI), cada uma com mini-template de `README.md` fixado nos Pins.',
       lede: 'Um projeto único mostra que completaste um exercício; 3 a 4 repositórios completos — de setores diferentes, do dado bruto sujo à recomendação de negócio — provam consistência a qualquer recrutador.',
       analogyTitle: 'A carteira de obras de um arquiteto',
       analogyBody:
@@ -1007,6 +1100,35 @@ Abre cadernos/01_explorar_limpar.ipynb e depois cadernos/02_analise.ipynb.
 4. varejo-star-schema-curva-abc
    "Modelo Star Schema, DAX e Curva ABC para 5 078 transações · SQL, Excel, Power BI"`,
       projectSpec: {
+        microSteps: [
+          {
+            title: 'Projeto 1/3: Dados Públicos PT (o teu tema)',
+            minutes: 15,
+            items: [
+              'Confirma o repositório público com dados/, cadernos/, figuras/ e requirements.txt.',
+              'Mini-template README.md: # [Pergunta] → ## Conclusões (3 números PT + gráfico) → ## Dados (fonte + licença) → ## Limites → ## Como correr.',
+              'Fixa como Pin #1 no perfil do GitHub com uma descrição de 1 linha.',
+            ],
+          },
+          {
+            title: 'Projeto 2/3: Mobilidade — 20 300 Viagens de Bicicletas',
+            minutes: 15,
+            items: [
+              'Publica o caderno de limpeza auditada (300 dup, 200 dur, 150 datas) + análise das estações e horas de ponta.',
+              'Mini-template README.md: # Mobilidade Urbana: onde concentrar manutenção? → recibo da limpeza (650 removidas / 19 650 válidas) + gráfico de picos (8h e 17h).',
+              'Fixa como Pin #2 no GitHub e abre o link numa janela privada para confirmar que a imagem carrega.',
+            ],
+          },
+          {
+            title: 'Projeto 3/3: E-commerce (-17,4% em Março) ou Mercearia BI',
+            minutes: 15,
+            items: [
+              'Publica o diagnóstico dos 2 700 pedidos (App 3,36% → 44,85% cancel.) ou o Star Schema/DAX da Mercearia.',
+              'Mini-template README.md: # Porque caiu a faturação -17,4% em março? → ## Diagnóstico + ## Evidência (Web vs App) + captura do painel + ## Recomendação.',
+              'Fixa como Pin #3 no GitHub (opcional: junta o 4.º projeto para um portefólio completo de 4 setores!).',
+            ],
+          },
+        ],
         entregaveis: [
           '3 a 4 repositórios públicos completos no GitHub, cada um de um setor/tema distinto.',
           'Cada repositório com README executivo (Pergunta, Conclusões com números, Dados/Licença, Limites, Como correr) e pelo menos um gráfico ou captura de dashboard.',
@@ -1060,6 +1182,9 @@ Abre cadernos/01_explorar_limpar.ipynb e depois cadernos/02_analise.ipynb.
       id: 'pf-06-cv-linkedin',
       code: '06',
       title: 'CV de analista e LinkedIn: projetos com números',
+      hookQuestion:
+        'Porque é que "Conhecimentos em Python, SQL e Power BI" fica na gaveta enquanto um bullet com 1 número real ganha entrevista em 10 segundos?',
+      tldr: 'Usa **3 mini-sprints de 5 min**: reescreve cada projeto com `Ação + Ferramenta + Número`, exporta CV de **1 página** sem barras de % e destaca os gráficos no LinkedIn.',
       lede: 'Transformas o projeto que acabaste de publicar num CV de 1 página e num perfil de LinkedIn que passam pela triagem em 10 segundos — com resultados e números em vez de listas de ferramentas.',
       analogyTitle: 'A ementa vs o prato pronto',
       analogyBody:
@@ -1130,6 +1255,33 @@ Experiência prévia em [a tua área anterior], habituado a trabalhar com prazos
 ## Competências & Formação
 SQL (JOINs, CTEs, Window Functions) · Python (pandas, matplotlib) · Excel & Power BI (DAX, Star Schema) · Git/GitHub`,
       projectSpec: {
+        microSteps: [
+          {
+            title: 'Mini-sprint 1: Reescrever 3 bullets com números',
+            minutes: 5,
+            items: [
+              'Fraco: "Usei Python e pandas num projeto de bicicletas" → Forte: "Auditei 20 300 viagens em pandas, limpei 650 registos inválidos e isolei as 3 estações com 40% da procura."',
+              'Fraco: "Fiz análise de vendas em SQL" → Forte: "Cruzei 2 700 pedidos em SQL/pandas e isolei a falha na App (44,9% cancelamentos) que explicava -17,4% na receita."',
+              'Reescreve os teus 3 projetos usando Ação (passado) + Dados/Ferramenta + Número real.',
+            ],
+          },
+          {
+            title: 'Mini-sprint 2: Fechar CV de 1 página em PDF',
+            minutes: 5,
+            items: [
+              'Remove barras de percentagem ("SQL 80%") e tabelas complexas para passar limpo em sistemas ATS.',
+              'Confirma que os links do GitHub e LinkedIn são clicáveis e exporta como CV_Nome_AnalistaDados.pdf.',
+            ],
+          },
+          {
+            title: 'Mini-sprint 3: Alinhar LinkedIn em 3 cliques',
+            minutes: 5,
+            items: [
+              'Atualiza o título para: "Analista de Dados Júnior | SQL · Python · Pandas · Power BI".',
+              'Cola o link do projeto publicado e a imagem do gráfico na secção Destaques (Featured).',
+            ],
+          },
+        ],
         entregaveis: [
           'Um CV em PDF de 1 página com 2 a 3 projetos descritos com ação, ferramenta, número e link clicável.',
           'Perfil de LinkedIn atualizado: título profissional, resumo "Sobre" curto e projeto fixado nos Destaques.',
@@ -1182,6 +1334,9 @@ SQL (JOINs, CTEs, Window Functions) · Python (pandas, matplotlib) · Excel & Po
       id: 'pf-07-anuncios-entrevista',
       code: '07',
       title: 'Ler anúncios, entrevista comportamental e pitch de 2 minutos',
+      hookQuestion:
+        'Viste um anúncio júnior a pedir "SQL, Power BI e valoriza-se Spark + 2 anos" — fechas o separador ou sabes filtrar a lista de desejos e defender o teu projeto em 120 segundos?',
+      tldr: 'Se cumpres **60–70% do essencial** (SQL, Excel/BI, comunicação), candidata-te! Treina o **pitch de 120s** em 4 tempos e leva **3 histórias STAR** + **2 perguntas** prontas.',
       lede: 'Sabes filtrar anúncios de emprego sem te autoexcluires, preparas as 4 respostas comportamentais mais pedidas com o método STAR e ensaias o pitch de 2 minutos do teu projeto.',
       analogyTitle: 'A lista de compras vs o essencial do jantar',
       analogyBody:
@@ -1243,6 +1398,33 @@ SQL (JOINs, CTEs, Window Functions) · Python (pandas, matplotlib) · Excel & Po
 1. "Qual é o maior problema de qualidade de dados ou reporting que a equipa quer resolver nos próximos 3 meses?"
 2. "Como costumam validar se os números de um novo dashboard batem certo com a base de dados?"`,
       projectSpec: {
+        pitchSeconds: 120,
+        microSteps: [
+          {
+            title: 'Mini-sprint 1: Filtrar 3 anúncios (Essencial vs Lista de Desejos)',
+            minutes: 5,
+            items: [
+              'Abre 3 anúncios reais de Analista de Dados Júnior e risca a "lista de desejos" ("valoriza-se Spark/Airflow/2+ anos").',
+              'Confirma os 3 requisitos essenciais (SQL, Excel/Power BI e comunicação): se cumpres 60–70%, marca a vaga para enviar candidatura!',
+            ],
+          },
+          {
+            title: 'Mini-sprint 2: Ensaiar o Pitch de 120 segundos',
+            minutes: 5,
+            items: [
+              'Usa o temporizador opcional de 2 min no painel: 0:00 Problema → 0:25 Dados/Limpeza → 1:15 Descoberta com número → 1:45 Decisão + Limite.',
+              'Grava 1 áudio curto no telemóvel e confirma que o número principal aparece antes do minuto 1:30.',
+            ],
+          },
+          {
+            title: 'Mini-sprint 3: 3 Cartões STAR + 2 perguntas finais',
+            minutes: 5,
+            items: [
+              'Escreve 3 histórias de 60s (Situação · Tarefa · Ação · Resultado): dados sujos, número que não batia certo e apresentação a não-técnicos.',
+              'Guarda 2 perguntas inteligentes sobre qualidade de dados e metas da equipa para fazeres no fim da entrevista.',
+            ],
+          },
+        ],
         entregaveis: [
           'Guião escrito e ensaiado (em 90–120 segundos) do pitch do teu projeto próprio.',
           'Notas de 3 histórias STAR para perguntas comportamentais + 2 perguntas para o entrevistador.',

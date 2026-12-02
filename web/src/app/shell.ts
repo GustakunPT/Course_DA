@@ -11,13 +11,18 @@ import {
   type ModalKind,
 } from '../ui/modalFocus';
 import { renderDiagnosticModal, renderGuideModal, renderProgressModal, renderThemeModal } from '../ui/modals';
+import { registerStudyTimerRenderer } from '../ui/studyTimer';
 import { THEME_OPTIONS } from '../ui/theme';
 import { renderAcademyWorkspace } from './academyView';
 import { renderSecondaryView } from './lazyViews';
+import { currentLessonMeta } from './lessonContext';
 import { attachDomListeners } from './listeners';
 import { ligarEcraDepoisDoRender, prepararEcraParaRender, renderEcraDeEscritaAtual } from './mobileWriting';
+import { renderApp } from './rerender';
 import { state } from './store';
 import { writeStateToUrl } from './urlState';
+
+registerStudyTimerRenderer(renderApp);
 
 let prevOpenModal: ModalKind = 'none';
 let modalTriggerSelector: string | null = null;
@@ -47,10 +52,35 @@ export function renderAppNow(): void {
 
   const ecraAberto = prepararEcraParaRender();
   const mainContent = state.view === 'academia' ? renderAcademyWorkspace() : renderSecondaryView(state.view);
+  const inFocusMode = state.focusMode && state.view === 'academia';
+  const doneCount = Object.keys(state.completedLessons).length;
+  const lessonMeta = currentLessonMeta();
 
-  root.innerHTML = `
-    <div class="app-root">
-      <a href="#conteudo-principal" class="skip-link">Saltar para o conteúdo principal</a>
+  const headerHtml = inFocusMode
+    ? `
+      <header class="focus-top-bar" aria-label="Barra do Modo Foco">
+        <div class="focus-top-bar-inner">
+          <button
+            type="button"
+            class="btn focus-exit-btn"
+            data-action="toggle-focus-mode"
+            title="Voltar à vista completa (Alt+F)"
+          >← Sair do Modo Foco</button>
+          <span class="focus-stage-meta">
+            <strong>Etapa ${escapeHtml(lessonMeta.code)}</strong>
+            <span class="focus-stage-sep" aria-hidden="true">·</span>
+            <span class="focus-stage-title">${escapeHtml(lessonMeta.title)}</span>
+          </span>
+          <button
+            type="button"
+            class="btn nav-progress-btn focus-progress-btn"
+            data-action="open-progress-modal"
+            title="Ver progresso e portefólio"
+          >${doneCount} / ${TOTAL_LESSONS_COUNT} · Progresso</button>
+        </div>
+      </header>
+    `
+    : `
       <header class="top-nav">
         <div class="top-nav-inner">
           <div class="brand-group">
@@ -101,6 +131,20 @@ export function renderAppNow(): void {
           </nav>
 
           <div class="nav-actions">
+            ${
+              state.view === 'academia'
+                ? `<button
+                    type="button"
+                    class="btn nav-focus-btn"
+                    data-action="toggle-focus-mode"
+                    aria-pressed="false"
+                    title="Ativar Modo Foco sem distrações (Alt+F)"
+                  >
+                    <span class="progress-full">🎯 Foco</span>
+                    <span class="progress-compact">🎯</span>
+                  </button>`
+                : ''
+            }
             <button
               type="button"
               class="btn nav-guide-btn"
@@ -116,8 +160,8 @@ export function renderAppNow(): void {
               data-action="open-progress-modal"
               title="Ver progresso por trilha, código de retoma e exportar portefólio"
             >
-              <span class="progress-full">${Object.keys(state.completedLessons).length} / ${TOTAL_LESSONS_COUNT} etapas · Progresso</span>
-              <span class="progress-compact">🏆 ${Object.keys(state.completedLessons).length}/${TOTAL_LESSONS_COUNT}</span>
+              <span class="progress-full">${doneCount} / ${TOTAL_LESSONS_COUNT} etapas · Progresso</span>
+              <span class="progress-compact">🏆 ${doneCount}/${TOTAL_LESSONS_COUNT}</span>
             </button>
             <div class="font-menu-wrap">
               <button
@@ -144,6 +188,12 @@ export function renderAppNow(): void {
           </div>
         </div>
       </header>
+    `;
+
+  root.innerHTML = `
+    <div class="app-root ${inFocusMode ? 'is-focus-mode' : ''}">
+      <a href="#conteudo-principal" class="skip-link">Saltar para o conteúdo principal</a>
+      ${headerHtml}
 
       <main id="conteudo-principal" class="workspace-wrap" tabindex="-1">
         ${mainContent}

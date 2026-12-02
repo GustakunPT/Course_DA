@@ -2,9 +2,73 @@
 
 import type { EngineKind, Lesson } from '../data/types';
 import { highlightCode, renderLineNumbers } from '../ui/codeEditor';
-import { escapeHtml } from '../ui/html';
-import { activeGitChallenge, activePythonChallenge, activeSqlChallenge } from './lessonContext';
+import { escapeHtml, formatInlineMarkdown } from '../ui/html';
+import {
+  activeGitChallenge,
+  activePythonChallenge,
+  activeSqlChallenge,
+  currentLesson,
+  currentTrackOrNull,
+} from './lessonContext';
 import { state } from './store';
+import { getActiveCheckpoint, getPassedCheckIndices, hasAttemptedChallenge } from './workbenchState';
+
+export interface HintLayerItem {
+  label: string;
+  text: string;
+  tier: 1 | 2 | 3;
+}
+
+const LAYER_LABELS: Record<1 | 2 | 3, string> = {
+  1: 'Pista 1 (Conceito)',
+  2: 'Pista 2 (Direção)',
+  3: 'Pista 3 (Sintaxe)',
+};
+
+/** Resolve as pistas do desafio ativo: 3 camadas explícitas (`hints`) ou fallback limpo em 2 camadas. */
+export function getChallengeHints(lesson: Lesson): { items: HintLayerItem[]; maxLevel: number } {
+  const py = activePythonChallenge(lesson);
+  const sq = activeSqlChallenge(lesson);
+  const gt = activeGitChallenge(lesson);
+  const explicit = (py?.hints ?? sq?.hints ?? gt?.hints ?? []).filter((h) => h.trim().length > 0);
+
+  if (explicit.length > 0) {
+    const items: HintLayerItem[] = explicit.slice(0, 3).map((text, idx) => {
+      const tier = (idx + 1) as 1 | 2 | 3;
+      return { label: LAYER_LABELS[tier], text, tier };
+    });
+    return { items, maxLevel: items.length };
+  }
+
+  const hint1 =
+    sq?.hint ??
+    gt?.hint ??
+    py?.checks[0]?.hint ??
+    lesson.beginnerSteps?.[0] ??
+    'Revê a sintaxe na tabela de referência à esquerda.';
+  const hint2 =
+    lesson.beginnerSteps && lesson.beginnerSteps.length > 0
+      ? lesson.beginnerSteps.join(' · ')
+      : (lesson.commonPitfall ?? 'Compara a tua lógica passo a passo com o exemplo demonstrativo.');
+
+  return {
+    items: [
+      { label: 'Pista 1', text: hint1, tier: 1 },
+      { label: 'Pista 2 (Passo a passo)', text: hint2, tier: 2 },
+    ],
+    maxLevel: 2,
+  };
+}
+
+/** A solução de referência só se destranca depois de tentar correr 1 vez, abrir a Pista 1 ou concluir a etapa. */
+export function isSolutionUnlocked(lesson: Lesson): boolean {
+  return (
+    hasAttemptedChallenge(lesson.id, state.practiceIdx) ||
+    state.hintLevel >= 1 ||
+    state.confirmSolutionLessonId === lesson.id ||
+    Boolean(state.completedLessons[lesson.id])
+  );
+}
 
 export function renderPracticeSwitcher(lesson: Lesson): string {
   const treinos: { title?: string }[] = lesson.practice ?? lesson.practiceSql ?? lesson.practiceGit ?? [];
@@ -17,6 +81,51 @@ export function renderPracticeSwitcher(lesson: Lesson): string {
     return `<button type="button" class="mode-btn" aria-pressed="${state.practiceIdx === i}" data-practice-idx="${i}" title="${escapeHtml(dica)}">${nome}${feito(i) ? ' ✓' : ''}</button>`;
   });
   return `<div class="practice-switcher" role="group" aria-label="Desafio principal e exercícios de treino">${botoes.join('')}</div>`;
+}
+
+/** Stepper compacto de micro-checkpoints internos para desafios Python multi-etapa. */
+export function renderCheckpointStepper(lesson: Lesson): string {
+  if (state.wbTab !== 'challenge') return '';
+  const py = activePythonChallenge(lesson);
+  const checkpoints = py?.checkpoints;
+  if (!checkpoints || checkpoints.length === 0) return '';
+
+  const total = checkpoints.length;
+  const activeIdx = Math.min(getActiveCheckpoint(lesson.id, state.practiceIdx), total - 1);
+  const passedSet = getPassedCheckIndices(lesson.id, state.practiceIdx);
+
+  const pills = checkpoints
+    .map((cp, idx) => {
+      const done = cp.checkIndices.length > 0 && cp.checkIndices.every((ci) => passedSet.has(ci));
+      const isActive = idx === activeIdx;
+      const symbol = done ? '✓' : isActive ? '●' : '○';
+      const cls = done ? 'is-done' : isActive ? 'is-active' : '';
+      return `<button type="button" role="tab" class="checkpoint-pill ${cls}" aria-selected="${isActive}" data-checkpoint-idx="${idx}" title="${escapeHtml(cp.title)}">
+        <span>Ronda ${idx + 1}/${total}</span>
+        <span class="checkpoint-pill-icon" aria-hidden="true">${symbol}</span>
+      </button>`;
+    })
+    .join('');
+
+  const activeCp = checkpoints[activeIdx];
+  const activePassed = activeCp.checkIndices.filter((ci) => passedSet.has(ci)).length;
+  const activeTotal = activeCp.checkIndices.length;
+  const activeDone = activeTotal > 0 && activePassed === activeTotal;
+
+  return `
+    <div class="checkpoint-stepper" role="region" aria-label="Rondas do desafio">
+      <div class="checkpoint-pills" role="tablist" aria-label="Escolher ronda do desafio">
+        ${pills}
+      </div>
+      <div class="checkpoint-active-card ${activeDone ? 'is-done' : ''}">
+        <div class="checkpoint-active-head">
+          <strong>Ronda ${activeIdx + 1}/${total}: ${escapeHtml(activeCp.title)}</strong>
+          <span class="measured">${activePassed}/${activeTotal} critérios${activeDone ? ' ✓' : ''}</span>
+        </div>
+        <p class="checkpoint-active-desc">${formatInlineMarkdown(activeCp.description)}</p>
+      </div>
+    </div>
+  `;
 }
 
 /** Atalhos da barra de símbolos no telemóvel, de acordo com o motor da bancada. */
@@ -130,19 +239,20 @@ function descricaoDoEnunciado(lesson: Lesson): string {
   return state.wbTab === 'sqlfree'
     ? 'Consola SQLite aberta com todas as tabelas da Mercearia: produtos (15), clientes (120), vendas (5 078) e vendas_sujas (12).'
     : state.wbTab === 'example'
-      ? 'Modo Experimenta (estilo W3Schools): altera os valores à vontade e executa para observar o comportamento.'
+      ? 'Modo Experimenta: altera os valores à vontade e executa para observar o comportamento.'
       : (activePythonChallenge(lesson)?.description ??
         activeSqlChallenge(lesson)?.description ??
         activeGitChallenge(lesson)?.description ??
         'Corre o código abaixo para validar esta etapa.');
 }
 
-/** Título e descrição do desafio (o seletor de treinos incluído). */
+/** Título e descrição do desafio (seletor de treinos e micro-checkpoints incluídos). */
 export function renderEnunciado(lesson: Lesson): string {
   const promptDescription = descricaoDoEnunciado(lesson);
   return `
         <div class="challenge-prompt">
           ${state.wbTab === 'challenge' ? renderPracticeSwitcher(lesson) : ''}
+          ${renderCheckpointStepper(lesson)}
           <strong>${
             state.wbTab === 'challenge'
               ? state.practiceIdx > 0
@@ -180,37 +290,32 @@ export function renderEditorShell(editorVal: string, engine: EngineKind): string
   `;
 }
 
-/** Pistas progressivas do desafio guiado. */
+/** Pistas progressivas em até 3 camadas do desafio guiado. */
 export function renderPistas(lesson: Lesson): string {
   if (state.wbTab !== 'challenge' || state.hintLevel <= 0) return '';
-  const hint1 =
-    activeSqlChallenge(lesson)?.hint ??
-    activeGitChallenge(lesson)?.hint ??
-    activePythonChallenge(lesson)?.checks[0]?.hint ??
-    lesson.beginnerSteps?.[0] ??
-    'Revê a sintaxe na tabela de referência à esquerda.';
-  const hint2 =
-    lesson.beginnerSteps && lesson.beginnerSteps.length > 0
-      ? lesson.beginnerSteps.join(' · ')
-      : (lesson.commonPitfall ?? 'Compara a tua lógica passo a passo com o exemplo demonstrativo.');
+  const { items } = getChallengeHints(lesson);
+  const visible = items.slice(0, Math.min(state.hintLevel, items.length));
+  if (visible.length === 0) return '';
   return `
                   <div class="hints-panel" role="region" aria-label="Pistas progressivas">
-                    <div class="hint-card">
-                      <strong>Pista 1:</strong> ${escapeHtml(hint1)}
-                    </div>
-                    ${
-                      state.hintLevel >= 2
-                        ? `<div class="hint-card is-step2">
-                             <strong>Pista 2 (Passo a passo):</strong> ${escapeHtml(hint2)}
-                           </div>`
-                        : ''
-                    }
+                    ${visible
+                      .map(
+                        (item) => `<div class="hint-card is-step${item.tier}">
+                          <strong>${escapeHtml(item.label)}:</strong> ${formatInlineMarkdown(item.text)}
+                        </div>`,
+                      )
+                      .join('')}
                   </div>
                 `;
 }
 
 /** Botão para pedir a pista seguinte (só no desafio guiado e enquanto houver pistas). */
-export function renderNextHintButton(): string {
-  if (state.wbTab !== 'challenge' || state.hintLevel >= 2) return '';
-  return `<button type="button" class="btn" data-action="next-hint">${state.hintLevel === 0 ? 'Pedir pista (1/2)' : 'Mais uma pista (2/2)'}</button>`;
+export function renderNextHintButton(lesson?: Lesson): string {
+  if (state.wbTab !== 'challenge') return '';
+  const activeLesson = lesson ?? (currentTrackOrNull() ? currentLesson() : null);
+  const maxLevel = activeLesson ? getChallengeHints(activeLesson).maxLevel : 2;
+  if (state.hintLevel >= maxLevel) return '';
+  const label =
+    state.hintLevel === 0 ? `Pedir pista (1/${maxLevel})` : `Mais uma pista (${state.hintLevel + 1}/${maxLevel})`;
+  return `<button type="button" class="btn" data-action="next-hint">${label}</button>`;
 }

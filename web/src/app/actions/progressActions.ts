@@ -18,8 +18,10 @@ import {
   pullCloudSync,
   pushCloudSync,
   saveLastLocation,
+  saveProgress,
   saveSyncCode,
 } from '../../data/progress';
+import { rescheduleOverdueReviews } from '../../data/spacedReview';
 import { getCourseMinutes } from '../../data/studyPlan';
 import { saveLessonTimes } from '../../data/timeTracker';
 import { TRACK_INDEX } from '../../data/trackIndex';
@@ -345,6 +347,13 @@ export const progressActions: ActionMap = {
     state.diagnosticDraft = saved;
     commitDiagnostic(saved);
     openSuggestedLesson(res.suggestedTrackId, res.suggestedLessonId);
+    renderApp();
+  },
+  'reschedule-overdue-reviews': () => {
+    state.completedLessons = rescheduleOverdueReviews(state.completedLessons);
+    saveProgress(state.completedLessons);
+    scheduleCloudSync();
+    feedback(true, 'Revisões reagendadas com calma para os próximos dias. Bem-vindo de volta!');
     renderApp();
   },
   'apply-diagnostic-only': () => applyDiagnostic(false),

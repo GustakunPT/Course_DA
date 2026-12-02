@@ -18,6 +18,9 @@ export const careerProTrack: Track = {
       id: 'pro-01-pipeline-etl',
       code: '01',
       title: 'Pipeline ETL: extrair, transformar e carregar',
+      hookQuestion:
+        'Chegaram 12 linhas sujas de caixa à Mercearia — se sobrescreveres o CSV original e amanhã encontrares um erro na regra, como recuperas os dados?',
+      tldr: 'Separa sempre **Bronze** (bruto intocado) → **Silver** (limpo/tipado) → **Gold** (agregado) e regista quantas linhas entraram e saíram.',
       lede: 'Nas empresas o analista constrói pipelines divididos em 3 camadas claras (Bronze -> Silver -> Gold) para transformar ficheiros brutos em tabelas prontas para decisão.',
       analogyTitle: 'Da receção da mercadoria na doca até à prateleira limpa',
       analogyBody:
@@ -132,12 +135,12 @@ print(linhas_bronze, linhas_rejeitadas, taxa_aproveitamento_pct)`,
         question:
           'Na arquitetura de dados profissional (Bronze -> Silver -> Gold), onde devem ser guardados os dados brutos originais sem qualquer alteração?',
         options: [
-          'Na camada Gold',
           'Na camada Bronze (Raw)',
+          'Na camada Gold',
           'Na camada Silver',
           'Em nenhuma: apagam-se depois de ler',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'A camada Bronze preserva a história bruta exata para permitir auditorias e reprocessamentos futuros.',
       },
@@ -146,6 +149,9 @@ print(linhas_bronze, linhas_rejeitadas, taxa_aproveitamento_pct)`,
       id: 'pro-02-data-quality-tests',
       code: '02',
       title: 'Testes de qualidade de dados: chaves, nulos e intervalos',
+      hookQuestion:
+        'Preferes descobrir um preço errado antes das 8h00 num teste automático, ou às 9h00 quando o dono abre o dashboard em reunião?',
+      tldr: 'Valida 4 contratos antes de publicar: `is_unique` (**unicidade**), `isna() == 0` (**completude**), `(s > 0).all()` (**validade**) e `isin(...).all()` (**chaves íntegras**).',
       lede: 'Um profissional não espera que o diretor descubra um número errado no dashboard: escreve testes automáticos que validam chaves únicas, nulos, intervalos e integridade referencial.',
       analogyTitle: 'O controlo de qualidade antes de abrir as portas da loja',
       analogyBody:
@@ -254,11 +260,11 @@ print(catalogo_unico, zero_orfaos, precos_consistentes)`,
         question: 'O que testa uma regra de Integridade Referencial (relationships test) numa base de dados analítica?',
         options: [
           'Se não há linhas repetidas nem chaves duplicadas na tabela de factos.',
-          'Se cada chave estrangeira existe na tabela de dimensão.',
           'Se as colunas numéricas não têm valores negativos.',
+          'Se cada chave estrangeira existe na tabela de dimensão.',
           'Se as datas estão todas dentro do ano certo.',
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: 'Garante que nenhum INNER JOIN perde vendas por falta de ficha na tabela de dimensão.',
       },
     },
@@ -266,6 +272,9 @@ print(catalogo_unico, zero_orfaos, precos_consistentes)`,
       id: 'pro-10-rgpd-anonimizacao',
       code: '10',
       title: 'RGPD na prática: pseudonimizar, minimizar e agrupar antes de partilhar',
+      hookQuestion:
+        'Um parceiro pede os dados de clientes da Mercearia: basta apagar a coluna `nome`, ou uma cidade com só 10 clientes ainda revela quem é quem?',
+      tldr: 'Aplica 3 filtros RGPD: **pseudonimiza** com `sha256(sal + id)`, **minimiza** (só colunas pedidas) e **agrupa** grupos `< k` em `"Outras"`.',
       lede: 'Um parceiro pede os dados de clientes para estudar a faturação por zona. Antes de enviar o que quer que seja, aplicas três regras do RGPD: tirar o que identifica a pessoa, enviar só o necessário e não deixar grupos tão pequenos que se adivinhe quem lá está.',
       analogyTitle: 'A lista da turma afixada na porta',
       analogyBody:
@@ -404,6 +413,9 @@ print(partilha["cidade"].value_counts())`,
       id: 'pro-03-coortes-retencao',
       code: '03',
       title: 'Métricas de clientes: retenção, recorrência e valor por cliente',
+      hookQuestion:
+        'Dos 120 clientes da Mercearia, quantos são verdadeiros "clientes da casa" que compraram nos 12 meses do ano sem falhar um único mês?',
+      tldr: 'Mede **coorte** com `MIN(mes)`, **fidelidade** com `COUNT(DISTINCT mes)` e **LTV** com `SUM(quantidade * preco)` — filtrando grupos no `HAVING`.',
       lede: 'Aprende as métricas que as empresas mais acompanham: frequência de compra, taxa de repetição (retention), primeiro mês de compra (cohort) e valor anual do cliente (LTV).',
       analogyTitle: 'Distinguir quem entrou na loja uma vez de quem cá vem todas as semanas',
       analogyBody:
@@ -475,6 +487,11 @@ GROUP BY c.id, c.nome
 HAVING COUNT(DISTINCT SUBSTR(v.data, 1, 7)) = 12
 ORDER BY ltv_eur DESC;`,
         hint: 'Adiciona HAVING COUNT(DISTINCT SUBSTR(v.data, 1, 7)) = 12 ORDER BY ltv_eur DESC;',
+        hints: [
+          'Queres filtrar depois do GROUP BY por uma condição agregada (contar meses distintos por cliente) — isso faz-se com HAVING, não com WHERE.',
+          'Extrai o ano-mês com SUBSTR(v.data, 1, 7) e conta meses únicos com COUNT(DISTINCT ...).',
+          'Acrescenta no fim: HAVING COUNT(DISTINCT SUBSTR(v.data, 1, 7)) = 12 ORDER BY ltv_eur DESC;',
+        ],
         validate: (cols, rows) => {
           // Nos dados de 2025 há exatamente 12 clientes (de 120) com compras em todos os meses.
           const ordenado = rows.every((r, i) => i === 0 || Number(rows[i - 1][2]) >= Number(r[2]));
@@ -492,12 +509,12 @@ ORDER BY ltv_eur DESC;`,
       quiz: {
         question: 'O que representa a "Coorte de Janeiro" (January Cohort) numa análise de retenção?',
         options: [
-          'Todas as vendas feitas em janeiro.',
           'Os clientes cuja primeira compra foi em janeiro.',
+          'Todas as vendas feitas em janeiro.',
           'Os clientes que deixaram de comprar em janeiro.',
           'Os clientes que compraram em todos os meses desde janeiro.',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'Uma coorte agrupa utilizadores pelo período do seu primeiro evento (aquisição) para acompanhar o seu comportamento ao longo dos meses seguintes.',
       },
@@ -506,6 +523,9 @@ ORDER BY ltv_eur DESC;`,
       id: 'pro-04-sql-performance',
       code: '04',
       title: 'SQL mais rápido: índices, filtros que usam o índice e EXPLAIN QUERY PLAN',
+      hookQuestion:
+        'A mesma consulta de setembro pode demorar 20 milissegundos ou 40 minutos numa tabela grande — o que muda numa única linha do `WHERE`?',
+      tldr: "Mantém a coluna limpa no `WHERE` (`data >= '2025-07-01' AND data <= '2025-09-30'`) sem funções à volta para o motor usar o **índice** em vez de varrer a tabela toda.",
       lede: 'Quando a tabela cresce de 5 000 para 500 milhões de linhas, a forma como escreves o WHERE decide se a query demora 20 milissegundos ou 40 minutos.',
       analogyTitle: 'Procurar no índice alfabético vs folhear a lista telefónica página a página',
       analogyBody:
@@ -579,6 +599,11 @@ WHERE v.data >= '2025-07-01' AND v.data <= '2025-09-30'
 GROUP BY p.categoria
 ORDER BY faturacao_q3 DESC;`,
         hint: "Usa WHERE v.data BETWEEN '2025-07-01' AND '2025-09-30' GROUP BY p.categoria ORDER BY faturacao_q3 DESC;",
+        hints: [
+          'Filtra o 3.º trimestre mantendo v.data limpa de funções (intervalo direto com >= e <= ou BETWEEN).',
+          'Depois do WHERE, agrupa por p.categoria e ordena pela coluna calculada faturacao_q3 em ordem decrescente.',
+          "Completa com: WHERE v.data >= '2025-07-01' AND v.data <= '2025-09-30' GROUP BY p.categoria ORDER BY faturacao_q3 DESC;",
+        ],
         validate: (cols, rows) => {
           const ok = rows.length === 6 && cols.length === 2 && rows[0][0] === 'Mercearia' && Number(rows[0][1]) > 3500;
           return {
@@ -607,6 +632,9 @@ ORDER BY faturacao_q3 DESC;`,
       id: 'pro-05-entrevista-sql',
       code: '05',
       title: 'Perguntas clássicas de entrevista SQL: top N por categoria e variação mensal com LAG',
+      hookQuestion:
+        'Numa entrevista técnica ao vivo pedem-te o produto n.º 1 de cada categoria e o crescimento mês a mês: sabes resolver sem subqueries confusas?',
+      tldr: 'Calcula `RANK() OVER (PARTITION BY ...)` ou `LAG()` dentro de uma **CTE (`WITH`)** e filtra o pódio (`WHERE pos = 1`) no `SELECT` exterior.',
       lede: 'Prepara-te para as duas perguntas mais frequentes em provas técnicas de recrutamento para Analista de Dados.',
       analogyTitle: 'O pódio por escalão e o espelho retrovisor',
       analogyBody:
@@ -689,12 +717,17 @@ FROM ranking_cat
 WHERE pos = 1
 ORDER BY faturacao DESC;`,
         hint: 'Adiciona WHERE pos = 1 ORDER BY faturacao DESC na consulta final.',
+        hints: [
+          'A CTE ranking_cat já numerou os produtos de cada categoria na coluna pos (1 = campeão da categoria).',
+          'Na consulta final fora da CTE, basta filtrar apenas o 1.º classificado e ordenar pela faturação.',
+          'Adiciona WHERE pos = 1 ORDER BY faturacao DESC; logo após FROM ranking_cat.',
+        ],
         validate: (cols, rows) => {
           const ok = rows.length === 6 && cols.length === 3 && rows[0][1] === 'Azeite' && rows[1][1] === 'Queijo';
           return {
             passed: ok,
             message: ok
-              ? 'Usaste uma CTE com ROW_NUMBER() para encontrar o campeão de cada uma das 6 categorias.'
+              ? 'Usaste uma CTE com RANK() para encontrar o campeão de cada uma das 6 categorias.'
               : `Obtiveste ${rows.length} linhas. Filtra WHERE pos = 1 e ordena por faturacao DESC para devolver os 6 líderes das 6 categorias do catálogo.`,
           };
         },
@@ -702,8 +735,8 @@ ORDER BY faturacao DESC;`,
       quiz: {
         question:
           'Que função de janela (Window Function) usas em SQL para trazer o valor da linha anterior (por exemplo, a faturação do mês passado) sem fazer JOIN?',
-        options: ['PREVIOUS()', 'LAG()', 'LEAD()', 'BEFORE()'],
-        correctIndex: 1,
+        options: ['PREVIOUS()', 'BEFORE()', 'LEAD()', 'LAG()'],
+        correctIndex: 3,
         explanation: 'LAG(coluna, 1) OVER (ORDER BY data) acede diretamente ao registo anterior na janela ordenada.',
       },
     },
@@ -711,6 +744,9 @@ ORDER BY faturacao DESC;`,
       id: 'pro-06-caso-executivo',
       code: '06',
       title: 'Caso final: diagnóstico completo para a direção',
+      hookQuestion:
+        'Antes de abrir uma 2.ª Mercearia, o dono pergunta "Qual é a nossa melhor cidade?" — porque é que Lisboa e Braga ganham ao mesmo tempo?',
+      tldr: 'Cruza `vendas`, `produtos` e `clientes` com `merge` e valida 4 números-chave: receita anual, ticket mediano, quota de Mercearia e **LTV por cliente ativo** (`nunique`).',
       lede: 'Consolida todo o teu percurso do zero ao profissional resolvendo um pedido executivo completo que combina Python, Pandas, SQL e visão de negócio.',
       analogyTitle: 'O relatório de viabilidade antes de abrir a segunda loja',
       analogyBody:
@@ -838,11 +874,11 @@ print(receita_anual, ticket_mediano, quota_mercearia_pct, cidade_maior_ltv)`,
           'Ao responder a uma pergunta vaga da direção ("Qual é a melhor cidade?"), como deve agir um Analista de Dados profissional?',
         options: [
           'Responder logo com a cidade de maior faturação total, sem mais.',
-          'Clarificar o critério e mostrar total e média por cliente.',
           'Dizer que a pergunta não tem resposta possível.',
+          'Clarificar o critério e mostrar total e média por cliente.',
           'Escolher a cidade com mais clientes registados.',
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           'Em faturação total ganha Lisboa (5 885,34 €); em gasto médio por cliente ativo ganha Braga (254,18 €). Traduzir perguntas vagas em métricas precisas é a assinatura de um bom analista.',
       },
@@ -851,6 +887,9 @@ print(receita_anual, ticket_mediano, quota_mercearia_pct, cidade_maior_ltv)`,
       id: 'pro-07-json-exceptions',
       code: '07',
       title: 'Ficheiros JSON, APIs e tratamento de erros com try / except',
+      hookQuestion:
+        'O fornecedor enviou um JSON com 4 entregas e 2 preços estragados (`"vinte"` e `"N/A"`): como processas os válidos sem o programa rebentar a meio?',
+      tldr: 'Converte texto JSON com `json.loads()` e envolve cada linha arriscada num `try: ... except ValueError:` específico para isolar registos corrompidos.',
       lede: 'No trabalho, muitos dados não chegam em CSV mas em JSON, vindos de APIs web, e o teu código tem de saber lidar com erros sem parar o servidor.',
       analogyTitle: 'Receber encomendas em caixas dentro de caixas e isolar pacotes danificados',
       analogyBody:
@@ -994,6 +1033,9 @@ print(valor_valido, registos_invalidos)`,
       id: 'pro-08-python-sqlite-dbapi',
       code: '08',
       title: 'Python e SQL juntos: sqlite3, queries parametrizadas e pd.read_sql',
+      hookQuestion:
+        'Em vez de copiar CSVs à mão entre o SQL e o Python, como deixas o SQL filtrar milhões de linhas com segurança e entregar só o resumo ao pandas?',
+      tldr: 'Liga o Python ao SQLite com `sqlite3.connect()`, grava com `.to_sql()` e consulta com `pd.read_sql_query(sql, con, params=[...])` usando `?` contra SQL Injection.',
       lede: 'Aprende a ligar Python diretamente a uma base de dados SQL, executar queries seguras contra SQL Injection e carregar o resultado direto para um DataFrame Pandas.',
       analogyTitle: 'O Python como maestro que comanda a base de dados SQL',
       analogyBody:
@@ -1099,12 +1141,12 @@ print(faturacao_queijo_q4)`,
         question:
           'Porque devemos passar filtros dinâmicos através de params=["Queijo"] com ? em vez de colar texto diretamente na string SQL com f-strings?',
         options: [
-          'Porque as f-strings são mais lentas do que o ?.',
           'Porque o ? separa os dados do comando e evita SQL Injection.',
+          'Porque as f-strings são mais lentas do que o ?.',
           'Porque o SQLite não aceita texto que venha de f-strings do Python.',
           'Porque só assim a query funciona com acentos.',
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           'Com ? o SQLite recebe o comando e os dados em separado, por isso um texto com aspas ou com código malicioso nunca é executado. É regra obrigatória em qualquer empresa.',
       },
@@ -1113,7 +1155,10 @@ print(faturacao_queijo_q4)`,
       id: 'pro-09-projeto-final',
       code: '09',
       title: 'Projeto final guiado: da pergunta à recomendação',
-      lede: 'Junta tudo num só projeto: uma pergunta do dono, uma query SQL, uma transformação em pandas, um gráfico honesto e uma recomendação escrita que alguém consegue usar na segunda-feira.',
+      hookQuestion:
+        'O dono da Mercearia só tem orçamento para reforçar o stock de UMA categoria no Natal — qual dispara quase 3× em dezembro?',
+      tldr: 'Resolve em **3 rondas**: SQL (`JOIN + GROUP BY`) → matriz `pivot_table` e subida de dezembro → gráfico de linha no zero + recomendação de 1 frase.',
+      lede: 'Junta tudo num só projeto em 3 rondas curtas: uma pergunta do dono, uma query SQL, uma transformação em pandas, um gráfico honesto e uma recomendação escrita que alguém consegue usar na segunda-feira.',
       analogyTitle: 'Do pedido ao balcão',
       analogyBody:
         'O dono pergunta: "Quando e em que categoria devo reforçar o stock?". O SQL vai ao armazém buscar os números certos, o pandas arruma-os na prateleira, o gráfico põe-nos na montra e a recomendação é a frase que dizes ao dono em 10 segundos. Cada ferramenta faz o que faz melhor.',
@@ -1175,7 +1220,34 @@ ORDER BY faturacao DESC
 pd.read_sql_query(consulta, ligacao)`,
       pythonChallenge: {
         description:
-          'Responde ao dono: "Quando e em que categoria devo reforçar o stock?" com vendas_sazonais.csv. 1) Em consulta, escreve o SQL que devolve mes (AAAA-MM), categoria e faturacao, e lê-o para mensal com pd.read_sql_query. 2) Com pivot_table cria matriz (meses x categorias). 3) Guarda em categoria_reforco a categoria com maior subida de dezembro face à média de janeiro a novembro e em subida_reforco_pct essa subida em % (1 casa decimal). 4) Desenha a faturação total por mês em fig, ax (linha, eixo no zero, título). 5) Escreve a recomendacao numa frase com a categoria, o mês e a percentagem.',
+          'Responde ao dono da Mercearia ("Quando e em que categoria reforçar o stock?") sobre vendas_sazonais.csv em 3 rondas:\n• Ronda 1 (SQL → Matriz): escreve consulta com JOIN e GROUP BY (mes, categoria, faturacao), lê para mensal com pd.read_sql_query e cria matriz (12×6) com pivot_table.\n• Ronda 2 (Pico de Dezembro): compara "2025-12" com a média dos outros 11 meses e guarda categoria_reforco e subida_reforco_pct (1 casa).\n• Ronda 3 (Gráfico e Decisão): desenha o total mensal em fig, ax (linha, eixo no zero, título) e escreve recomendacao numa frase com categoria, mês e %.',
+        checkpoints: [
+          {
+            title: '1. SQL e matriz mensal',
+            description:
+              'Escreve a query SQL (mes, categoria, faturacao) com JOIN + GROUP BY, lê para mensal (72 linhas) e monta matriz (12×6) com pivot_table.',
+            checkIndices: [0, 1],
+          },
+          {
+            title: '2. Maior subida de dezembro',
+            description:
+              'Compara a linha "2025-12" com a média de janeiro a novembro para apurar categoria_reforco e subida_reforco_pct.',
+            checkIndices: [2],
+          },
+          {
+            title: '3. Gráfico honesto e recomendação',
+            description:
+              'Desenha a linha dos 12 meses em fig, ax (eixo no zero + título) e escreve a frase de recomendacao com categoria, mês e %.',
+            checkIndices: [3, 4],
+          },
+        ],
+        hints: [
+          'Começa só pela Ronda 1: escreve o SQL com SUBSTR(v.data, 1, 7) AS mes, p.categoria e SUM(v.quantidade * v.preco) AS faturacao, lê com pd.read_sql_query e transforma com pivot_table.',
+          'Na Ronda 2, exclui dezembro da média de referência: media_resto = matriz.loc[matriz.index != "2025-12"].mean(), depois calcula subida = (matriz.loc["2025-12"] / media_resto - 1) * 100 e usa .idxmax() / .max().',
+          'Na Ronda 3: total_mes = matriz.sum(axis=1); fig, ax = plt.subplots(); ax.plot(total_mes.index.str.slice(5, 7), total_mes.values, marker="o"); ax.set_ylim(bottom=0); ax.set_title("..."); e usa uma f-string para recomendacao.',
+        ],
+        successInsight:
+          'Diagnóstico completo entregue! A Charcutaria dispara +194,0% em dezembro (quase 3× um mês normal) — uma recomendação imediata para o dono encomendar stock extra no início de novembro e evitar ruturas no Natal.',
         starterCode: `import sqlite3
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -1291,6 +1363,9 @@ print(recomendacao)`,
       id: 'pro-11-portefolio-readme',
       code: '11',
       title: 'Apresentar o projeto: o README que um recrutador lê em 2 minutos',
+      hookQuestion:
+        'Se os números do teu README estiverem escritos à mão e o CSV mudar amanhã, o recrutador vê contradições — como geras um README vivo direto dos dados?',
+      tldr: 'Gera um `README.md` com **menos de 40 linhas** via f-string (`## Pergunta`, `## Dados`, `## Conclusões`, `## Como correr`) usando `euros()` para formato português.',
       lede: 'Um recrutador abre o teu GitHub e decide em poucos minutos. Geras, a partir dos dados, um README curto com a pergunta de negócio, os dados, as conclusões com números e como correr o projeto.',
       analogyTitle: 'A capa e o resumo executivo de um livro técnico',
       analogyBody:
@@ -1443,7 +1518,10 @@ print(readme)`,
       id: 'pro-12-desafio-recrutamento',
       code: '12',
       title: 'Desafio de recrutamento simulado: "Porque é que as vendas caíram em março?"',
-      lede: 'Num processo de seleção real não recebes um enunciado com 7 passos: recebes um pedido vago ("A faturação caiu em março, descobre porquê") e um ficheiro novo. Tempo estimado: 2 a 3 horas no computador (ou 45–60 min aqui), sem pistas de código.',
+      hookQuestion:
+        'A faturação da Loja Online da Mercearia tombou em março e o diretor só te mandou 1 ficheiro com 2 700 pedidos: foi perda de clientes, preços altos ou uma falha escondida no checkout?',
+      tldr: 'Abre a investigação em **3 Envelopes**: `Envelope 1` (medir a queda líquida) → `Envelope 2` (Web vs App + ticket médio) → `Envelope 3` (memorando executivo).',
+      lede: 'Missão investigativa de recrutamento em 3 Envelopes: recebes um pedido real da direção ("A faturação caiu em março, descobre porquê") sobre os 2 700 pedidos da Loja Online e resolves uma pista de cada vez até ao memorando final.',
       analogyTitle: 'O motor de 3 engrenagens quando o carro perde força',
       analogyBody:
         'Quando a faturação cai, trata o negócio como um motor de três engrenagens ligadas: Pedidos tentados × (1 - Taxa de cancelamento) × Ticket médio. Se o carro abrandou em março, não adivinhas — medes cada engrenagem por canal até encontrares exatamente a peça que partiu.',
@@ -1493,7 +1571,34 @@ print(df["canal"].value_counts())
 df.head(5)`,
       pythonChallenge: {
         description:
-          'Investiga dados/loja_online_pedidos.csv sem pistas de código (tempo estimado: 45–60 min aqui, ou 2–3 h no teu computador) e responde à pergunta da direção: "Porque é que a faturação caiu em março?". Calcula:\n1) fat_fev e fat_mar: faturação líquida (apenas estado == "Concluído") em 2025-02 e 2025-03 (arredondadas a 2 casas), e variacao_pct (variação % de fev para mar, arredondada a 2 casas).\n2) canal_problema: nome do canal onde ocorreu a queda ("App" ou "Web"), taxa_cancel_app_fev e taxa_cancel_app_mar (taxa de cancelamento % na App em fev e mar, 2 casas).\n3) ticket_medio_fev e ticket_medio_mar: média do valor por pedido concluído em fev e mar (2 casas).\n4) relatorio: texto com as secções ## Diagnóstico, ## Evidência e ## Recomendação que inclua o canal afetado, a variação %, as duas taxas de cancelamento e um próximo passo prático.',
+          'Missão Investigativa em 3 Envelopes sobre dados/loja_online_pedidos.csv ("Porque caiu a faturação em março?"):\n• Envelope 1 (Quanto caiu?): calcula fat_fev, fat_mar (apenas estado == "Concluído", 2 casas) e variacao_pct de 2025-02 para 2025-03.\n• Envelope 2 (Onde partiu o motor?): identifica canal_problema ("App" ou "Web"), calcula taxa_cancel_app_fev e taxa_cancel_app_mar (% de Cancelado na App) e confirma ticket_medio_fev vs ticket_medio_mar nos concluídos.\n• Envelope 3 (Memorando executivo): escreve relatorio com ## Diagnóstico, ## Evidência e ## Recomendação incluindo o canal, a variação % e a taxa de cancelamento de março.',
+        checkpoints: [
+          {
+            title: 'Envelope 1: Quanto caiu?',
+            description:
+              'Isola pedidos "Concluído" e calcula fat_fev, fat_mar e a variacao_pct real entre fevereiro e março.',
+            checkIndices: [0],
+          },
+          {
+            title: 'Envelope 2: Onde partiu o motor (Web vs App)?',
+            description:
+              'Descobre canal_problema, mede taxa_cancel_app_fev vs taxa_cancel_app_mar e confirma ticket_medio_fev e ticket_medio_mar.',
+            checkIndices: [1, 2],
+          },
+          {
+            title: 'Envelope 3: Memorando executivo',
+            description:
+              'Escreve relatorio com ## Diagnóstico, ## Evidência e ## Recomendação citando o canal afetado e os números apurados.',
+            checkIndices: [3],
+          },
+        ],
+        hints: [
+          'Cria logo duas colunas auxiliares: df["mes"] = df["data"].str.slice(0, 7) e df["valor"] = df["quantidade"] * df["preco_unit"]. Depois separa conc = df[df["estado"] == "Concluído"] para o Envelope 1.',
+          'No Envelope 2, agrupa conc por mes com .agg(["sum", "mean"]) para faturação e ticket médio. Para cancelamentos por canal, usa pivot_table com values = (df["estado"] == "Cancelado"), index="mes", columns="canal", aggfunc="mean" * 100.',
+          'Para descobrir canal_problema automaticamente, faz pivot_table da faturação líquida por mes × canal e vê qual teve maior queda (.idxmin()). No Envelope 3, monta relatorio numa f-string com ## Diagnóstico, ## Evidência e ## Recomendação contendo {canal_problema}, {variacao_pct} e {taxa_cancel_app_mar}.',
+        ],
+        successInsight:
+          'Caso encerrado como Analista Sénior! O ticket médio manteve-se estável (~102 €) e a procura não desapareceu: a queda de -17,36% veio de um salto abrupto nos cancelamentos da App (3,36% → 44,85%) — falha técnica no checkout para escalar de imediato à equipa de engenharia!',
         starterCode: `import pandas as pd
 
 df = pd.read_csv("dados/loja_online_pedidos.csv")

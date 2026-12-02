@@ -15,6 +15,8 @@ export interface LessonTimeStat {
   deltaMinutes: number;
   ratio: number;
   completed: boolean;
+  /** Rótulo construtivo do ritmo de dedicação, sem tom punitivo. */
+  paceNote: string;
 }
 
 export interface TrackTimeStat {
@@ -31,9 +33,15 @@ export interface StudyTimeReport {
   totalActualMinutes: number;
   trackedLessonsCount: number;
   overBudgetCount: number;
-  /** Etapas onde o tempo real mais ultrapassou o previsto (ou as mais demoradas se nenhuma ultrapassou). */
+  /** Etapas de maior imersão (ou as mais exploradas se todas ficaram dentro da margem). */
   topTimeDrains: LessonTimeStat[];
-  /** Etapas concluídas mais rapidamente em relação ao tempo previsto. */
+  /** Alias semântico anti-culpa para topTimeDrains (etapas de maior imersão). */
+  deepDiveLessons: LessonTimeStat[];
+  /** Título neutro/construtivo para apresentar esta secção na interface. */
+  sectionTitle: string;
+  /** Resumo curto e sem tom punitivo para a interface. */
+  summaryNote: string;
+  /** Etapas concluídas com ritmo mais fluido face ao tempo previsto. */
   fastestCompleted: LessonTimeStat[];
   trackBreakdown: TrackTimeStat[];
   hasOverBudget: boolean;
@@ -70,6 +78,8 @@ export function buildStudyTimeReport(
         const actualMinutes = Math.round((secs / 60) * 10) / 10;
         const deltaMinutes = Math.round((actualMinutes - projectedMinutes) * 10) / 10;
         const ratio = projectedMinutes > 0 ? Math.round((actualMinutes / projectedMinutes) * 100) / 100 : 1;
+        const paceNote =
+          deltaMinutes > 0 ? 'Maior imersão' : actualMinutes > baseMinutes ? 'Dentro da margem calma' : 'Ritmo fluido';
         allTracked.push({
           trackId: tr.id,
           trackShortTitle: tr.shortTitle,
@@ -82,6 +92,7 @@ export function buildStudyTimeReport(
           deltaMinutes,
           ratio,
           completed,
+          paceNote,
         });
       }
     }
@@ -116,11 +127,20 @@ export function buildStudyTimeReport(
     .sort((a, b) => a.ratio - b.ratio || a.actualMinutes - b.actualMinutes)
     .slice(0, 3);
 
+  const sectionTitle = overBudget.length > 0 ? 'Etapas de maior imersão' : 'Etapas com mais tempo útil registado';
+  const summaryNote =
+    overBudget.length > 0
+      ? `${allTracked.length} etapa(s) registadas · ${overBudget.length} com maior imersão`
+      : `${allTracked.length} etapa(s) registadas ao teu ritmo`;
+
   return {
     totalActualMinutes: Math.round(totalActualSeconds / 60),
     trackedLessonsCount: allTracked.length,
     overBudgetCount: overBudget.length,
     topTimeDrains,
+    deepDiveLessons: topTimeDrains,
+    sectionTitle,
+    summaryNote,
     fastestCompleted,
     trackBreakdown,
     hasOverBudget: overBudget.length > 0,

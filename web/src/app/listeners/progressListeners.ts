@@ -99,6 +99,9 @@ export function attachProgressListeners(): void {
     state.completedLessons[leId] = markLessonReviewedRecord(state.completedLessons[leId]);
     saveProgress(state.completedLessons);
     scheduleCloudSync();
+    if (state.showProgressModal) {
+      state.progressModalFeedback = { ok: true, text: 'Revisão registada! Próximo ciclo ajustado com calma.' };
+    }
     renderApp();
   });
 }

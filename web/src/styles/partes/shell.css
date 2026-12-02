@@ -144,3 +144,51 @@
   gap: var(--space-xs);
   flex-shrink: 0;
 }
+
+/* Minimalist Focus Mode Top Bar */
+.focus-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  background: var(--color-paper);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.focus-top-bar-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: max(var(--space-xs), var(--safe-top)) max(var(--gutter), var(--safe-right)) var(--space-xs) max(var(--gutter), var(--safe-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.focus-stage-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-stage-meta strong {
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.focus-stage-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .focus-stage-sep,
+  .focus-stage-title {
+    display: none;
+  }
+}

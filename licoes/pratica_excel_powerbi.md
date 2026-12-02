@@ -6,7 +6,7 @@ Já calculaste estas métricas em SQL e em pandas. Aqui vais calculá-las no Exc
 
 **Precisas de:** Excel 365 ou 2021 (para o `PROCX`) e Power BI Desktop (gratuito, só para Windows). Os ficheiros estão na pasta `dados/`: `vendas.csv`, `produtos.csv` e `clientes.csv`.
 
-> No Excel em português os argumentos separam-se com ponto e vírgula (`;`). Em inglês usa-se a vírgula (`,`). Ao lado de cada fórmula está o nome da função em inglês.
+> No Excel em português os argumentos separam-se com ponto e vírgula (`;`). Em inglês usa-se a vírgula (`,`). Por baixo de cada fórmula está o nome equivalente em inglês, fora do bloco de código para poderes copiar diretamente sem limpar texto extra.
 
 ---
 
@@ -14,65 +14,80 @@ Já calculaste estas métricas em SQL e em pandas. Aqui vais calculá-las no Exc
 
 ### Preparar os dados
 
-1. Abre um livro novo e vai a **Dados > Obter Dados > De Ficheiro > De Texto/CSV**. Escolhe `vendas.csv` e carrega em **Carregar**.
-2. O Excel cria uma tabela. Em **Estrutura da Tabela**, muda o nome para `Vendas`.
-3. Repete para `produtos.csv` (tabela `Produtos`) e `clientes.csv` (tabela `Clientes`).
+- [ ] Abre um livro novo e vai a **Dados > Obter Dados > De Ficheiro > De Texto/CSV**. Escolhe `vendas.csv` e carrega em **Carregar**.
+- [ ] Em **Estrutura da Tabela**, muda o nome da tabela criada para `Vendas`.
+- [ ] Repete o carregamento para `produtos.csv` (tabela `Produtos`) e `clientes.csv` (tabela `Clientes`).
 
 > Se os preços aparecerem como texto (alinhados à esquerda), o separador decimal não foi reconhecido. No Power Query, muda o tipo da coluna `preco` com **Utilizar Região** e escolhe Inglês (Estados Unidos).
 
 ### Excel 1: faturação total
 
-Na tabela `Vendas`, escreve `Subtotal` na primeira coluna vazia e, na linha de baixo:
+- [ ] Na tabela `Vendas`, cria a coluna `Subtotal` (escreve `Subtotal` na primeira coluna vazia) e introduz na linha de baixo:
 
-```
+```excel
 =[@quantidade]*[@preco]
 ```
 
-A fórmula enche a coluna toda. Numa célula fora da tabela:
+- [ ] Numa célula fora da tabela, soma a coluna `Subtotal` inteira:
 
-```
-=SOMA(Vendas[Subtotal])          (SUM)
+```excel
+=SOMA(Vendas[Subtotal])
 ```
 
-**Resposta:** `total_faturacao`
+*(Em inglês: `SUM`)*
+
+- [ ] Anota a resposta: `total_faturacao`
 
 ### Excel 2: faturação do Pão
 
+- [ ] Numa célula fora da tabela, soma apenas as linhas cujo produto é `"Pão"`:
+
+```excel
+=SOMA.SE.S(Vendas[Subtotal]; Vendas[produto]; "Pão")
 ```
-=SOMA.SE.S(Vendas[Subtotal]; Vendas[produto]; "Pão")          (SUMIFS)
-```
+
+*(Em inglês: `SUMIFS`, separando argumentos com vírgula `,`)*
 
 O primeiro argumento é o que se soma; depois vêm pares de "coluna do critério; critério". É o `WHERE produto = 'Pão'` do SQL.
 
-**Resposta:** `faturacao_pao`
+- [ ] Anota a resposta: `faturacao_pao`
 
 ### Excel 3: faturação da Charcutaria
 
-A tabela `Vendas` não tem a categoria. Vamos buscá-la a `Produtos`, como num `JOIN`. Cria a coluna `Categoria`:
+A tabela `Vendas` não tem a categoria. Vamos buscá-la a `Produtos`, como num `JOIN`.
 
-```
-=PROCX([@produto_id]; Produtos[id]; Produtos[categoria])          (XLOOKUP)
+- [ ] Cria a coluna `Categoria` na tabela `Vendas`:
+
+```excel
+=PROCX([@produto_id]; Produtos[id]; Produtos[categoria])
 ```
 
-Depois soma:
+*(Em inglês: `XLOOKUP`, separando argumentos com vírgula `,`)*
 
-```
+- [ ] Soma o `Subtotal` apenas para `"Charcutaria"`:
+
+```excel
 =SOMA.SE.S(Vendas[Subtotal]; Vendas[Categoria]; "Charcutaria")
 ```
 
-**Resposta:** `faturacao_charcutaria`
+*(Em inglês: `SUMIFS`)*
+
+- [ ] Anota a resposta: `faturacao_charcutaria`
 
 ### Excel 4: o melhor mês
 
-1. Cria a coluna `Mes`:
-   ```
-   =TEXTO([@data]; "aaaa-mm")          (TEXT, com "yyyy-mm" em inglês)
-   ```
-2. Clica na tabela e vai a **Inserir > Tabela Dinâmica**.
-3. Arrasta `Mes` para **Linhas** e `Subtotal` para **Valores** (Soma de Subtotal).
-4. Clica com o botão direito num valor e escolhe **Ordenar > Do Maior para o Menor**.
+- [ ] Cria a coluna `Mes` na tabela `Vendas`:
 
-**Respostas:** `mes_top` (como texto, por exemplo `"2025-01"`) e `faturacao_mes_top`
+```excel
+=TEXTO([@data]; "aaaa-mm")
+```
+
+*(Em inglês: `TEXT([@data], "yyyy-mm")`)*
+
+- [ ] Clica na tabela e vai a **Inserir > Tabela Dinâmica**.
+- [ ] Arrasta `Mes` para **Linhas** e `Subtotal` para **Valores** (Soma de Subtotal).
+- [ ] Clica com o botão direito num valor e escolhe **Ordenar > Do Maior para o Menor**.
+- [ ] Anota as respostas: `mes_top` (como texto, por exemplo `"2025-01"`) e `faturacao_mes_top`
 
 ---
 
@@ -80,49 +95,49 @@ Depois soma:
 
 ### Preparar o modelo
 
-1. **Base > Obter dados > Texto/CSV**. Carrega `vendas.csv`, `produtos.csv` e `clientes.csv`.
-2. Abre a vista **Modelo** (o terceiro ícone à esquerda). Confirma que existem estas duas relações e, se faltarem, arrasta para as criar:
-   - `vendas[produto_id]` → `produtos[id]`
-   - `vendas[cliente_id]` → `clientes[id]`
+- [ ] Vai a **Base > Obter dados > Texto/CSV** e carrega `vendas.csv`, `produtos.csv` e `clientes.csv`.
+- [ ] Abre a vista **Modelo** (o terceiro ícone à esquerda) e confirma que existem estas duas relações (se faltarem, arrasta para as criar):
+  - `vendas[produto_id]` → `produtos[id]`
+  - `vendas[cliente_id]` → `clientes[id]`
 
 ### Power BI 1: medidas base
 
-Na tabela `vendas`, clica em **Nova medida** e cria:
+- [ ] Na tabela `vendas`, clica em **Nova medida** e cria estas duas medidas:
 
-```
+```dax
 Faturação = SUMX(vendas, vendas[quantidade] * vendas[preco])
 Clientes Ativos = DISTINCTCOUNT(vendas[cliente_id])
 ```
 
-Põe `Clientes Ativos` num visual **Cartão**.
-
-**Resposta:** `clientes_ativos`
+- [ ] Coloca `Clientes Ativos` num visual **Cartão**.
+- [ ] Anota a resposta: `clientes_ativos`
 
 ### Power BI 2: gasto por cliente
 
-```
+- [ ] Cria a medida de gasto médio por cliente:
+
+```dax
 Gasto por Cliente = DIVIDE([Faturação], [Clientes Ativos])
 ```
 
-`DIVIDE` não dá erro quando o divisor é zero, ao contrário de `/`. Mostra a medida num cartão com 2 casas decimais.
+`DIVIDE` não dá erro quando o divisor é zero, ao contrário de `/`.
 
-**Resposta:** `gasto_por_cliente`
+- [ ] Mostra a medida num **Cartão** com 2 casas decimais e anota a resposta: `gasto_por_cliente`
 
 ### Power BI 3: faturação por cidade
 
-1. Insere um visual **Matriz**.
-2. Arrasta `clientes[cidade]` para **Linhas** e a medida `Faturação` para **Valores**.
-3. Ordena pela faturação, do maior para o menor.
+- [ ] Insere um visual **Matriz**.
+- [ ] Arrasta `clientes[cidade]` para **Linhas** e a medida `Faturação` para **Valores**.
+- [ ] Ordena pela faturação, do maior para o menor.
+- [ ] Anota a resposta: `cidade_top`
 
 > Se todas as cidades mostrarem o mesmo valor, falta a relação entre `vendas` e `clientes` (volta ao passo "Preparar o modelo").
-
-**Resposta:** `cidade_top`
 
 ---
 
 ## Confirmar
 
-Abre a etapa **06 da trilha Visualização & BI** na app, escreve os 8 valores na folha de respostas e carrega em **Correr**. Cada valor errado vem com uma dica sobre o passo onde costuma estar o erro.
+- [ ] Abre a etapa **06 da trilha Visualização & BI** na app, escreve os 8 valores na folha de respostas e carrega em **Verificar respostas**. Cada valor errado vem com uma dica sobre o passo onde costuma estar o erro.
 
 Para ir mais longe, abre o modelo completo em `relatorios/PowerBI_Mercearia_do_Bairro_PBIP.zip` e compara as tuas medidas com as que lá estão.
 
@@ -134,21 +149,19 @@ Usa agora `dados/vendas_sazonais.csv`, que tem um Natal forte. Faz uma Tabela Di
 
 ### Excel
 
-1. Ao lado da Tabela Dinâmica, calcula o acumulado do ano com `=SOMA($B$2:B2)` arrastado para baixo
-   (ou, na própria tabela, **Mostrar Valores Como > Total Corrente Em > Mes**).
-2. Calcula a variação face ao mês anterior com `=(B3-B2)/B2` e formata como percentagem.
-3. Calcula a média móvel de 3 meses com `=MÉDIA(B2:B4)` (AVERAGE), a começar em março.
+- [ ] Ao lado da Tabela Dinâmica, calcula o acumulado do ano com `=SOMA($B$2:B2)` arrastado para baixo (ou, na própria tabela, **Mostrar Valores Como > Total Corrente Em > Mes**). *(Em inglês: `SUM`)*
+- [ ] Calcula a variação face ao mês anterior com `=(B3-B2)/B2` e formata como percentagem.
+- [ ] Calcula a média móvel de 3 meses com `=MÉDIA(B2:B4)`, a começar em março. *(Em inglês: `AVERAGE`)*
 
 ### Power BI
 
-1. Cria uma tabela calendário: **Modelação > Nova tabela** com `Calendario = CALENDARAUTO()`, marca-a como
-   tabela de datas e liga `Calendario[Date]` à data das vendas.
-2. Cria as medidas:
-   ```
-   Faturação YTD = TOTALYTD([Faturação], Calendario[Date])
-   Mês Anterior = CALCULATE([Faturação], DATEADD(Calendario[Date], -1, MONTH))
-   Variação % = DIVIDE([Faturação] - [Mês Anterior], [Mês Anterior])
-   ```
+- [ ] Cria uma tabela calendário em **Modelação > Nova tabela** com `Calendario = CALENDARAUTO()`, marca-a como tabela de datas e liga `Calendario[Date]` à data das vendas.
+- [ ] Cria as 3 medidas de inteligência de tempo:
 
-Confirma os teus números com a etapa **07 da trilha Visualização & BI**: o acumulado até junho é 15 080,99 € e
-dezembro sobe 75,53% face a novembro.
+```dax
+Faturação YTD = TOTALYTD([Faturação], Calendario[Date])
+Mês Anterior = CALCULATE([Faturação], DATEADD(Calendario[Date], -1, MONTH))
+Variação % = DIVIDE([Faturação] - [Mês Anterior], [Mês Anterior])
+```
+
+- [ ] Confirma os teus números com a etapa **07 da trilha Visualização & BI**: o acumulado até junho é `15 080,99 €` e dezembro sobe `75,53%` face a novembro.

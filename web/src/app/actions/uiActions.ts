@@ -8,9 +8,11 @@ import { DEFAULT_LAYOUT, saveLayoutPrefs } from '../../ui/layout';
 import { applyTheme, THEME_OPTIONS, type ThemeId } from '../../ui/theme';
 import { clearTrackLoadError } from '../academyView';
 import { bootstrapData, clearViewLoadError } from '../lazyViews';
+import { currentLesson, draftKey } from '../lessonContext';
 import { scheduleCloudSync } from '../progressSync';
 import { renderApp } from '../rerender';
 import { state } from '../store';
+import { executeWorkbench } from '../workbench';
 import { onBackdrop, type ActionMap } from './types';
 
 function closeThemeModal(): void {
@@ -161,5 +163,54 @@ export const uiActions: ActionMap = {
     saveLessonTimes(state.lessonTimes);
     scheduleCloudSync();
     renderApp();
+  },
+  'toggle-timer-controls': () => {
+    state.showTimerControls = !state.showTimerControls;
+    renderApp();
+  },
+  'toggle-hide-timer': () => {
+    state.hideTimer = !state.hideTimer;
+    renderApp();
+  },
+  'start-sprint-10': () => {
+    state.sprint = { totalSeconds: 10 * 60, remainingSeconds: 10 * 60, completed: false };
+    state.timerPaused = false;
+    state.showTimerControls = false;
+    renderApp();
+  },
+  'start-sprint-15': () => {
+    state.sprint = { totalSeconds: 15 * 60, remainingSeconds: 15 * 60, completed: false };
+    state.timerPaused = false;
+    state.showTimerControls = false;
+    renderApp();
+  },
+  'stop-sprint': () => {
+    state.sprint = null;
+    renderApp();
+  },
+  'dismiss-sprint-notice': () => {
+    state.sprint = null;
+    renderApp();
+  },
+  'dismiss-welcome-back': () => {
+    state.welcomeBackMessage = null;
+    renderApp();
+  },
+  'toggle-focus-mode': () => {
+    state.focusMode = !state.focusMode;
+    state.sidebarOpenMobile = false;
+    state.showFontMenu = false;
+    renderApp();
+  },
+  'run-example': () => {
+    const lesson = currentLesson();
+    state.examplesRunInSession.add(lesson.id);
+    state.wbTab = 'example';
+    state.mobileTab = 'workbench';
+    state.editorDrafts[draftKey(lesson, 'example')] = lesson.exampleCode;
+    saveDrafts(state.editorDrafts, true);
+    renderApp();
+    window.scrollTo({ top: 0 });
+    void executeWorkbench();
   },
 };

@@ -9,6 +9,11 @@
   gap: var(--space-lg);
 }
 
+.app-root.is-focus-mode .workspace-wrap {
+  padding-top: var(--space-sm);
+  gap: var(--space-sm);
+}
+
 /* Console Hairline Seam Panels */
 .seam-panels {
   display: grid;

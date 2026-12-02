@@ -15,6 +15,7 @@ export interface DiagnosticEvaluation {
   targetWeeks: number;
   fitsTarget: boolean;
   suggestedHoursPerWeek: number;
+  suggestedMonths: number;
   startTrackId: string;
   startLessonId: string;
   routeTitle: string;
@@ -148,6 +149,9 @@ export function evaluateDiagnosticPlan(
   const targetWeeks = Math.max(1, Math.round(profile.targetMonths * 4.33));
   const fitsTarget = weeksNeeded <= targetWeeks;
   const suggestedHoursPerWeek = Math.max(safeHours, Math.ceil(totalPlanHours / targetWeeks));
+  const suggestedMonths = fitsTarget
+    ? profile.targetMonths
+    : Math.max(profile.targetMonths + 1, Math.ceil(weeksNeeded / 4.33));
 
   let startTrackId = 'python';
   let startLessonId = 'py-00-pensamento';
@@ -168,8 +172,8 @@ export function evaluateDiagnosticPlan(
   }
 
   const verdictLabel = fitsTarget
-    ? `Meta confortável: precisas de ~${weeksNeeded} semanas dentro do teu prazo de ~${targetWeeks} semanas.`
-    : `Meta apertada: com ${safeHours} h/sem precisas de ~${weeksNeeded} semanas (para fechar em ${profile.targetMonths} meses sobe para ~${suggestedHoursPerWeek} h/sem).`;
+    ? `Ritmo confortável: precisas de ~${weeksNeeded} semanas dentro do teu prazo de ~${targetWeeks} semanas.`
+    : `Ritmo sustentável: com ${safeHours} h/sem precisas de ~${weeksNeeded} semanas — podes estender o prazo com calma para ~${suggestedMonths} meses sem sobrecarregar a semana (ou, só se quiseres acelerar, ~${suggestedHoursPerWeek} h/sem).`;
 
   return {
     courseHours,
@@ -179,6 +183,7 @@ export function evaluateDiagnosticPlan(
     targetWeeks,
     fitsTarget,
     suggestedHoursPerWeek,
+    suggestedMonths,
     startTrackId,
     startLessonId,
     routeTitle,

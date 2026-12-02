@@ -21,7 +21,7 @@ describe('plano de estudo e tempos estimados', () => {
         const base = getLessonBaseMinutes(l);
         const buf = getLessonBufferMinutes(l);
         const mins = getLessonMinutes(l);
-        expect(base, l.id).toBeGreaterThanOrEqual(15);
+        expect(base, l.id).toBeGreaterThanOrEqual(5);
         expect(buf, l.id).toBeGreaterThanOrEqual(5);
         expect(mins, l.id).toBe(base + buf);
         expect(mins, l.id).toBeLessThanOrEqual(180);
@@ -33,15 +33,22 @@ describe('plano de estudo e tempos estimados', () => {
     }
   });
 
+  it('respeita estimatedMinutes explícitos de micro-lições curtas', () => {
+    const micro = { id: 'py-micro', engine: 'python' as const, estimatedMinutes: 8 };
+    expect(getLessonBaseMinutes(micro)).toBe(8);
+    expect(getLessonBufferMinutes(micro)).toBe(5);
+    expect(getLessonMinutes(micro)).toBe(13);
+  });
+
   it('o plano de 10 semanas cobre todas as 8 trilhas sem repetições', () => {
     const cobertas = STUDY_PLAN_WEEKS.flatMap((b) => b.trackIds);
     expect(new Set(cobertas).size).toBe(cobertas.length);
     expect(new Set(cobertas)).toEqual(new Set(allTracks.map((t) => t.id)));
   });
 
-  it('o curso inteiro c/ buffers encaixa num plano de ~55 a 68 horas (10 sem. a ~6 h/sem)', () => {
+  it('o curso inteiro c/ buffers encaixa num plano sustentável (até ~75 horas)', () => {
     const totalHoras = getCourseMinutes(allTracks) / 60;
-    expect(totalHoras).toBeGreaterThanOrEqual(50);
+    expect(totalHoras).toBeGreaterThanOrEqual(25);
     expect(totalHoras).toBeLessThanOrEqual(75);
   });
 

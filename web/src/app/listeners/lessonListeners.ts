@@ -26,6 +26,32 @@ function attachQuizListeners(): void {
       renderApp();
     });
   });
+
+  document.querySelectorAll<HTMLElement>('[data-quiz-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lesson = currentLesson();
+      const target = Number(btn.dataset.quizGoto);
+      const total = 1 + (lesson.moreQuiz?.length ?? 0);
+      if (Number.isInteger(target) && target >= 0 && target < total) {
+        state.quizIndexByLesson[lesson.id] = target;
+        renderApp();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-quiz-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lesson = currentLesson();
+      const total = 1 + (lesson.moreQuiz?.length ?? 0);
+      const cur = Math.min(total - 1, Math.max(0, state.quizIndexByLesson[lesson.id] ?? 0));
+      const dir = btn.dataset.quizStep === 'prev' ? -1 : 1;
+      const next = Math.min(total - 1, Math.max(0, cur + dir));
+      if (next !== cur) {
+        state.quizIndexByLesson[lesson.id] = next;
+        renderApp();
+      }
+    });
+  });
 }
 
 function attachProjectListeners(): void {

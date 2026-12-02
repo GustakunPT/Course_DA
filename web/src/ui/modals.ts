@@ -8,7 +8,7 @@ import {
   THREE_RISKS,
 } from '../data/diagnostic';
 import { evaluatePlacementAnswers, PLACEMENT_QUESTIONS } from '../data/placementQuiz';
-import { buildSpacedReviewSummary } from '../data/spacedReview';
+import { buildSpacedReviewSummary, DAILY_REVIEW_CAP } from '../data/spacedReview';
 import {
   formatHoursApproxPt,
   formatMinutesPt,
@@ -19,6 +19,7 @@ import {
 } from '../data/studyPlan';
 import type { AppState } from './appState';
 import { escapeHtml } from './html';
+import { quizDisplayOrder } from './quizOrder';
 import { THEME_OPTIONS } from './theme';
 
 // Janelas modais: escolha de tema e gestão de progresso/sincronização.
@@ -82,6 +83,7 @@ export function renderProgressModal(state: AppState): string {
       }).length
     );
   }, 0);
+  const treinosFeitos = [...state.practiceDone].filter((key) => !key.includes('#lista:')).length;
 
   const courseMinutes = getCourseMinutes(allTracks);
   const totalRealSeconds = Object.values(state.lessonTimes).reduce((s, v) => s + v, 0);
@@ -125,6 +127,10 @@ export function renderProgressModal(state: AppState): string {
           <div class="progress-stat-card">
             <div class="progress-stat-val">${quizCorrectCount} / ${totalLessonsCount}</div>
             <div class="progress-stat-lbl">Quizzes certos</div>
+          </div>
+          <div class="progress-stat-card">
+            <div class="progress-stat-val">${treinosFeitos}</div>
+            <div class="progress-stat-lbl">Treinos concluídos</div>
           </div>
           ${
             etapasProjeto.length
@@ -189,19 +195,39 @@ export function renderProgressModal(state: AppState): string {
         ${(() => {
           const review = buildSpacedReviewSummary(allTracks, state.completedLessons, state.quizSelection);
           if (review.totalTracked === 0) return '';
+          const queue = review.todayQueue;
+          const totalDue = review.dueNow.length;
+          const hidden = review.hiddenDueCount;
+          const badgeText =
+            queue.length > 0
+              ? hidden > 0
+                ? `Meta de hoje: ${queue.length} de ${totalDue}`
+                : `Meta de hoje: ${queue.length} ${queue.length === 1 ? 'revisão' : 'revisões'}`
+              : 'Em dia · ritmo tranquilo';
           return `
             <div class="hints-panel review-panel">
               <div class="review-panel-head">
                 <strong>Revisão espaçada (memória ativa)</strong>
-                <span class="status-chip ${review.dueNow.length > 0 ? 'is-person' : 'is-ok'}">
-                  ${review.dueNow.length > 0 ? `${review.dueNow.length} para rever hoje` : 'Em dia · 0 atrasadas'}
-                </span>
+                <div class="review-panel-controls">
+                  <span class="status-chip ${queue.length > 0 ? 'is-person' : 'is-ok'}">
+                    ${badgeText}
+                  </span>
+                  ${
+                    totalDue > 0
+                      ? `<button type="button" class="btn review-reschedule-btn" data-action="reschedule-overdue-reviews" title="Reancora revisões acumuladas para retomar sem pressão">Voltei de pausa (reagendar)</button>`
+                      : ''
+                  }
+                </div>
               </div>
               ${
-                review.dueNow.length > 0
-                  ? `<ul class="review-list">
-                      ${review.dueNow
-                        .slice(0, 4)
+                queue.length > 0
+                  ? `${
+                      hidden > 0
+                        ? `<p class="measured">Mostramos até ${DAILY_REVIEW_CAP} revisões por dia para proteger o foco (+${hidden} ficam guardadas para os próximos dias).</p>`
+                        : ''
+                    }
+                    <ul class="review-list">
+                      ${queue
                         .map(
                           (item) => `
                         <li class="review-item">
@@ -338,8 +364,9 @@ export function renderDiagnosticModal(state: AppState): string {
                           <div class="placement-q-card">
                             <p><strong>${idx + 1}. [${escapeHtml(q.pillar)}]</strong> ${escapeHtml(q.question)}</p>
                             <div class="action-pair" style="flex-wrap:wrap;">
-                              ${q.options
-                                .map((opt, optIdx) => {
+                              ${quizDisplayOrder(`placement:${q.id}`, q.options.length)
+                                .map((optIdx) => {
+                                  const opt = q.options[optIdx];
                                   const picked = sel === optIdx;
                                   const cls =
                                     sel !== undefined

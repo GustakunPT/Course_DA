@@ -1,3 +1,4 @@
+import { gitExplained as defaultGitExplained } from './gitExplained';
 import { enrichTrackWithPedagogy } from './lessonPedagogy';
 import type { Lesson, PythonChallengeSpec, QuizSpec, SqlChallengeSpec, Track } from './types';
 
@@ -125,11 +126,16 @@ export function assembleGitTrack(
   gitTrack: Track,
   gitPractice: Record<string, Track['lessons'][number]['practiceGit']>,
   moreQuiz: Record<string, QuizSpec[]>,
+  gitExplained: Record<string, Partial<Lesson>> = defaultGitExplained,
 ): Track {
   return applyMoreQuiz(
     {
       ...gitTrack,
-      lessons: gitTrack.lessons.map((l) => (gitPractice[l.id] ? { ...l, practiceGit: gitPractice[l.id] } : l)),
+      lessons: gitTrack.lessons.map((l) => ({
+        ...l,
+        ...gitExplained[l.id],
+        ...(gitPractice[l.id] ? { practiceGit: gitPractice[l.id] } : {}),
+      })),
     },
     moreQuiz,
   );

@@ -1,13 +1,31 @@
-// Filtros do Explorador CSV e pesquisa da Referência Rápida.
+// Filtros do Explorador CSV, pesquisa da Referência Rápida e atalho de Modo Foco.
 
 import { renderApp } from '../rerender';
 import { state } from '../store';
+
+let focusShortcutInstalled = false;
+
+function installFocusShortcutOnce(): void {
+  if (focusShortcutInstalled) return;
+  focusShortcutInstalled = true;
+  window.addEventListener('keydown', (ev) => {
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey && ev.key.toLowerCase() === 'f') {
+      if (state.view !== 'academia') return;
+      ev.preventDefault();
+      state.focusMode = !state.focusMode;
+      state.sidebarOpenMobile = false;
+      renderApp();
+    }
+  });
+}
 
 function onChange<T extends HTMLSelectElement | HTMLInputElement>(el: T | null, handler: (el: T) => void): void {
   el?.addEventListener('change', () => handler(el));
 }
 
 export function attachViewListeners(): void {
+  installFocusShortcutOnce();
+
   onChange(document.querySelector<HTMLSelectElement>('select[data-filter="serie"]'), (sel) => {
     state.explorerSerie = sel.value === 'base' ? 'base' : 'sazonal';
     renderApp();
