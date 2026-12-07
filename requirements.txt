@@ -4,4 +4,4 @@
 # Versões fixas para que toda a gente obtenha exatamente os mesmos resultados.
 pandas==3.1.1
 matplotlib==3.11.2
-notebook==7.6.5
+notebook==7.6.6
