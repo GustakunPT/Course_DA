@@ -136,6 +136,6 @@ export function evaluatePlacementAnswers(answers: Record<string, number>): Place
     suggestedLessonId: 'py-00-pensamento',
     headline: `Nivelamento: ${score}/${totalQuestions} — Construir a base desde o zero`,
     detail:
-      'Começa no Ponto Zero (py-00) e segue a sequência natural 1 → 8 sem saltar etapas: em poucas semanas ganhas base sólida.',
+      'Começa no Ponto Zero (py-00) e segue a sequência natural 1 → 9 sem saltar etapas: em poucas semanas ganhas base sólida.',
   };
 }

@@ -74,7 +74,11 @@ export function renderPracticeSwitcher(lesson: Lesson): string {
   const treinos: { title?: string }[] = lesson.practice ?? lesson.practiceSql ?? lesson.practiceGit ?? [];
   if (!treinos.length) return '';
   const feito = (i: number) =>
-    i === 0 ? Boolean(state.completedLessons[lesson.id]) : state.practiceDone.has(`${lesson.id}:${i}`);
+    i === 0
+      ? lesson.mission
+        ? Boolean(state.editorDrafts[lesson.id + ':sql0'])
+        : Boolean(state.completedLessons[lesson.id])
+      : state.practiceDone.has(`${lesson.id}:${i}`);
   const botoes = [lesson.pythonChallenge ?? lesson.sqlChallenge ?? lesson.gitChallenge, ...treinos].map((ch, i) => {
     const nome = i === 0 ? 'Desafio' : `Treino ${i}`;
     const dica = i === 0 ? 'Desafio principal da etapa (conta para o progresso)' : (ch?.title ?? nome);
@@ -219,6 +223,9 @@ export function renderSimbolosBar(engine: EngineKind): string {
 }
 
 export function renderSchemaDrawer(): string {
+  const lesson = currentTrackOrNull() ? currentLesson() : null;
+  if (lesson?.mission)
+    return `<details class="schema-drawer"><summary>Tabelas da missão (${lesson.concepts.length})</summary><ul class="schema-drawer-list">${lesson.concepts.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></details>`;
   return `
     <details class="schema-drawer">
       <summary>Tabelas e colunas disponíveis (6)</summary>
@@ -257,12 +264,14 @@ export function renderEnunciado(lesson: Lesson): string {
             state.wbTab === 'challenge'
               ? state.practiceIdx > 0
                 ? `Treino ${state.practiceIdx}: ${escapeHtml(activePythonChallenge(lesson)?.title ?? activeSqlChallenge(lesson)?.title ?? activeGitChallenge(lesson)?.title ?? '')}`
-                : 'Enunciado do desafio'
+                : lesson.mission
+                  ? 'Investigação autónoma'
+                  : 'Enunciado do desafio'
               : state.wbTab === 'example'
                 ? 'Laboratório Experimenta'
                 : 'Consulta SQL livre'
           }</strong>
-          <p>${escapeHtml(promptDescription)}</p>
+          ${lesson.mission && state.wbTab === 'challenge' && state.practiceIdx === 0 ? `<details class="mission-format"><summary>Ver formato da resposta SQL</summary><p>${escapeHtml(promptDescription)}</p></details>` : `<p>${escapeHtml(promptDescription)}</p>`}
         </div>
   `;
 }

@@ -117,7 +117,7 @@ export interface StudyPlanBlock {
   goal: string;
 }
 
-/** Plano de estudo sugerido: 10 semanas a ~6 horas por semana. */
+/** Plano de estudo sugerido: 11 semanas a ~6 horas por semana. */
 export const STUDY_PLAN_WEEKS: StudyPlanBlock[] = [
   {
     weeks: 'Semanas 1–2',
@@ -148,5 +148,11 @@ export const STUDY_PLAN_WEEKS: StudyPlanBlock[] = [
     focus: '8. Projeto final + Procura de emprego',
     trackIds: ['projeto-final'],
     goal: 'Preparar o PC, publicar o teu projeto no GitHub, fechar CV, LinkedIn e pitch.',
+  },
+  {
+    weeks: 'Semana 11',
+    focus: '9. Simulador Profissional de Data Analyst',
+    trackIds: ['simulador'],
+    goal: 'Responder a cinco pedidos de negócio, validar o SQL e defender uma recomendação.',
   },
 ];

@@ -11,6 +11,7 @@
 @import url("./partes/controls.css"); /* Números em mono, botões e restantes controlos */
 @import url("./partes/workspace.css"); /* Área de trabalho, painéis, grelha da Academia e índice lateral */
 @import url("./partes/progress.css"); /* Pistas progressivas e modal de progresso e portefólio */
+@import url("./partes/mission.css");
 @import url("./partes/lesson.css"); /* Coluna da lição, tabelas e quiz */
 @import url("./partes/workbench.css"); /* Bancada, painel das etapas de projeto, realce de sintaxe e resultado */
 @import url("./partes/explorer.css"); /* Faixa de KPI e vista do Explorador */

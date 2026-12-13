@@ -115,6 +115,8 @@ async function fetchAndAssembleTrack(trackId: string): Promise<Track> {
       ]);
       return assembleCareerProTrack(careerProTrack, biProPractice, biProSqlPractice, moreQuiz);
     }
+    case 'simulador':
+      return (await import('./trackSimulator')).simulatorTrack;
     case 'projeto-final': {
       const [{ projetoFinalTrack }, { projetoPractice }, { moreQuiz }] = await Promise.all([
         import('./trackProjetoFinal'),

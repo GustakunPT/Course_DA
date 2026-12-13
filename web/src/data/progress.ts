@@ -295,6 +295,10 @@ export function generatePortfolioMarkdown(
       const prog = progress[le.id];
       if (!prog || le.engine === 'projeto') continue;
 
+      if (le.mission) {
+        lines.push(drafts[le.id + ':report'] ?? 'Entrega indisponível neste dispositivo.', '');
+        continue;
+      }
       const codeKey = `${le.id}:challenge`;
       const userCode =
         drafts[codeKey] ??

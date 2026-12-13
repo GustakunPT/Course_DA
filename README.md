@@ -11,7 +11,7 @@ Escolhe **um** caminho para arrancar agora (podes alternar entre os dois quando 
 
 | Caminho | Para quem é | Como começar agora |
 | --- | --- | --- |
-| **1. Estudar já no Browser** *(sem instalar nada)* | Queres começar a escrever Python, SQL, pandas e Git em 10 segundos | Abre a [**Academia Interativa na Vercel**](https://web-one-nu-34.vercel.app) — **8 Trilhas** (80 etapas) com editor, banco SQLite e Pyodide no navegador. |
+| **1. Estudar já no Browser** *(sem instalar nada)* | Queres começar a escrever Python, SQL, pandas e Git em 10 segundos | Abre a [**Academia Interativa na Vercel**](https://web-one-nu-34.vercel.app) — **9 Trilhas** (85 etapas) com editor, banco SQLite e Pyodide no navegador. |
 | **2. Estudar localmente no VS Code** *(prática no teu computador)* | Queres treinar terminal, ficheiros, cadernos Jupyter e Git a sério | Corre `python src/gerar_dados.py`, abre `licoes/semana03_variaveis_e_tipos.md` + `exercicios/semana03_variaveis.py` e valida com `python verificar.py 3`. |
 
 > **Academia Interativa na Vercel (Produção):** [https://web-one-nu-34.vercel.app](https://web-one-nu-34.vercel.app)
@@ -22,14 +22,25 @@ Escolhe **um** caminho para arrancar agora (podes alternar entre os dois quando 
 | --- | --- |
 | ![Explorador CSV](docs/img/explorador.png) | ![Referência rápida](docs/img/referencia.png) |
 
+## Semana de trabalho · Trilha 9
+
+Na Academia, abre **9. Simulador** ou acrescenta `#vista=academia&trilha=simulador` ao endereço. É útil saber agrupar dados e cruzar tabelas em SQL. As cinco missões podem ser feitas em dias diferentes.
+
+1. Lê o pedido e consulta o esquema. A bancada usa os dados fictícios de [simulatorTables.ts](web/src/engines/simulatorTables.ts). Usa **Experimenta** para explorar as tabelas.
+2. Resolve **Desafio** e **Treino 1**. Cada um tem três pistas opcionais. A app guarda as duas últimas consultas validadas, uma por exercício. Avalia os resultados no conjunto fornecido e aceita consultas equivalentes.
+3. Responde ao quiz e escreve a nota e a resposta à objeção. Compara com a referência, revê os dois critérios e seleciona **Concluir missão**. O relógio permite iniciar um sprint opcional de 10 ou 15 minutos.
+4. Descarrega a entrega em Markdown e os dados em SQL para um colega poder reproduzir a análise numa base SQLite vazia. O portefólio inclui cada missão entregue e distingue o uso da solução. As alterações posteriores só substituem a entrega quando selecionas **Atualizar entrega**.
+
+A grelha atribui 25 pontos à consulta, 20 ao controlo e 25 ao raciocínio avaliado pelo quiz. Comunicação e recomendação valem 15 pontos cada, por autoavaliação. A nota não certifica aptidão profissional.
+
 ## Academia Web Interativa (`web/`)
 
-A pasta `web/` contém a plataforma interativa completa estilo **W3Schools**, com **8 Trilhas** (80 etapas do Zero Absoluto ao projeto final próprio), tema **Hallmark Console** (modo escuro Grafite e modo claro Papel), editor **VS Code Dark+ / Light+** com **Prettier** (`Shift + Alt + F`), **Explorador Analítico CSV** (`26 902,89 €` em 5 078 vendas), **Referência Rápida W3**, painéis redimensionáveis e ecrã de escrita dedicado no telemóvel.
+A pasta `web/` contém a plataforma interativa completa estilo **W3Schools**, com **9 Trilhas** (85 etapas do Zero Absoluto ao simulador profissional), tema **Hallmark Console** (modo escuro Grafite e modo claro Papel), editor **VS Code Dark+ / Light+** com **Prettier** (`Shift + Alt + F`), **Explorador Analítico CSV** (`26 902,89 €` em 5 078 vendas), **Referência Rápida W3**, painéis redimensionáveis e ecrã de escrita dedicado no telemóvel.
 
 <details>
-<summary>Ver o detalhe completo das 8 Trilhas (80 etapas) e funcionalidades da app</summary>
+<summary>Ver o detalhe completo das 9 Trilhas (85 etapas) e funcionalidades da app</summary>
 
-- **8 Trilhas de Analista de Dados (80 etapas do Zero Absoluto ao projeto final próprio):**
+- **9 Trilhas de Analista de Dados (85 etapas do Zero Absoluto ao simulador profissional):**
   1. **Python do Zero Absoluto à Caixa Registadora** (inclui a etapa 01 de Pensamento Computacional + Pyodide Python 3.14 WebAssembly; as etapas 02 a 10 têm 2 exercícios de treino extra cada, uma explicação longa e um exemplo de erro típico com a mensagem do Python, a etapa 11 é uma revisão geral de todos os conceitos e a 12 é o projeto da Caixa Registadora)
   2. **SQL para Analistas de Dados** (SQLite WebAssembly sobre as 5 078 vendas reais; 2 treinos e 3 perguntas de quiz por etapa, a etapa 10 treina a matriz RFM e a 11 é uma revisão geral: o relatório por cidade)
   3. **Pandas e Oficina de Limpeza** (`vendas.csv` e `vendas_sujas.csv` no browser; 2 treinos e 3 perguntas de quiz por etapa, uma etapa 08 com NumPy, `pd.crosstab`, quantis e datas, as ferramentas que a trilha de Estatística usa, e a 09 é uma revisão geral: faturação por categoria e trimestre)
@@ -38,6 +49,7 @@ A pasta `web/` contém a plataforma interativa completa estilo **W3Schools**, co
   6. **Estatística para Analistas** (média vs mediana, IQR/outliers, probabilidade condicional e Bayes, paradoxo de Simpson, correlação, intervalos de confiança, simulação e bootstrap com histogramas, teste de permutação, testes A/B de médias e de proporções, tamanho de amostra, qui-quadrado e ANOVA, regressão linear simples e múltipla, séries temporais (tendência, sazonalidade semanal e previsão simples) e perguntas rápidas de entrevista; cada etapa tem um desafio curto e treinos para as partes seguintes)
   7. **Prática Profissional: ETL, Testes de Dados, Coortes e Entrevista Técnica** (arquitetura medalhão bronze/silver/gold, testes de qualidade de dados, retenção, coortes e LTV, SQL mais rápido com índices, perguntas clássicas de entrevista com `RANK` e `LAG`, caso final para a direção, RGPD na prática (pseudonimização, minimização e grupos pequenos), Projeto Final guiado: SQL + pandas + gráfico + recomendação, e o README de portefólio gerado a partir dos dados)
   8. **Projeto final: os teus dados, a tua pergunta, o teu portefólio** (a etapa 01 é uma limpeza a sério, corrigida no browser, de 20 300 viagens de bicicletas partilhadas com 2 treinos e 3 perguntas de quiz; a 02 prepara o computador (Python, VS Code, Jupyter e Git); as etapas 03 a 06 são o teu próprio projeto com dados públicos portugueses, feito no teu computador e publicado no GitHub: escolher a pergunta e os dados, explorar e limpar, analisar e recomendar, e publicar; as etapas 07 a 09 preparam a procura de emprego: um portefólio com 3 a 4 projetos, o CV e o LinkedIn, e a leitura de anúncios com a entrevista. A app mostra o que entregar, uma lista para marcar e uma grelha de autoavaliação, mas não corrige este trabalho: as etapas concluídas aparecem como "Feito por ti, não corrigido")
+  9. **Simulador Profissional de Data Analyst** — cinco missões com dados fictícios exclusivos em SQLite. A semana passa pelo fecho de vendas, reconciliação de devoluções, conversão de marketing, auditoria de um painel e uma entrevista com a direção.
 - **Painéis 100% Redimensionáveis na Página:** divisórias verticais e horizontais arrastáveis (índice lateral, lição vs editor e altura do editor vs consola), modos rápidos (*Recolher índice*, *Foco leitura*, *Divisão 50/50*, *Foco código* e *Repor painéis*) com memória no navegador.
 - **Explorador Analítico CSV & Auditoria de Qualidade** (`26 902,89 €` em 5 078 vendas, filtros por cidade e categoria e diagnóstico de `vendas_sujas.csv`).
 - **Referência Rápida W3** com pesquisa instantânea e botão *Testar na bancada*.
@@ -125,7 +137,7 @@ estiver vazia, corre primeiro `python src/gerar_dados.py`.
 
 O projeto tem dois percursos que se completam:
 
-- **A app** (`web/`, publicada na Vercel) é o percurso principal: 80 etapas com desafios corrigidos e treinos, que acabam no teu próprio projeto, feito no teu computador e autoavaliado.
+- **A app** (`web/`, publicada na Vercel) é o percurso principal: 85 etapas com desafios corrigidos e treinos, incluindo um projeto próprio e uma semana simulada de trabalho.
 - **O curso local** (`licoes/`, `exercicios/` e `cadernos/`) dá mais leitura e prática no teu computador, com o
   VS Code, o terminal e o Git a sério.
 
@@ -204,7 +216,7 @@ Cada `git push` corre os testes no GitHub Actions (ver o selo CI acima). Para os
 pip install -r requirements-dev.txt
 pytest tests                       # Python: gerador, auditoria e gráficos
 ruff check . && ruff format --check . && mypy   # Python: estilo, formatação e tipos
-cd web && npm test                 # Web: motores, API de sync e as 80 etapas e os treinos
+cd web && npm test                 # Web: motores, API de sync e as 85 etapas e os treinos
 npm run typecheck && npm run lint && npm run format:check   # Web: tipos, ESLint e Prettier
 npm run test:coverage              # Web: testes com mínimo de cobertura
 ```

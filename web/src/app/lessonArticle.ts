@@ -8,6 +8,7 @@ import { escapeHtml, formatInlineMarkdown } from '../ui/html';
 import { ESTADO_PROJETO, linkGithubValido } from '../ui/projectPanel';
 import { quizDisplayOrder } from '../ui/quizOrder';
 import { formatCalmLessonClock, formatCalmSprintRemaining } from '../ui/studyTimer';
+import { renderMission } from './missionPanel';
 import { quizKey } from './lessonContext';
 import { state } from './store';
 
@@ -200,16 +201,13 @@ function renderQuizzes(lesson: Lesson): string {
         </div>`;
 }
 
-function renderCompletionBanner(track: TrackIndexEntry, lesson: Lesson): string {
+function renderCompletionBanner(track: TrackIndexEntry): string {
   const doneCount = Object.keys(state.completedLessons).length;
   const trackDone = track.lessons.filter((l) => Boolean(state.completedLessons[l.id])).length;
   const isTrackFinished = trackDone === track.lessons.length;
   const trackIdx = TRACK_INDEX.findIndex((t) => t.id === track.id);
   const nextTrack = trackIdx >= 0 && trackIdx < TRACK_INDEX.length - 1 ? TRACK_INDEX[trackIdx + 1] : null;
-  const isFinalLesson =
-    trackIdx === TRACK_INDEX.length - 1 && lesson.id === track.lessons[track.lessons.length - 1]?.id;
-  const isCourseFinished =
-    doneCount === TOTAL_LESSONS_COUNT || (isFinalLesson && Boolean(state.completedLessons[lesson.id]));
+  const isCourseFinished = TRACK_INDEX.every((t) => t.lessons.every((l) => state.completedLessons[l.id]));
 
   if (isCourseFinished) {
     const rawGithubUrl = (state.editorDrafts['pf-05-publicar:challenge'] ?? '').trim();
@@ -218,7 +216,7 @@ function renderCompletionBanner(track: TrackIndexEntry, lesson: Lesson): string 
       <section class="completion-banner is-course-complete" aria-label="Conclusão do curso">
         <span class="status-chip is-ok">Percurso concluído · ${doneCount} / ${TOTAL_LESSONS_COUNT} etapas</span>
         <h2>Chegaste ao fim! O teu portefólio está pronto.</h2>
-        <p>Fechaste Python, SQL, Pandas, Git, Visualização/BI, Estatística, o desafio de recrutamento simulado, o projeto próprio e a preparação para candidaturas.</p>
+        <p>Fechaste Python, SQL, Pandas, Git, Visualização/BI, Estatística, o desafio de recrutamento simulado, o projeto próprio e a preparação para candidaturas e o simulador profissional.</p>
         ${
           githubLink
             ? `<p><strong>Projeto publicado no GitHub:</strong> <a href="${escapeHtml(githubLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(githubLink)}</a></p>`
@@ -232,12 +230,16 @@ function renderCompletionBanner(track: TrackIndexEntry, lesson: Lesson): string 
         <div class="action-pair" style="flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" data-action="export-portfolio-md">Descarregar Portfólio (.md)</button>
           <button type="button" class="btn" data-action="export-progress-json">Backup do Progresso (.json)</button>
-          <button type="button" class="btn" data-action="open-progress-modal">Ver mapa e plano de 10 semanas</button>
+          <button type="button" class="btn" data-action="open-progress-modal">Ver mapa e plano de 11 semanas</button>
         </div>
       </section>
     `;
   }
 
+  if (isTrackFinished && !nextTrack) {
+    const missing = TRACK_INDEX.flatMap((t) => t.lessons).find((l) => !state.completedLessons[l.id]);
+    return `<section class="completion-banner"><h3>Semana concluída</h3><p>Terminaste as cinco missões. Podes rever as entregas no portefólio.</p><button class="btn" data-action="export-portfolio-md">Descarregar portefólio</button>${missing ? `<button class="btn" data-select-lesson="${missing.id}">Retomar curso · ${escapeHtml(missing.title)}</button>` : ''}</section>`;
+  }
   if (isTrackFinished && nextTrack) {
     return `
       <section class="completion-banner" aria-label="Conclusão da trilha">
@@ -293,11 +295,15 @@ export function renderLessonArticle(track: Track, trackMeta: TrackIndexEntry, le
           </div>
           <h1>${escapeHtml(lesson.title)}</h1>
           <p class="lesson-lede">${formatInlineMarkdown(lesson.lede)}</p>
-          ${renderLessonProgressRail(lesson)}
+          ${lesson.mission ? '' : renderLessonProgressRail(lesson)}
         </header>
 
         ${renderCalmNotices()}
 
+        ${
+          lesson.mission
+            ? renderMission(lesson, renderQuizzes(lesson))
+            : `
         ${
           lesson.id === 'py-00-pensamento' && !state.diagnostic
             ? `<div class="gantt-diag-strip">
@@ -483,6 +489,8 @@ export function renderLessonArticle(track: Track, trackMeta: TrackIndexEntry, le
           }
         </div>
 
+        `
+        }
         <nav class="lesson-pager" aria-label="Navegação entre lições">
           <button type="button" class="btn" data-select-lesson="${prevLesson ? escapeHtml(prevLesson.id) : ''}" ${!prevLesson ? 'disabled' : ''}>
             Etapa anterior
@@ -492,7 +500,7 @@ export function renderLessonArticle(track: Track, trackMeta: TrackIndexEntry, le
           </button>
         </nav>
 
-        ${renderCompletionBanner(trackMeta, lesson)}
+        ${renderCompletionBanner(trackMeta)}
 
         <div class="mobile-switch-wrap">
           <button type="button" class="btn btn-primary mobile-switch-btn" data-action="switch-to-workbench">

@@ -1,3 +1,4 @@
+import { simulatorSql } from './simulatorTables';
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { MerceariaDataset } from './csvEngine';
 
@@ -129,6 +130,7 @@ export function buildSqlDatabaseFromDataset(SQL: SqlJsStatic, dataset: Mercearia
     INNER JOIN clientes c ON c.id = v.cliente_id;
   `);
 
+  db.run(simulatorSql);
   return db;
 }
 

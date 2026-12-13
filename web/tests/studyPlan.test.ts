@@ -40,7 +40,7 @@ describe('plano de estudo e tempos estimados', () => {
     expect(getLessonMinutes(micro)).toBe(13);
   });
 
-  it('o plano de 10 semanas cobre todas as 8 trilhas sem repetições', () => {
+  it('o plano de 11 semanas cobre todas as 9 trilhas sem repetições', () => {
     const cobertas = STUDY_PLAN_WEEKS.flatMap((b) => b.trackIds);
     expect(new Set(cobertas).size).toBe(cobertas.length);
     expect(new Set(cobertas)).toEqual(new Set(allTracks.map((t) => t.id)));

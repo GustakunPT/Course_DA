@@ -121,6 +121,7 @@ const TRACK_PALETTE: Record<string, { color: string; soft: string }> = {
   bi: { color: '#7c3aed', soft: 'rgba(124, 58, 237, 0.16)' },
   estatistica: { color: '#0d9488', soft: 'rgba(13, 148, 136, 0.16)' },
   carreira: { color: '#4338ca', soft: 'rgba(67, 56, 202, 0.16)' },
+  simulador: { color: '#0369a1', soft: 'rgba(3,105,161,0.16)' },
   'projeto-final': { color: '#b45309', soft: 'rgba(180, 83, 9, 0.16)' },
 };
 

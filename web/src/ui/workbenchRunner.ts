@@ -1,3 +1,4 @@
+import { saveDrafts } from '../data/progress';
 import type { EngineKind, GitChallengeSpec, Lesson, PythonChallengeSpec, SqlChallengeSpec, Track } from '../data/types';
 import { createInitialGitState, runGitSimulator } from '../engines/gitEngine';
 import { runPythonCode, stopPythonExecution } from '../engines/pythonEngine';
@@ -53,6 +54,8 @@ export function createWorkbenchRunner(deps: WorkbenchRunnerDeps) {
     const runToken = ++activeRunToken;
     const engine = activeEngine();
     const code = getEditorValue();
+    const practiceIdx = state.practiceIdx;
+    const tab = state.wbTab;
 
     state.output = { kind: 'loading', statusMessage: 'A processar código…' };
     refreshOutput();
@@ -68,6 +71,8 @@ export function createWorkbenchRunner(deps: WorkbenchRunnerDeps) {
         if (statusEl) statusEl.textContent = statusMsg;
       });
       if (runToken !== activeRunToken) return;
+      if (lesson.mission && (state.lessonId !== lesson.id || practiceIdx !== state.practiceIdx || tab !== state.wbTab))
+        return;
       if (res.error) {
         state.output = { kind: 'error', errorText: res.error, elapsedMs: res.elapsedMs };
         refreshOutput();
@@ -77,7 +82,17 @@ export function createWorkbenchRunner(deps: WorkbenchRunnerDeps) {
       const sqlChallenge = state.wbTab === 'challenge' ? activeSqlChallenge(lesson) : undefined;
       if (sqlChallenge) {
         const check = sqlChallenge.validate(res.columns, res.rows);
-        if (check.passed && state.practiceIdx > 0) {
+        if (check.passed && lesson.mission) {
+          const key = lesson.id + ':';
+          if (state.editorDrafts[key + 'sql' + practiceIdx] !== code) {
+            delete state.editorDrafts[key + 'clear'];
+            delete state.editorDrafts[key + 'action'];
+          }
+          state.editorDrafts[key + 'sql' + practiceIdx] = code;
+          saveDrafts(state.editorDrafts, true);
+          if (practiceIdx > 0) state.practiceDone.add(key + practiceIdx);
+          savePracticeDone();
+        } else if (check.passed && state.practiceIdx > 0) {
           state.practiceDone.add(`${lesson.id}:${state.practiceIdx}`);
           savePracticeDone();
         } else if (check.passed) {
@@ -91,7 +106,9 @@ export function createWorkbenchRunner(deps: WorkbenchRunnerDeps) {
           bannerText: check.passed
             ? state.practiceIdx > 0
               ? 'Treino resolvido!'
-              : 'Desafio SQL validado'
+              : lesson.mission
+                ? 'Consulta validada · Confere o Treino 1'
+                : 'Desafio SQL validado'
             : 'Query executada: revê o requisito',
           checks: [
             {

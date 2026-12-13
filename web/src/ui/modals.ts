@@ -162,7 +162,7 @@ export function renderProgressModal(state: AppState): string {
         </div>
 
         <details class="study-plan-panel">
-          <summary><strong>Plano de estudo sugerido: 10 semanas a ~5–6 h/semana</strong></summary>
+          <summary><strong>Plano de estudo sugerido: 11 semanas a ~5–6 h/semana</strong></summary>
           <div class="table-scroll" tabindex="0" style="margin-top:8px;">
             <table class="data-table study-plan-table">
               <thead>
@@ -520,7 +520,7 @@ export function renderGuideModal(): string {
           <div class="guide-card">
             <span class="badge-chip">1 · Escolha de etapas</span>
             <h3>Barra superior e índice lateral</h3>
-            <p>Escolhe a trilha na barra superior (<strong>1. Python</strong> a <strong>8. Projeto final</strong>) e salta entre etapas no índice à esquerda.</p>
+            <p>Escolhe a trilha na barra superior (<strong>1. Python</strong> a <strong>9. Simulador</strong>) e salta entre etapas no índice à esquerda.</p>
             <ul class="prose-list">
               <li><code>OK</code> = concluída s/ ajuda · <code>REF</code> = c/ apoio · <code>✓</code> = projeto autoavaliado.</li>
               <li><strong>Cronograma</strong> mostra o mapa Gantt por tempo previsto + margem e o teu tempo real.</li>

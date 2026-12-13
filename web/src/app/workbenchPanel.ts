@@ -68,7 +68,7 @@ export function renderWorkbenchPanel(lesson: Lesson): string {
         <div class="workbench-toolbar">
           <div class="mode-tabs" role="tablist" aria-label="Modo do editor">
             <button type="button" role="tab" class="mode-btn" aria-selected="${state.wbTab === 'challenge'}" data-wb-tab="challenge">
-              Desafio guiado
+              ${lesson.mission ? 'Missão SQL' : 'Desafio guiado'}
             </button>
             <button type="button" role="tab" class="mode-btn" aria-selected="${state.wbTab === 'example'}" data-wb-tab="example">
               Experimenta livre
