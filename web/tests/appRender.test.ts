@@ -96,7 +96,7 @@ beforeEach(() => {
 });
 
 describe('render de todas as etapas', () => {
-  it('carrega as 8 trilhas', () => {
+  it('carrega as 9 trilhas', () => {
     expect(tracks.map((t) => t.id)).toEqual(TRACK_INDEX.map((t) => t.id));
   });
 

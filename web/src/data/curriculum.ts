@@ -1,3 +1,4 @@
+import { simulatorTrack } from './trackSimulator';
 import { moreQuiz } from './moreQuiz';
 import { pythonExplained } from './pythonExplained';
 import { sqlExplained } from './sqlExplained';
@@ -40,6 +41,7 @@ export const allTracks: Track[] = [
   assembleEstatisticaTrack(statsBiTrack, statsPractice, biProPractice, biProSqlPractice, moreQuiz, statsBiExplained),
   assembleCareerProTrack(careerProTrack, biProPractice, biProSqlPractice, moreQuiz),
   assembleProjetoFinalTrack(projetoFinalTrack, projetoPractice, moreQuiz),
+  simulatorTrack,
 ];
 
 export { cheatsheets };

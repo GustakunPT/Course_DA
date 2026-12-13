@@ -143,6 +143,7 @@ export const workbenchActions: ActionMap = {
       activeSqlChallenge(l)?.solutionSql ??
       activeGitChallenge(l)?.solutionCommands ??
       l.exampleCode;
+    if (l.mission) state.editorDrafts[l.id + ':helped'] = '1';
     state.editorDrafts[draftKey(l, 'challenge')] = sol;
     saveDrafts(state.editorDrafts, true);
     // Ver a solução do desafio principal faz a etapa contar como "com apoio".

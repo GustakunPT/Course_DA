@@ -1,3 +1,4 @@
+import { simulatorIndex } from './simulatorIndex';
 import type { EngineKind } from './types';
 
 export interface LessonIndexEntry {
@@ -856,6 +857,7 @@ export const TRACK_INDEX: TrackIndexEntry[] = [
       },
     ],
   },
+  simulatorIndex,
 ];
 
 export const TOTAL_LESSONS_COUNT = TRACK_INDEX.reduce((sum, t) => sum + t.lessons.length, 0);

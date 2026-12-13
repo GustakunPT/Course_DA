@@ -1,5 +1,6 @@
 // Dentro da lição: quizzes, lista e link das etapas de projeto, e "Testar na bancada" da Referência.
 
+import { attachMissionListeners } from '../missionPanel';
 import { saveDrafts, saveProgress, saveQuizzes } from '../../data/progress';
 import { ensureTrackLoaded, loadCheatsheetsAsync } from '../../data/trackLoaders';
 import { chaveLista, mensagemLink } from '../../ui/projectPanel';
@@ -130,6 +131,7 @@ async function tryReferenceSnippet(refIdx: number): Promise<void> {
 
 export function attachLessonListeners(): void {
   attachQuizListeners();
+  attachMissionListeners();
   attachProjectListeners();
   document.querySelectorAll<HTMLElement>('[data-try-ref]').forEach((btn) => {
     btn.addEventListener('click', () => void tryReferenceSnippet(Number(btn.dataset.tryRef)));

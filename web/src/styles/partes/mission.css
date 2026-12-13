@@ -1,0 +1,41 @@
+.mission, .mission-review, .mission-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.mission .mission-order, .mission-review {
+  padding: var(--space-md);
+  border: 1px solid var(--color-rule-2);
+  background: var(--color-paper-2);
+  border-radius: var(--radius-card);
+}
+.mission .mission-order { border-left: 3px solid var(--color-accent); }
+.mission h2 { margin: var(--space-xs) 0 0; font-size: var(--text-lg); }
+.mission p { color: var(--color-ink-2); margin: var(--space-2xs) 0; }
+.mission code { color: var(--color-cool); overflow-wrap: anywhere; }
+.mission-field { gap: var(--space-xs); }
+.mission-field textarea {
+  resize: vertical;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-card);
+  min-height: 6rem;
+  width: 100%;
+}
+.mission-field textarea:focus { outline: 2px solid var(--color-focus); }
+.mission-criteria { list-style: none; padding: 0; margin: 0; }
+.mission-score, .mission-criteria li { display: flex; justify-content: space-between; gap: var(--space-xs); }
+.mission-criteria li { padding: var(--space-2xs) 0; border-bottom: 1px solid var(--color-rule); }
+.mission-criteria li span:last-child { white-space: nowrap; }
+.mission-criteria .is-done { color: var(--color-ok); }
+.mission-review progress { width: 100%; height: 7px; accent-color: var(--color-accent); }
+.mission-check { display: flex; gap: var(--space-xs); align-items: flex-start; cursor: pointer; }
+.mission-check input { flex-shrink: 0; margin-top: 4px; accent-color: var(--color-accent); }
+.mission-review details p { padding: var(--space-sm); }
+.mission .btn { white-space: normal; }
+.mission-format summary { cursor: pointer; color: var(--color-cool); padding: var(--space-xs) 0; }

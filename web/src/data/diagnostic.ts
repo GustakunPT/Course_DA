@@ -155,20 +155,20 @@ export function evaluateDiagnosticPlan(
 
   let startTrackId = 'python';
   let startLessonId = 'py-00-pensamento';
-  let routeTitle = 'Percurso completo do zero (Trilhas 1 → 8)';
+  let routeTitle = 'Percurso completo do zero (Trilhas 1 → 9)';
   let routeNote =
-    'Começa em 1. Python (Ponto Zero) e segue a ordem 1 → 8 sem saltar etapas. A partir da Trilha 2 ganha ritmo forte em SQL antes de entrar em Pandas e BI.';
+    'Começa em 1. Python (Ponto Zero) e segue a ordem 1 → 9 sem saltar etapas. A partir da Trilha 2 ganha ritmo forte em SQL antes de entrar em Pandas e BI.';
 
   if (profile.background === 'negocio') {
-    routeTitle = 'Foco negócio → SQL & Código (Trilhas 1 → 8)';
+    routeTitle = 'Foco negócio → SQL & Código (Trilhas 1 → 9)';
     routeNote =
-      'A tua base de negócio/Excel acelera a leitura de KPIs e a Trilha 5. Usa o arranque em 1. Python para ganhar fluência de código e dá prioridade máxima a 2. SQL e 7–8 (casos e portefólio).';
+      'A tua base de negócio/Excel acelera a leitura de KPIs e a Trilha 5. Usa o arranque em 1. Python para ganhar fluência de código e dá prioridade máxima a 2. SQL e 7–9 (casos, portefólio e simulação).';
   } else if (profile.background === 'tech') {
     startTrackId = 'pandas';
     startLessonId = 'pd-01-dataframes';
     routeTitle = 'Arranque acelerado em Dados, Estatística & Portfólio';
     routeNote =
-      'Se já dominas lógica e SQL base, valida primeiro as revisões py-11 e sql-11 para confirmar o nível e entra direto em 3. Pandas, 6. Estatística, 7. Nível Profissional e 8. Portfólio (3–4 projetos).';
+      'Se já dominas lógica e SQL base, valida primeiro as revisões py-11 e sql-11 para confirmar o nível e entra direto em 3. Pandas, 6. Estatística, 7. Nível Profissional e 8. Portfólio e 9. Simulador.';
   }
 
   const verdictLabel = fitsTarget

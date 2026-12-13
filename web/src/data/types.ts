@@ -81,7 +81,15 @@ export interface QuizSpec {
   explanation: string;
 }
 
+export interface MissionSpec {
+  recipient: string;
+  prompt: string;
+  objection: string;
+  review: string;
+}
+
 export interface Lesson {
+  mission?: MissionSpec;
   id: string;
   code: string;
   title: string;

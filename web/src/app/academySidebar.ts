@@ -122,8 +122,17 @@ export function renderAcademyShell(
         </div>
 
         ${
-          showSchemaTables
-            ? `
+          trackMeta.id === 'simulador'
+            ? `<div class="sidebar-section"><div class="sidebar-heading">Dados do simulador</div><ul class="lesson-nav-list">${Object.entries(
+                { encomendas: 12, pagamentos: 15, devolucoes: 4, painel: 4, visitas: 6 },
+              )
+                .map(
+                  ([name, count]) =>
+                    `<li class="schema-row"><span>${name}</span><span class="lesson-step-id">${count}</span></li>`,
+                )
+                .join('')}</ul></div>`
+            : showSchemaTables
+              ? `
         <div class="sidebar-section">
           <div class="sidebar-heading">Tabelas na bancada</div>
           <ul class="lesson-nav-list">
@@ -136,7 +145,7 @@ export function renderAcademyShell(
           </ul>
         </div>
         `
-            : ''
+              : ''
         }
       </nav>
 

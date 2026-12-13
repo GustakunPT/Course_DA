@@ -160,6 +160,9 @@ function bindEcraInteractiveElements(ecra: HTMLElement): void {
           void executeWorkbench();
         } else if (act === 'editar-codigo-ecra') {
           abrirEcraDeEscrita('codigo');
+        } else if (act === 'return-to-mission') {
+          state.mobileTab = 'lesson';
+          fecharEcraDeEscrita();
         } else if (act === 'next-lesson-from-ecra') {
           irParaProximaEtapaDoEcra();
         } else if (act === 'usar-editor-normal') {

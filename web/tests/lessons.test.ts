@@ -32,9 +32,9 @@ const { createInitialGitState, runGitSimulator } = await import('../src/engines/
 const todas = allTracks.flatMap((t) => t.lessons.map((l) => ({ trilha: t.id, ...l })));
 
 describe('estrutura do currículo', () => {
-  it('tem 8 trilhas e 80 etapas', () => {
-    expect(allTracks).toHaveLength(8);
-    expect(totalLessonsCount).toBe(80);
+  it('tem 9 trilhas e 85 etapas', () => {
+    expect(allTracks).toHaveLength(9);
+    expect(totalLessonsCount).toBe(85);
     expect(TOTAL_LESSONS_COUNT).toBe(totalLessonsCount);
     expect(getCourseMinutes(TRACK_INDEX)).toBe(getCourseMinutes(allTracks));
     expect(
@@ -76,7 +76,17 @@ describe('estrutura do currículo', () => {
 
   it('a antiga trilha 5 está dividida em Visualização & BI e Estatística, com códigos seguidos', () => {
     const ids = allTracks.map((t) => t.id);
-    expect(ids).toEqual(['python', 'sql', 'pandas', 'git', 'bi', 'estatistica', 'carreira', 'projeto-final']);
+    expect(ids).toEqual([
+      'python',
+      'sql',
+      'pandas',
+      'git',
+      'bi',
+      'estatistica',
+      'carreira',
+      'projeto-final',
+      'simulador',
+    ]);
     for (const id of ['bi', 'estatistica']) {
       const t = allTracks.find((x) => x.id === id)!;
       expect(t.lessons.map((l) => l.code)).toEqual(t.lessons.map((_, i) => String(i + 1).padStart(2, '0')));

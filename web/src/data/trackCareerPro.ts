@@ -1598,7 +1598,7 @@ df.head(5)`,
           'Para descobrir canal_problema automaticamente, faz pivot_table da faturação líquida por mes × canal e vê qual teve maior queda (.idxmin()). No Envelope 3, monta relatorio numa f-string com ## Diagnóstico, ## Evidência e ## Recomendação contendo {canal_problema}, {variacao_pct} e {taxa_cancel_app_mar}.',
         ],
         successInsight:
-          'Caso encerrado como Analista Sénior! O ticket médio manteve-se estável (~102 €) e a procura não desapareceu: a queda de -17,36% veio de um salto abrupto nos cancelamentos da App (3,36% → 44,85%) — falha técnica no checkout para escalar de imediato à equipa de engenharia!',
+          'A faturação caiu 17,36%. Na App, os cancelamentos passaram de 3,36% em fevereiro para 44,85% em março (63,74% de 10 a 31 de março). Uma falha no checkout é uma hipótese. Pede os registos de pagamento e os motivos de cancelamento para a testar.',
         starterCode: `import pandas as pd
 
 df = pd.read_csv("dados/loja_online_pedidos.csv")
@@ -1681,7 +1681,7 @@ print(relatorio)`,
       },
       quiz: {
         question:
-          'Ao investigar uma queda súbita de faturação em março, notas que o número de pedidos tentados e o ticket médio não mudaram, mas os cancelamentos na App subiram de 3,4% para 44,9% a partir de 10 de março. Qual é o diagnóstico mais provável?',
+          'Ao investigar uma queda súbita de faturação em março, notas que o número de pedidos tentados e o ticket médio não mudaram, mas os cancelamentos na App subiram de 3,4% em fevereiro para 44,9% em março, com uma subida abrupta no dia 10. Qual é o diagnóstico mais provável?',
         options: [
           'Os clientes perderam interesse nos produtos da loja.',
           'Os preços estão demasiado altos face à concorrência.',

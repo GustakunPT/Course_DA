@@ -258,6 +258,8 @@ export function renderEcraResultadoHtml(engine: EngineKind): string {
   const base = renderOutputRegion(state.output, engine, { hideStopButton: true });
   const editBtn = '<button type="button" class="btn" data-action="editar-codigo-ecra">Editar código</button>';
   if (state.output.kind === 'full' && state.output.bannerOk === true) {
+    if (currentTrackOrNull() && currentLesson().mission)
+      return `${base}<div class="action-pair">${editBtn}<button type="button" class="btn btn-primary" data-action="return-to-mission">Voltar à missão</button></div>`;
     return `${base}<div class="action-pair">${editBtn}<button type="button" class="btn btn-primary" data-action="next-lesson-from-ecra">Próxima etapa →</button></div>`;
   }
   return `${base}<div class="action-pair">${editBtn}</div>`;
